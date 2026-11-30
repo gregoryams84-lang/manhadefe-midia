@@ -1,0 +1,85 @@
+{
+ "es/santos/divina-pastora.webp": {
+  "arquivo": "File:Miguel Cabrera - The Divine Shepherdess (La divina pastora) - Google Art Project.jpg",
+  "foco": 0.0,
+  "titulo": "A Divina Pastora, de Miguel Cabrera (México, c. 1760)"
+ },
+ "es/santos/san-isidoro-de-sevilla.webp": {
+  "arquivo": "File:Isidor von Sevilla.jpeg",
+  "foco": 0.3,
+  "titulo": "Santo Isidoro de Sevilha, de Murillo (catedral de Sevilha, 1655)"
+ },
+ "es/santos/santo-hermano-pedro.webp": {
+  "arquivo": "File:Portret van Pedro de San José de Betancourt, RP-P-1907-129.jpg",
+  "foco": 0.5,
+  "recorte": [
+   0.23,
+   0.2,
+   0.78,
+   0.71
+  ],
+  "titulo": "Santo Irmão Pedro de São José de Betancur (gravura do século XVIII, Rijksmuseum)"
+ },
+ "es/santos/virgen-de-lujan.webp": {
+  "arquivo": "File:Francisco Fortuny, El milagro de la Virgen de Luján.jpg",
+  "foco": 0.5,
+  "recorte": [
+   0.25,
+   0.0,
+   0.75,
+   1.0
+  ],
+  "titulo": "O milagre de Nossa Senhora de Luján, de Francisco Fortuny (detalhe, fim do século XIX)"
+ },
+ "es/santos/santa-carmen-rendiles.webp": {
+  "arquivo": "File:Joven Maria Carmen Rendiles.jpg",
+  "foco": 0.3,
+  "titulo": "Carmen Rendiles jovem, antes de entrar na vida religiosa (fotografia do começo dos anos 1920, autor desconhecido)"
+ },
+ "es/santos/san-junipero-serra.webp": {
+  "arquivo": "File:Fray Junipero Serra, Portrait (NYPL b12647398-74318) (cropped).tiff",
+  "foco": 0.2,
+  "titulo": "Frei Junípero Serra (cartão-postal da Detroit Publishing Company, 1913–1930, a partir de um retrato antigo)"
+ },
+ "es/santos/virgen-de-chiquinquira.webp": {
+  "arquivo": "File:Alonso de Narvaez - Our Lady of Chiquinquira,1562.jpg",
+  "foco": 0.5,
+  "titulo": "Nossa Senhora do Rosário de Chiquinquirá, de Alonso de Narváez (1562), entre santo Antônio e santo André"
+ },
+ "es/santos/san-francisco-solano.webp": {
+  "arquivo": "File:St. Francis Solano.png",
+  "foco": 0.5,
+  "recorte": [
+   0.0,
+   0.12,
+   1.0,
+   0.72
+  ],
+  "titulo": "São Francisco Solano evangelizando (pintura espanhola anônima)"
+ },
+ "es/santos/virgen-de-coromoto.webp": {
+  "arquivo": "File:Santa Reliquia de la Santísima Virgen de Coromoto.jpg",
+  "foco": 0.5,
+  "titulo": "A relíquia de Nossa Senhora de Coromoto (1652)"
+ },
+ "es/santos/san-francisco-de-borja.webp": {
+  "arquivo": "File:San Francisco de Borja.jpg",
+  "foco": 0.2,
+  "titulo": "São Francisco de Borja, de Alonso Cano (1624, Museu de Belas Artes de Sevilha)"
+ },
+ "es/santos/virgen-del-pilar.webp": {
+  "arquivo": "File:El apóstol Santiago y sus discípulos adorando a la Virgen del Pilar.jpg",
+  "foco": 0.2,
+  "titulo": "O apóstolo Santiago e seus discípulos adorando a Virgem do Pilar, de Goya (1775–1780)"
+ },
+ "es/santos/santa-laura-montoya.webp": {
+  "arquivo": "File:SANTA LAURA.jpg",
+  "foco": 0.2,
+  "titulo": "Laura Montoya (fotografia antiga, autor desconhecido)"
+ },
+ "es/santos/santos-crispin-y-crispiniano.webp": {
+  "arquivo": "File:Meister der Crispinuslegende - Die Heiligen Crispinus und Crispinianus in ihrer Schusterwerkstatt - 4882 - Kunsthistorisches Museum.jpg",
+  "foco": 0.5,
+  "titulo": "Os santos Crispim e Crispiniano na sua oficina de sapateiros (Mestre da Lenda de São Crispim, c. 1520)"
+ }
+}
