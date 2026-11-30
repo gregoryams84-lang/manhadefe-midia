@@ -17,6 +17,7 @@ import hashlib
 import io
 import json
 import math
+import re
 import subprocess
 import sys
 import tempfile
@@ -96,11 +97,15 @@ def _ffmpeg(*args):
         raise RuntimeError(f'ffmpeg falhou: {r.stderr.strip()[:400]}')
 
 
-def audio_final(destino, segundos=DURACAO):
-    """O `_audio_eleven_pt.m4a` sintético: um tom constante (a "trilha"),
-    AAC 192 kbps estéreo 48 kHz, como o de verdade."""
+def audio_final(destino, segundos=DURACAO, silencio=(10.0, 13.0)):
+    """O `_audio_eleven_pt.m4a` sintético, AAC 192 kbps estéreo 48 kHz como
+    o de verdade: um tom com pico de 0,1 (-23 dB RMS, a "voz"; o `sine` do
+    ffmpeg sai com 1/8) e, no `silencio`, o mesmo tom 20 dB abaixo (só a
+    trilha, baixinha, entre o Amém e o «Fecha os olhos»)."""
+    de, ate = silencio
     _ffmpeg('-f', 'lavfi', '-i', f'sine=frequency=440:sample_rate=48000:duration={segundos}',
-            '-af', 'volume=-20dB', '-ac', '2', '-c:a', 'aac', '-b:a', '192k', str(destino))
+            '-af', f"volume='if(between(t,{de},{ate}),0.08,0.8)':eval=frame",
+            '-ac', '2', '-c:a', 'aac', '-b:a', '192k', str(destino))
     return destino
 
 
@@ -165,15 +170,15 @@ def escrever_cenas(pasta, cenas):
 
 
 def episodio(tmp, nome='02 - Samuel de teste', cenas=CENAS_BOAS, bispo=True, feito=True,
-             video=None):
+             video=None, silencio=(10.0, 13.0)):
     """A pasta de um episódio. `video`: a duração do vídeo "(FINAL voz do
     Bispo)" que fica na pasta (None: sem vídeo)."""
     pasta = Path(tmp) / 'serie' / nome
     pasta.mkdir(parents=True)
     if bispo:
-        audio_final(pasta / '_audio_eleven_pt.m4a')
+        audio_final(pasta / '_audio_eleven_pt.m4a', silencio=silencio)
     else:
-        audio_final(pasta / '_audio_gratis_pt.m4a')
+        audio_final(pasta / '_audio_gratis_pt.m4a', silencio=silencio)
     if feito:
         (pasta / '_feito_pt_eleven.txt').write_text('23/11 11:35\n', encoding='utf-8')
     if video is not None:
@@ -217,38 +222,101 @@ def sha256_de(caminho):
 # O corte (a função pura)
 # ---------------------------------------------------------------------------
 
-def teste_achar_corte_no_meio_do_silencio_entre_o_ultimo_amem_e_o_fecha_os_olhos():
+def niveis_com(quietos, ate=20.0, passo=0.05, alto=-12.0, baixo=-40.0):
+    """Os níveis (início do quadro, dB) de um áudio de `ate` segundos: a voz
+    a -12 dB e, nos trechos `quietos` [(de, até)], só a trilha a -40 dB."""
+    niveis = []
+    for k in range(round(ate / passo)):
+        t = round(k * passo, 3)
+        niveis.append((t, baixo if any(de <= t < a for de, a in quietos) else alto))
+    return niveis
+
+
+def perto(a, b, folga=1e-6):
+    return abs(a - b) <= folga
+
+
+def teste_achar_corte_no_meio_do_silencio_medido_entre_o_ultimo_amem_e_o_fecha_os_olhos():
     p = ph.Palavra
     palavras = [p(0.0, 0.4, 'Amém.'), p(1.0, 1.3, 'Fecha'), p(1.3, 1.4, 'os'), p(1.4, 1.7, 'olhos'),
                 p(3.0, 3.3, 'E'), p(10.0, 10.5, 'Amém!'), p(14.0, 14.3, 'Feche'), p(14.3, 14.4, 'os'),
                 p(14.4, 14.8, 'olhos.'), p(16.0, 16.4, 'Você')]
-    corte, problema = ph.achar_corte(palavras, desde=100.0)
+    # Um silêncio curto antes (a pausa de uma frase) e o de verdade entre o
+    # último Amém e o último «Fecha os olhos».
+    corte, problema = ph.achar_corte(palavras, niveis_com([(2.0, 2.6), (10.8, 13.6)]), desde=100.0)
     assert problema is None, problema
     # O último «Fecha os olhos» (o "Feche" do ouvido vale) e o último Amém antes dele.
     assert (corte.fim_do_amem, corte.inicio_do_fecha) == (110.5, 114.0), corte
-    assert corte.segundos == 112.25 and corte.silencio == 3.5, corte
+    assert perto(corte.inicio_do_silencio, 110.8) and perto(corte.fim_do_silencio, 113.6), corte
+    assert perto(corte.segundos, 112.2) and perto(corte.silencio, 2.8), corte
     # Variações do ouvido: "amem" sem acento, minúsculas, pontuação junto.
     corte, problema = ph.achar_corte([p(5.0, 5.2, 'amem,'), p(7.0, 7.1, 'fecha'), p(7.1, 7.2, 'os'),
-                                      p(7.2, 7.4, 'olhos,')], desde=0.0)
-    assert problema is None and corte.segundos == 6.1, (corte, problema)
+                                      p(7.2, 7.4, 'olhos,')], niveis_com([(5.3, 6.9)]), desde=0.0)
+    assert problema is None and perto(corte.segundos, 6.1), (corte, problema)
 
 
-def teste_achar_corte_recusa_sem_fecha_os_olhos_sem_amem_e_com_silencio_curto():
+def teste_achar_corte_pelo_nivel_quando_o_ouvido_adianta_os_tempos():
+    """O caso real do ep 02 (30/11): o Whisper pôs o fim do «Amém» em 205,6 s
+    e o começo de «Fecha os olhos» em 208,1 s, mas a voz vai até 206,9 s e o
+    «Fecha» começa em 209,8 s. O meio dos tempos do ouvido (206,85) cortaria
+    o próprio Amém; o do silêncio medido no nível cai em 208,35."""
     p = ph.Palavra
-    _, problema = ph.achar_corte([p(0, 1, 'Amém.'), p(3, 4, 'Boa'), p(4, 5, 'noite.')], desde=0)
+    palavras = [p(204.02, 205.10, 'Santo,'), p(205.10, 205.60, 'amém.'), p(208.10, 208.10, 'Fecha'),
+                p(208.10, 208.10, 'os'), p(208.10, 210.10, 'olhos.'), p(211.10, 211.10, 'Você')]
+    corte, problema = ph.achar_corte(palavras, niveis_com([(206.9, 209.8)], ate=240.0), desde=1674.0)
+    assert problema is None, problema
+    assert perto(corte.fim_do_amem, 1879.6) and perto(corte.inicio_do_fecha, 1882.1), corte
+    assert perto(corte.inicio_do_silencio, 1880.9) and perto(corte.fim_do_silencio, 1883.8), corte
+    assert perto(corte.segundos, 1882.35) and perto(corte.silencio, 2.9), corte
+    # A descida (1,5 s) começa depois que a voz acabou.
+    assert corte.segundos - corte.descida >= corte.inicio_do_silencio - 1e-6, corte
+
+
+def teste_a_descida_nunca_comeca_antes_do_silencio():
+    p = ph.Palavra
+    palavras = [p(1.0, 2.0, 'Amém.'), p(4.0, 4.2, 'Fecha'), p(4.2, 4.3, 'os'), p(4.3, 4.6, 'olhos')]
+    corte, problema = ph.achar_corte(palavras, niveis_com([(2.0, 4.2)]), desde=0.0)
+    assert problema is None and perto(corte.segundos, 3.1), (corte, problema)
+    assert perto(corte.descida, 1.1), corte                     # e não 1,5: entraria na voz
+    corte, _ = ph.achar_corte(palavras, niveis_com([(2.0, 6.0)]), desde=0.0)
+    assert perto(corte.descida, ph.DESCIDA), corte
+
+
+def teste_achar_corte_recusa_sem_fecha_os_olhos_sem_amem_sem_silencio_e_com_silencio_curto():
+    p = ph.Palavra
+    niveis = niveis_com([(1.0, 3.0)])
+    _, problema = ph.achar_corte([p(0, 1, 'Amém.'), p(3, 4, 'Boa'), p(4, 5, 'noite.')], niveis)
     assert problema and 'Fecha os olhos' in problema, problema
     _, problema = ph.achar_corte([p(0, 1, 'Santo.'), p(3, 3.2, 'Fecha'), p(3.2, 3.3, 'os'),
-                                  p(3.3, 3.6, 'olhos')], desde=0)
+                                  p(3.3, 3.6, 'olhos')], niveis)
     assert problema and 'Amém' in problema, problema
     # 0,8 s de silêncio: recusa e mostra os tempos (absolutos, com o começo da janela).
     corte, problema = ph.achar_corte([p(9.0, 10.0, 'Amém.'), p(10.8, 11.0, 'Fecha'),
-                                      p(11.0, 11.1, 'os'), p(11.1, 11.4, 'olhos')], desde=1000.0)
+                                      p(11.0, 11.1, 'os'), p(11.1, 11.4, 'olhos')],
+                                     niveis_com([(10.0, 10.8)]), desde=1000.0)
     assert corte is None and problema, problema
     assert '0,80 s' in problema and '1010,00' in problema and '1010,80' in problema, problema
+    assert 'menos de 1,0 s' in problema, problema
+    # Nível sem silêncio nenhum (tudo igual): recusa.
+    _, problema = ph.achar_corte([p(1, 2, 'Amém.'), p(5, 5.2, 'Fecha'), p(5.2, 5.3, 'os'),
+                                  p(5.3, 5.6, 'olhos')], niveis_com([]))
+    assert problema and 'silêncio' in problema, problema
     # Uma palavra ouvida no meio do silêncio: os tempos não são de confiar.
     _, problema = ph.achar_corte([p(1, 2, 'Amém.'), p(3, 3.5, 'Obrigado.'), p(5, 5.2, 'Fecha'),
-                                  p(5.2, 5.3, 'os'), p(5.3, 5.6, 'olhos')], desde=0)
+                                  p(5.2, 5.3, 'os'), p(5.3, 5.6, 'olhos')], niveis_com([(2, 5)]))
     assert problema and 'Obrigado' in problema, problema
+
+
+def teste_niveis_do_wav_em_quadros_de_50_ms():
+    with tempfile.TemporaryDirectory() as tmp:
+        wav = Path(tmp) / 'janela.wav'
+        _ffmpeg('-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=16000:duration=2',
+                '-af', "volume='if(between(t,1,2),0.08,0.8)':eval=frame", '-ac', '1',
+                '-c:a', 'pcm_s16le', str(wav))
+        niveis = ph.niveis_do_wav(wav)
+        assert len(niveis) == 40 and niveis[0][0] == 0.0 and perto(niveis[1][0], 0.05), niveis[:3]
+        assert all(-24 < db < -20 for t, db in niveis if 0.1 <= t < 0.9), niveis
+        assert all(-44 < db < -40 for t, db in niveis if 1.1 <= t < 1.9), niveis
 
 
 # ---------------------------------------------------------------------------
@@ -270,9 +338,12 @@ def teste_prepara_o_audio_cortado_no_meio_do_silencio_com_descida_no_fim():
             ouvido.chamadas
         assert ouvido.chamadas[1][0] == 'texto' and abs(ouvido.chamadas[1][1] - CORTE) < 0.1, \
             ouvido.chamadas
-        # Cortado no meio do silêncio.
-        assert abs(duracao_de(arquivo) - CORTE) < 0.06, duracao_de(arquivo)
-        assert '11,50' in texto and '3,00 s' in texto, texto
+        # Cortado no meio do silêncio (medido no nível: a folga é a de um
+        # quadro de 50 ms e a do AAC).
+        assert abs(duracao_de(arquivo) - CORTE) < 0.08, duracao_de(arquivo)
+        corte = float(re.search(r'corte em (\d+,\d\d) s', texto).group(1).replace(',', '.'))
+        assert abs(corte - CORTE) <= 0.06, texto
+        assert 'silêncio de 10,0' in texto or 'silêncio de 9,9' in texto, texto
         # AAC-LC mono 48 kbps 44,1 kHz com +faststart.
         fluxo = fluxo_de_audio(arquivo)
         assert fluxo['codec_name'] == 'aac' and fluxo['profile'] == 'LC', fluxo
@@ -326,12 +397,16 @@ def teste_linha_do_indice_tem_os_campos_com_a_duracao_real_bytes_e_sha256():
 
 def teste_silencio_de_menos_de_1_s_recusa_mostra_os_tempos_e_nao_escreve():
     with tempfile.TemporaryDirectory() as tmp:
-        pasta = episodio(tmp)
+        pasta = episodio(tmp, silencio=(10.0, 10.9))
         saida = Path(tmp) / 'preparadas'
         ouvido = OuvidoFalso(palavras=palavras_na_janela(fim_do_amem=2.0, inicio_do_fecha=2.9))
         codigo, texto = preparar(pasta, saida, ouvido)
         assert codigo == 1, texto
-        assert '0,90 s' in texto and '10,00' in texto and '10,90' in texto, texto
+        assert 'menos de 1,0 s' in texto, texto
+        # Os tempos medidos (a folga é a de um quadro de 50 ms e a do AAC).
+        tempos = [float(t.replace(',', '.')) for t in re.findall(r'(\d+,\d\d) s a (\d+,\d\d) s',
+                                                                  texto)[0]]
+        assert abs(tempos[0] - 10.0) <= 0.06 and abs(tempos[1] - 10.9) <= 0.06, (tempos, texto)
         assert m4a_em(saida) == [], m4a_em(saida)
         assert [c[0] for c in ouvido.chamadas] == ['palavras'], ouvido.chamadas
 
@@ -339,6 +414,7 @@ def teste_silencio_de_menos_de_1_s_recusa_mostra_os_tempos_e_nao_escreve():
 def teste_palavra_proibida_no_fim_do_pronto_recusa_e_apaga_a_saida():
     for fim in ('Em nome do Pai. Amém. Fecha os olhos. No sábado que vem, tem outra história.',
                 'Amém. Se inscreva no canal.', 'Amém. Manhã de Fé TV.', 'Amém. YouTube.',
+                'Em nome do Pai. Amém. Fecha os olhos.',             # não termina no Amém
                 'Guarda o meu sono nesta noite. Boa noite.'):   # o último: sem Amém
         with tempfile.TemporaryDirectory() as tmp:
             pasta = episodio(tmp)
