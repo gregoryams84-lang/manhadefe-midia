@@ -99,7 +99,7 @@ SILENCIO_DA_VITRINE = 0.2
 LIMITE_DE_BYTES = 1_000_000   # os 9 áudios somados
 
 TAXA = 44100
-AAC_DA_MENSAGEM = ['-c:a', 'aac', '-b:a', '64k', '-ac', '1', '-ar', str(TAXA),
+AAC_DA_MENSAGEM = ['-c:a', 'aac', '-b:a', '48k', '-ac', '1', '-ar', str(TAXA),
                    '-movflags', '+faststart', '-map_metadata', '-1']
 AAC_DA_VITRINE = ['-c:a', 'aac', '-b:a', '40k', '-ac', '1', '-ar', str(TAXA),
                   '-movflags', '+faststart', '-map_metadata', '-1']
