@@ -91,6 +91,7 @@ import wave
 from array import array
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import publicar_temporada as pt  # noqa: E402
@@ -99,6 +100,10 @@ RAIZ = Path(__file__).resolve().parents[1]
 SAIDA_PADRAO = RAIZ / 'ferramentas' / 'historias' / 'preparadas'
 INDICE = Path('historias') / 'indice.json'
 AUDIOS_PADRAO = 'https://video.manhadefe.com.br/'
+# O único host de onde o app aceita o áudio das histórias (Task 5, rodada 1):
+# um índice com outro (o r2.dev do mesmo balde, um --audios-base errado)
+# levaria todos os aparelhos a um endereço que a política não cita.
+HOST_DOS_AUDIOS = 'video.manhadefe.com.br'
 TRADICOES = ('catolico', 'evangelico')
 
 FONTE = '_audio_eleven_pt.m4a'
@@ -577,6 +582,9 @@ def conferir_indice(indice):
     if not isinstance(audios, str) or not audios.startswith('https://') or not audios.endswith('/') \
             or len(audios) <= len('https://'):
         problemas.append(f'audios: uma URL https terminada em / (é {audios!r})')
+    elif urlsplit(audios).hostname != HOST_DOS_AUDIOS:
+        problemas.append(f'audios: o host tem de ser {HOST_DOS_AUDIOS}, o único que o app '
+                         f'aceita (é {audios!r})')
     historias = indice.get('historias')
     if not isinstance(historias, list):
         return problemas + ['historias: tem de ser uma lista']
@@ -749,7 +757,7 @@ def _argumentos(argv):
                                     'obrigatória e temporária)')
     ap.add_argument('--r2', default=str(pt.CHAVES_R2_PADRAO), help='o arquivo das chaves do R2')
     ap.add_argument('--audios-base', help=f'a base "audios" do índice (padrão: a do índice '
-                                          f'existente, senão {AUDIOS_PADRAO})')
+                                          f'existente, senão {AUDIOS_PADRAO}; só no host {HOST_DOS_AUDIOS})')
     ap.add_argument('--saida', default=str(SAIDA_PADRAO), help='onde fica o .m4a preparado')
     ap.add_argument('--janela', type=float, default=JANELA,
                     help='os últimos segundos ouvidos para achar o corte (padrão: 240)')

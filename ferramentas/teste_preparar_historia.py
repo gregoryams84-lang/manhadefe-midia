@@ -519,6 +519,11 @@ def teste_conferir_indice_tem_as_regras_do_app():
     casos = [
         ({'versao': 1, 'audios': 'http://x/', 'historias': []}, 'audios'),
         ({'versao': 1, 'audios': 'https://x', 'historias': []}, 'audios'),
+        # O host do áudio é UM só (o app recusa outro): nem o r2.dev do mesmo
+        # balde, nem um nome que só começa igual.
+        ({'versao': 1, 'audios': 'https://pub-1234.r2.dev/', 'historias': []}, 'audios'),
+        ({'versao': 1, 'audios': 'https://video.manhadefe.com.br.exemplo.com/', 'historias': []},
+         'audios'),
         ({'versao': 1, 'historias': []}, 'audios'),
         ({'versao': 1, 'audios': BASE}, 'historias'),
         ([], 'objeto'),
