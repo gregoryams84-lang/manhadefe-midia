@@ -411,6 +411,25 @@ def teste_silencio_de_menos_de_1_s_recusa_mostra_os_tempos_e_nao_escreve():
         assert [c[0] for c in ouvido.chamadas] == ['palavras'], ouvido.chamadas
 
 
+def teste_prova_ignora_as_marcas_de_som_que_o_ouvido_escreve():
+    """O caso real do ep 03 (04/12): o whisper.cpp escreveu «[Música]» depois
+    do Amém, na música que desce. Marca de som entre colchetes ou parênteses,
+    e ♪, não é fala: o fim continua sendo o Amém. Uma palavra proibida
+    continua reprovando, com ou sem marca."""
+    for bom in ('Espírito Santo. Amém. [Música]', 'Espírito Santo. Amém. (música)',
+                'Espírito Santo. Amém. ♪', 'Amém. [MÚSICA] [Música]'):
+        assert ph.conferir_prova(bom) == [], (bom, ph.conferir_prova(bom))
+    for ruim in ('Amém. [Música] No sábado que vem', 'Amém. [Música] Fecha os olhos.',
+                 '[Música] Boa noite.'):
+        assert ph.conferir_prova(ruim), ruim
+    with tempfile.TemporaryDirectory() as tmp:
+        pasta = episodio(tmp)
+        saida = Path(tmp) / 'preparadas'
+        codigo, texto = preparar(pasta, saida, OuvidoFalso(texto=TEXTO_DO_FIM_BOM + ' [Música]'))
+        assert codigo == 0, texto
+        assert len(m4a_em(saida)) == 1, m4a_em(saida)
+
+
 def teste_palavra_proibida_no_fim_do_pronto_recusa_e_apaga_a_saida():
     for fim in ('Em nome do Pai. Amém. Fecha os olhos. No sábado que vem, tem outra história.',
                 'Amém. Se inscreva no canal.', 'Amém. Manhã de Fé TV.', 'Amém. YouTube.',

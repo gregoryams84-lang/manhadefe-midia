@@ -39,7 +39,8 @@ A pasta do episódio (…\\YOUTUBE LONGO\\_series\\Biblia para dormir\\NN - <tí
    Sem loudnorm.
 
 4. PROVA no arquivo PRONTO: o Whisper ouve os últimos 60 s; o texto tem de
-   TERMINAR em «Amém» e não pode ter
+   TERMINAR em «Amém» (a marca de som do ouvido, como «[Música]», não é
+   fala e não conta) e não pode ter
    `sábado|outra história|inscrev|YouTube|canal|Manhã de Fé TV`. Falhou:
    apaga a saída e sai com 1.
 
@@ -118,6 +119,8 @@ THREADS = 4               # de dia: leve
 CHAMADA = re.compile(r'sabado que vem|outra historia')
 PEDIDO_DO_CANAL = re.compile(r'inscrev|sininho|canal|youtube|curtir|like')
 PROIBIDAS_NO_FIM = re.compile(r'sabado|outra historia|inscrev|youtube|canal|manha de fe tv')
+# A marca de som do whisper.cpp ("[Música]", "(música)", ♪): não é fala.
+MARCA_DE_SOM = re.compile(r'\[[^\]]*\]|\([^)]*\)|[♪♫]')
 _NOME_DA_PASTA = re.compile(r'(\d+)\s*-\s*(.+?)\s*')
 _ID = re.compile(r'h\d{2,}', re.ASCII)
 _SHA256 = re.compile(r'[0-9a-f]{64}', re.ASCII)
@@ -425,13 +428,16 @@ def codificar(fonte, corte, destino):
 
 
 def conferir_prova(texto):
-    """[problemas] do texto ouvido no fim do pronto."""
+    """[problemas] do texto ouvido no fim do pronto. As palavras proibidas
+    são procuradas no texto inteiro; o «Amém» no fim, só na FALA: a marca de
+    som que o whisper.cpp escreve na música ("[Música]", "(música)", ♪) não
+    é palavra (ep 03, 04/12: «… Espírito Santo. Amém. [Música]»)."""
     problemas = []
     normal = normalizar(texto)
     proibidas = sorted({m.group(0) for m in PROIBIDAS_NO_FIM.finditer(normal)})
     if proibidas:
         problemas.append(f'o fim do arquivo pronto ainda tem: {", ".join(proibidas)}')
-    palavras = re.findall(r'[a-z0-9]+', normal)
+    palavras = re.findall(r'[a-z0-9]+', MARCA_DE_SOM.sub(' ', normal))
     if 'amem' not in palavras:
         problemas.append('o fim do arquivo pronto não tem «Amém»')
     elif palavras[-1] != 'amem':
