@@ -1,0 +1,30 @@
+{
+  "versao": 1,
+  "audios": "https://video.manhadefe.com.br/",
+  "historias": [
+    {
+      "id": "h03",
+      "n": 3,
+      "titulo": "A semente que cresce de noite",
+      "duracaoS": 1897,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "historias/h03-5c565d32.m4a",
+      "bytes": 11792382,
+      "sha256": "5c565d32e69aeb2af3274187d9ab6bc8cd668d174fef6f7c6e6bc280f3a1147a"
+    },
+    {
+      "id": "h02",
+      "n": 2,
+      "titulo": "Samuel, a voz que chamava de noite",
+      "duracaoS": 1882,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "historias/h02-ca00c749.m4a",
+      "bytes": 11701802,
+      "sha256": "ca00c749ded5d016c90e1d61a577a8539716c143424908b86741da4f5d9fd97b"
+    }
+  ]
+}
