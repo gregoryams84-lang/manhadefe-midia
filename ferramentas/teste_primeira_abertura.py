@@ -302,12 +302,13 @@ def teste_texto_mudado_regrava_so_ele_e_soma_no_gasto():
     with tempfile.TemporaryDirectory() as tmp:
         primeira = Rodada(tmp)
         assert primeira.codigo == 0, primeira.texto
+        gasto_antes = primeira.gasto()   # o registro é o mesmo: lido antes da 2ª rodada
         textos = dict(textos_de_teste(), santo='A cada dia, a vida de um santo para inspirar a sua.')
         r = Rodada(tmp, textos=textos)
         assert r.codigo == 0, r.texto
         assert r.voz.pedidos == [textos['santo']]
         assert r.ouvido.ouvidos == ['santo']
-        assert r.gasto() == primeira.gasto() + len(textos['santo'])
+        assert r.gasto() == gasto_antes + len(textos['santo'])
 
 
 def teste_refazer_regrava_mesmo_com_origem_igual_e_guarda_a_anterior():
