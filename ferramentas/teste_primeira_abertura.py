@@ -314,13 +314,15 @@ def teste_texto_mudado_regrava_so_ele_e_soma_no_gasto():
 def teste_refazer_regrava_mesmo_com_origem_igual_e_guarda_a_anterior():
     with tempfile.TemporaryDirectory() as tmp:
         primeira = Rodada(tmp)
+        assert primeira.codigo == 0, primeira.texto
+        gasto_antes = primeira.gasto()   # o registro é o mesmo: lido antes da 2ª rodada
         bruto = primeira.trabalho / 'bruto'
         antes = (bruto / 'mensagem-3.mp3').read_bytes()
         r = Rodada(tmp, '--refazer', 'mensagem-3')
         assert r.codigo == 0, r.texto
         assert r.voz.pedidos == [textos_de_teste()['mensagem-3']]
         assert (bruto / 'mensagem-3.anterior.mp3').read_bytes() == antes
-        assert r.gasto() == primeira.gasto() + len(textos_de_teste()['mensagem-3'])
+        assert r.gasto() == gasto_antes + len(textos_de_teste()['mensagem-3'])
         # Um id que não existe: para antes de pedir qualquer coisa.
         errado = Rodada(tmp, '--refazer', 'mensagem-30')
         assert errado.codigo != 0 and 'mensagem-30' in errado.texto
