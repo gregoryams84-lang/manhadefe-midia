@@ -16,6 +16,7 @@ todo mundo.
 | `hinos/` | gravação do hino do dia | `<slug>.m4a` |
 | `terco/` | áudio do Terço, camada católica (os 4 conjuntos de mistérios × 7 trechos; baixável desde 25/09/2026) | `<misterio>-<trecho>.m4a` (ex.: `gozosos-abertura.m4a`, `dolorosos-dezena-3.m4a`, `luminosos-fecho.m4a`) |
 | `oracoes/` | áudio das orações guiadas, camada da tradição (as 4 comuns e as de cada tradição; baixável desde 09/10/2026, decisão D3) | `<id>.m4a` (ex.: `salmo-23.m4a`, `ave-maria.m4a`, `pai-nosso-evangelico.m4a`) |
+| `es/` | a mídia do app em espanhol (**Mañana de Fe**, só católico): `es/narracao/catolico/`, `es/santos/` (a voz de cada dia e as artes novas), `es/terco/`, `es/oracoes/` (com `marcas.json` em cada uma) e, da Task 18, `es/novela/` e `es/imagens/`. As imagens dos cartões e os retratos dos santos que o espanhol cita sem `es/` são os do português, divididos | os mesmos nomes do português (`es/narracao/catolico/comum-001.m4a`, `es/santos/12-12.m4a`, `es/santos/<slug>.webp`) |
 | `ferramentas/` | scripts de produção (não são publicados pelo app) | |
 
 Formatos: áudio AAC mono ~32 kbps (`.m4a`); imagens WebP 1080 × 1350.
@@ -44,6 +45,49 @@ python ferramentas/conferir_servidor.py --midia .
 ```
 
 Lista o que falhou e sai com 1; nada falhou, 0. Nunca escreve nada.
+
+## O app em espanhol: `es/` e `manifesto-es.json`
+
+O app em espanhol tem o manifesto dele, `manifesto-es.json`: lista a mídia
+de `es/` e as imagens do português que ele divide (`imagens/`, os retratos
+de `santos/`). O `manifesto.json` do português não muda por causa do
+espanhol. **Não editar à mão.** Tudo a partir do repositório do app:
+
+1. Montar `es/` com as gravações (`../gravacoes-es`: `narracao/`,
+   `santos/`, `terco/`, `oracoes/`; `primeira_abertura/` vai dentro do app e
+   fica de fora). Primeiro só olhando (`--simular` não escreve nada: lista
+   o que copiaria, o que falta e o tamanho do site publicado, que tem de
+   ficar abaixo de 900 MB), depois de verdade:
+
+   ```
+   dart run tool/midia/preparar_midia_es.dart ../gravacoes-es ../manhadefe-midia --simular
+   dart run tool/midia/preparar_midia_es.dart ../gravacoes-es ../manhadefe-midia
+   ```
+
+   Recusa (sai com 1 e não copia nada) arquivo vazio, áudio que falta,
+   arte nova que falta, arquivo que sobra, voz fora de `assets/audio/es/`,
+   marca que não bate e a voz que ficou velha
+   (`espanhol/audios_a_regravar.json` no app). Copia só o que mudou, escreve
+   `es/terco/marcas.json` e `es/oracoes/marcas.json` (chaves com `es/`), e
+   no fim gera o `manifesto-es.json` e roda o lint espanhol `--estrito`.
+   Nunca apaga nada, nunca toca em `es/novela/` nem em `es/imagens/`, nunca
+   faz commit nem push.
+
+2. Os dois passos do fim, à mão, quando for preciso refazer:
+
+   ```
+   dart run tool/midia/gerar_manifesto.dart ../manhadefe-midia --sabor=es
+   dart run tool/lint_conteudo.dart --sabor=es --manifesto=../manhadefe-midia/manifesto-es.json
+   ```
+
+3. Commit por caminho, push só com o OK do Gregory e, ~10 min depois:
+
+   ```
+   python ferramentas/conferir_servidor.py --midia . --manifesto manifesto-es.json
+   ```
+
+   (o `manifesto-es.json` publicado é o deste repositório? cada entrada dele
+   responde 200 com o tamanho certo?).
 
 ## Publicar uma temporada da novela (o dia da publicação)
 

@@ -10,11 +10,17 @@ Pages, ou falta commit). Lista o que falhou e sai com 1; nada falhou, 0.
 Entra no roteiro do DIA DA PUBLICAÇÃO da temporada, depois do push e dos
 ~10 min de propagação.
 
+Com --manifesto manifesto-es.json, confere o app em espanhol (plano de
+30/11, Task 14): o manifesto-es.json publicado (e não o manifesto.json),
+um HEAD em cada entrada DELE (a mídia de es/ e as imagens divididas com o
+português) e, com --midia, a comparação com o manifesto-es.json local.
+
 Nunca escreve nada: só HEAD e GET nas URLs públicas.
 
 Uso:
   python ferramentas/conferir_servidor.py --midia .               # tudo, e o manifesto local
   python ferramentas/conferir_servidor.py --midia . --so-novela   # só o que é da novela
+  python ferramentas/conferir_servidor.py --midia . --manifesto manifesto-es.json   # o espanhol
   python ferramentas/conferir_servidor.py --base https://midia.manhadefe.com.br/
 """
 import argparse
@@ -28,6 +34,9 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 BASE_PADRAO = 'https://midia.manhadefe.com.br/'
+# Os manifestos publicados: o do app em português (o padrão) e o do app em
+# espanhol (Task 14), gerado por `gerar_manifesto.dart --sabor=es`.
+MANIFESTOS = ('manifesto.json', 'manifesto-es.json')
 AGENTE = 'manhadefe-conferir-servidor'
 TRADICOES = ('catolico', 'evangelico')
 INDICE_DA_NOVELA = 'novela/temporadas.json'
@@ -85,33 +94,36 @@ def _json_publicado(url):
         return None, f'não é um JSON válido ({e})'
 
 
-def ler_manifesto_publicado(base):
-    """(o manifesto, os bytes dele, None) ou (None, None, o problema)."""
-    url = base + 'manifesto.json'
+def ler_manifesto_publicado(base, nome='manifesto.json'):
+    """(o manifesto, os bytes dele, None) ou (None, None, o problema).
+    `nome` é um dos MANIFESTOS."""
+    url = base + nome
     try:
         bruto = baixar(url)
     except Exception as e:  # noqa: BLE001
-        return None, None, f'manifesto.json: {_descrever(e)} (em {url})'
+        return None, None, f'{nome}: {_descrever(e)} (em {url})'
     try:
         dados = json.loads(bruto.decode('utf-8'))
     except (ValueError, UnicodeDecodeError) as e:
-        return None, None, f'manifesto.json: não é um JSON válido ({e})'
+        return None, None, f'{nome}: não é um JSON válido ({e})'
     arquivos = dados.get('arquivos') if isinstance(dados, dict) else None
     if not isinstance(arquivos, dict):
-        return None, None, 'manifesto.json: não é um JSON de manifesto (sem "arquivos")'
+        return None, None, f'{nome}: não é um JSON de manifesto (sem "arquivos")'
     return dados, bruto, None
 
 
-def comparar_com_o_local(bruto, midia, base):
-    """(a falha ou None, a nota): o manifesto publicado é o manifesto.json
-    de `midia`? Diferente = o push não chegou ao Pages, ou falta commit —
+def comparar_com_o_local(bruto, midia, base, nome='manifesto.json'):
+    """(a falha ou None, a nota): o manifesto publicado é o `nome` de
+    `midia`? Diferente = o push não chegou ao Pages, ou falta commit —
     o resto da conferência ainda roda, mas a saída é 1."""
-    local = Path(midia) / 'manifesto.json'
+    local = Path(midia) / nome
     if not local.exists():
-        return None, f'sem manifesto.json local em {midia}: nada a comparar'
+        return None, f'sem {nome} local em {midia}: nada a comparar'
     de_casa = local.read_bytes()
     if de_casa == bruto:
-        return None, 'o manifesto publicado é o deste repositório'
+        if nome == 'manifesto.json':
+            return None, 'o manifesto publicado é o deste repositório'
+        return None, f'o {nome} publicado é o deste repositório'
     detalhe = ''
     try:
         publicado = json.loads(bruto.decode('utf-8'))['arquivos']
@@ -125,7 +137,8 @@ def comparar_com_o_local(bruto, midia, base):
         detalhe = '; '.join(partes) or 'o mesmo conteúdo em outra forma'
     except (ValueError, KeyError, TypeError, AttributeError):
         detalhe = 'o local não é um manifesto válido'
-    return (f'o manifesto publicado em {base} não é o deste repositório ({detalhe}) — o push '
+    qual = 'o manifesto' if nome == 'manifesto.json' else f'o {nome}'
+    return (f'{qual} publicado em {base} não é o deste repositório ({detalhe}) — o push '
             'chegou ao Pages? Confira commit e push; a propagação leva ~10 min'), None
 
 
@@ -220,15 +233,19 @@ def main(argv=None):
     ap.add_argument('--so-novela', action='store_true',
                     help='só o que é da novela: novela/, as capas e as vozes dos capítulos, e os vídeos')
     ap.add_argument('--paralelo', type=int, default=8, help='HEADs ao mesmo tempo (padrão: 8)')
+    ap.add_argument('--manifesto', choices=MANIFESTOS, default=MANIFESTOS[0],
+                    help='qual manifesto conferir: o do app em português (padrão) ou o do app em '
+                         'espanhol, manifesto-es.json')
     args = ap.parse_args(argv)
     base = args.base.rstrip('/') + '/'
-    manifesto, bruto, erro = ler_manifesto_publicado(base)
+    nome = args.manifesto
+    manifesto, bruto, erro = ler_manifesto_publicado(base, nome)
     if erro:
         print(f'servidor {base}: {erro} — nada mais foi conferido')
         return 1
     falhas = []
     if args.midia:
-        falha, nota = comparar_com_o_local(bruto, args.midia, base)
+        falha, nota = comparar_com_o_local(bruto, args.midia, base, nome)
         if falha:
             falhas.append(falha)
         else:
@@ -241,7 +258,8 @@ def main(argv=None):
     falhas += falhas_dos_videos + conferir_todos(videos, args.paralelo)
     dos_videos = (f'{len(videos)} vídeo(s) conferido(s) em {base_dos_videos}' if base_dos_videos
                   else nota or 'os vídeos não puderam ser listados')
-    print(f'servidor {base}: {len(entradas)} entrada(s) do manifesto conferida(s) por HEAD '
+    do_manifesto = 'do manifesto' if nome == 'manifesto.json' else f'do {nome}'
+    print(f'servidor {base}: {len(entradas)} entrada(s) {do_manifesto} conferida(s) por HEAD '
           f'(200 e Content-Length = bytes); {dos_videos}')
     if falhas:
         print(f'{len(falhas)} falha(s):')

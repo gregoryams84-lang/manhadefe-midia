@@ -249,6 +249,89 @@ def teste_indice_da_novela_fora_do_ar_ou_sem_base_e_falha():
     assert codigo == 0 and 'sem novela publicada' in saida, saida
 
 
+def servidor_com_o_espanhol():
+    """O servidor com os dois manifestos (plano de 30/11, Task 14): o
+    manifesto-es.json cita a mídia do app em espanhol (es/ e as imagens
+    divididas com o português); o manifesto.json, outra coisa."""
+    s = Servidor()
+    conteudos = {'es/narracao/catolico/comum-001.m4a': b'voz' * 4, 'es/santos/12-12.m4a': b's' * 6,
+                 'es/terco/marcas.json': b'{}', 'imagens/comum-001.webp': b'aquarela' * 5}
+    for chave, conteudo in conteudos.items():
+        s.publicar(BASE, chave, conteudo)
+    s.publicar(BASE, 'manifesto-es.json',
+               manifesto({chave: len(s.arquivos[BASE + chave]) for chave in conteudos}))
+    s.publicar(BASE, 'narracao/catolico/so-do-portugues.m4a', b'p' * 8)
+    s.publicar(BASE, 'manifesto.json', manifesto({'narracao/catolico/so-do-portugues.m4a': 8}))
+    return s, conteudos
+
+
+def teste_manifesto_es_confere_o_manifesto_espanhol_e_so_as_entradas_dele():
+    s, conteudos = servidor_com_o_espanhol()
+    with tempfile.TemporaryDirectory() as tmp:
+        midia = Path(tmp)
+        (midia / 'manifesto-es.json').write_bytes(s.arquivos[BASE + 'manifesto-es.json'])
+        # O manifesto.json local, diferente do publicado: não é o que se compara.
+        (midia / 'manifesto.json').write_bytes(b'{"arquivos": {}}')
+        with s.instalado():
+            codigo, saida = rodar('--base', BASE, '--manifesto', 'manifesto-es.json',
+                                  '--midia', str(midia))
+    assert codigo == 0, saida
+    gets = [url for metodo, url in s.pedidos if metodo == 'GET']
+    assert gets == [BASE + 'manifesto-es.json'], 'nunca o manifesto.json'
+    cabecas = sorted(url for metodo, url in s.pedidos if metodo == 'HEAD')
+    assert cabecas == sorted(BASE + chave for chave in conteudos), cabecas
+    assert '4 entrada(s) do manifesto-es.json' in saida, saida
+    assert 'manifesto-es.json publicado é o deste repositório' in saida, saida
+    # A novela espanhola é da Task 18: por ora, nenhuma.
+    assert 'sem novela publicada' in saida, saida
+    assert 'tudo no ar' in saida, saida
+
+
+def teste_manifesto_es_diferente_do_local_ou_fora_do_ar_falha_dizendo_qual():
+    s, _ = servidor_com_o_espanhol()
+    with tempfile.TemporaryDirectory() as tmp:
+        midia = Path(tmp)
+        local = json.loads(s.arquivos[BASE + 'manifesto-es.json'].decode('utf-8'))
+        local['arquivos']['es/santos/01-01.m4a'] = {'bytes': 5, 'sha256': 'c' * 64}
+        (midia / 'manifesto-es.json').write_text(json.dumps(local), encoding='utf-8')
+        # O manifesto.json local igual ao publicado não salva o espanhol.
+        (midia / 'manifesto.json').write_bytes(s.arquivos[BASE + 'manifesto.json'])
+        with s.instalado():
+            codigo, saida = rodar('--base', BASE, '--manifesto', 'manifesto-es.json',
+                                  '--midia', str(midia))
+        assert codigo == 1, saida
+        assert 'manifesto-es.json publicado' in saida and 'es/santos/01-01.m4a' in saida, saida
+        # Sem o manifesto-es.json local: nada a comparar.
+        (midia / 'manifesto-es.json').unlink()
+        with s.instalado():
+            codigo, saida = rodar('--base', BASE, '--manifesto', 'manifesto-es.json',
+                                  '--midia', str(midia))
+        assert codigo == 0 and 'sem manifesto-es.json local' in saida, saida
+    del s.arquivos[BASE + 'manifesto-es.json']
+    with s.instalado():
+        codigo, saida = rodar('--base', BASE, '--manifesto', 'manifesto-es.json')
+    assert codigo == 1 and 'manifesto-es.json: HTTP 404' in saida, saida
+    assert [m for m, _ in s.pedidos][-1:] == ['GET'], 'nenhum HEAD sem o manifesto'
+
+
+def teste_manifesto_so_aceita_os_dois_nomes_e_o_padrao_e_o_do_portugues():
+    s, _ = servidor_com_o_espanhol()
+    with s.instalado():
+        codigo, saida = rodar('--base', BASE)
+    assert codigo == 0, saida
+    assert [url for m, url in s.pedidos if m == 'GET'] == [BASE + 'manifesto.json'], s.pedidos
+    assert '1 entrada(s) do manifesto conferida(s)' in saida, saida
+    for ruim in ('outro.json', 'es/manifesto.json', ''):
+        erro = io.StringIO()
+        try:
+            with contextlib.redirect_stderr(erro):
+                rodar('--base', BASE, '--manifesto', ruim)
+        except SystemExit as e:
+            assert e.code == 2, (ruim, e.code)
+        else:
+            raise AssertionError(f'--manifesto {ruim!r} foi aceito')
+
+
 def teste_base_sem_barra_e_arrumada_e_a_padrao_e_o_servidor_de_midia():
     s = servidor_completo()
     with s.instalado():
