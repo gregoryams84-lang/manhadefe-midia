@@ -33,6 +33,11 @@ dart run tool/midia/gerar_manifesto.dart ../manhadefe-midia
 dart run tool/lint_conteudo.dart --manifesto=../manhadefe-midia/manifesto.json
 ```
 
+Mudou alguma imagem de `imagens/` ou algum `.webp` de `santos/`? Regere
+também o `manifesto-es.json` (`... --sabor=es`), no mesmo commit: o app em
+espanhol divide essas imagens e, sem isso, as recusa sem aviso (ver «O app
+em espanhol», abaixo).
+
 Depois: commit (mídia e manifesto no mesmo push), push, e aguardar ~10 min
 de propagação do CDN. Então conferir que o servidor serve o que o manifesto
 promete — um HEAD em cada entrada do manifesto publicado (200 e
@@ -53,11 +58,25 @@ de `es/` e as imagens do português que ele divide (`imagens/`, os retratos
 de `santos/`). O `manifesto.json` do português não muda por causa do
 espanhol. **Não editar à mão.** Tudo a partir do repositório do app:
 
+> **Atenção — imagem dividida mudou? Regere o `manifesto-es.json`.** Ele
+> guarda o sha256 de cada imagem que o espanhol divide com o português
+> (`imagens/` e os `.webp` de `santos/`). Sempre que uma delas mudar — uma
+> arte refeita, um retrato trocado —, rode de novo, no mesmo commit:
+>
+> ```
+> dart run tool/midia/gerar_manifesto.dart ../manhadefe-midia --sabor=es
+> ```
+>
+> Senão o app em espanhol baixa a imagem nova, vê que o sha256 não bate com
+> o do `manifesto-es.json` e a recusa **sem aviso nenhum**. Regerar só o
+> `manifesto.json` do português não basta, e o `conferir_servidor.py` não
+> pega (o HEAD só vê o tamanho).
+
 1. Montar `es/` com as gravações (`../gravacoes-es`: `narracao/`,
    `santos/`, `terco/`, `oracoes/`; `primeira_abertura/` vai dentro do app e
    fica de fora). Primeiro só olhando (`--simular` não escreve nada: lista
    o que copiaria, o que falta e o tamanho do site publicado, que tem de
-   ficar abaixo de 900 MB), depois de verdade:
+   ficar abaixo de 900 MB — acima disso, recusa), depois de verdade:
 
    ```
    dart run tool/midia/preparar_midia_es.dart ../gravacoes-es ../manhadefe-midia --simular
@@ -66,8 +85,11 @@ espanhol. **Não editar à mão.** Tudo a partir do repositório do app:
 
    Recusa (sai com 1 e não copia nada) arquivo vazio, áudio que falta,
    arte nova que falta, arquivo que sobra, voz fora de `assets/audio/es/`,
-   marca que não bate e a voz que ficou velha
-   (`espanhol/audios_a_regravar.json` no app). Copia só o que mudou, escreve
+   marca que não bate, a voz que ficou velha
+   (`espanhol/audios_a_regravar.json` no app) e o site publicado previsto
+   acima de 900 MB. Cada cópia vai primeiro para `<destino>.parte` e só
+   então é renomeada: se falhar no meio, o `.parte` é apagado e nada fica
+   pela metade em `es/` (rode de novo). Copia só o que mudou, escreve
    `es/terco/marcas.json` e `es/oracoes/marcas.json` (chaves com `es/`), e
    no fim gera o `manifesto-es.json` e roda o lint espanhol `--estrito`.
    Nunca apaga nada, nunca toca em `es/novela/` nem em `es/imagens/`, nunca
@@ -87,7 +109,9 @@ espanhol. **Não editar à mão.** Tudo a partir do repositório do app:
    ```
 
    (o `manifesto-es.json` publicado é o deste repositório? cada entrada dele
-   responde 200 com o tamanho certo?).
+   responde 200 com o tamanho certo?). `--so-novela` com o
+   `manifesto-es.json` sai com 2: a novela espanhola é conferida a partir
+   da Task 18.
 
 ## Publicar uma temporada da novela (o dia da publicação)
 

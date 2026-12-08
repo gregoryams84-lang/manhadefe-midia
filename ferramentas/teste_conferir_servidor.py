@@ -332,6 +332,30 @@ def teste_manifesto_so_aceita_os_dois_nomes_e_o_padrao_e_o_do_portugues():
             raise AssertionError(f'--manifesto {ruim!r} foi aceito')
 
 
+def teste_so_novela_com_o_manifesto_es_sai_com_2_dizendo_que_e_da_task_18():
+    """Ruling 47: a novela espanhola ainda não é conferida (Task 18); a
+    combinação sai com 2, dizendo isso, sem pedir nada ao servidor."""
+    s, _ = servidor_com_o_espanhol()
+    erro = io.StringIO()
+    with s.instalado():
+        try:
+            with contextlib.redirect_stderr(erro):
+                rodar('--base', BASE, '--manifesto', 'manifesto-es.json', '--so-novela')
+        except SystemExit as e:
+            assert e.code == 2, e.code
+        else:
+            raise AssertionError('--so-novela com manifesto-es.json foi aceito')
+    assert 'Task 18' in erro.getvalue() and 'novela espanhola' in erro.getvalue(), erro.getvalue()
+    assert s.pedidos == [], s.pedidos
+    # Cada um sozinho continua valendo.
+    with s.instalado():
+        codigo, saida = rodar('--base', BASE, '--manifesto', 'manifesto-es.json')
+    assert codigo == 0, saida
+    with s.instalado():
+        codigo, saida = rodar('--base', BASE, '--so-novela')
+    assert codigo == 0, saida
+
+
 def teste_base_sem_barra_e_arrumada_e_a_padrao_e_o_servidor_de_midia():
     s = servidor_completo()
     with s.instalado():

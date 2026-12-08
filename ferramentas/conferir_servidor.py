@@ -14,6 +14,8 @@ Com --manifesto manifesto-es.json, confere o app em espanhol (plano de
 30/11, Task 14): o manifesto-es.json publicado (e não o manifesto.json),
 um HEAD em cada entrada DELE (a mídia de es/ e as imagens divididas com o
 português) e, com --midia, a comparação com o manifesto-es.json local.
+Com --so-novela, sai com 2: a novela espanhola é conferida a partir da
+Task 18 (Ruling 47).
 
 Nunca escreve nada: só HEAD e GET nas URLs públicas.
 
@@ -237,6 +239,12 @@ def main(argv=None):
                     help='qual manifesto conferir: o do app em português (padrão) ou o do app em '
                          'espanhol, manifesto-es.json')
     args = ap.parse_args(argv)
+    if args.so_novela and args.manifesto == 'manifesto-es.json':
+        # Ruling 47: sem isto, a combinação passaria com "0 entrada(s)" e
+        # pareceria conferida.
+        ap.error('--so-novela com --manifesto manifesto-es.json: a novela espanhola é conferida '
+                 'a partir da Task 18 (o plano de 30/11); por ora, confira o manifesto-es.json '
+                 'inteiro, sem --so-novela')
     base = args.base.rstrip('/') + '/'
     nome = args.manifesto
     manifesto, bruto, erro = ler_manifesto_publicado(base, nome)
