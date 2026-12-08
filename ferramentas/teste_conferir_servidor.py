@@ -423,14 +423,14 @@ def teste_so_novela_com_o_manifesto_es_confere_a_novela_espanhola():
         'es/novela/temporadas.json', 'es/novela/t1.json', 'es/novela/t1c1.srt',
         'es/imagens/t1c1.webp', 'es/narracao/catolico/t1c1.m4a')), cabecas
     assert '5 entrada(s) do manifesto-es.json' in saida and '2 vídeo(s)' in saida, saida
-    # Sem novela espanhola publicada: só as entradas (nenhuma da novela), e diz por quê.
+    # Sem novela espanhola publicada: sai com 1 e diz por quê (Ruling 49, M5;
+    # o caso todo em teste_so_novela_com_o_manifesto_es_sem_a_novela_no_ar_sai_com_1).
     s, _ = servidor_com_o_espanhol()
     with s.instalado():
         codigo, saida = rodar('--base', BASE, '--manifesto', 'manifesto-es.json', '--so-novela')
-    assert codigo == 0, saida
-    assert '0 entrada(s) do manifesto-es.json' in saida, saida
-    assert 'sem novela publicada (o manifesto-es.json não cita es/novela/temporadas.json)' in saida, \
-        saida
+    assert codigo == 1, saida
+    assert 'a novela espanhola não está no ar: o manifesto-es.json não cita ' \
+           'es/novela/temporadas.json' in saida, saida
     # As funções, com o manifesto.
     assert cs.indice_da_novela() == cs.INDICE_DA_NOVELA == 'novela/temporadas.json'
     assert cs.indice_da_novela('manifesto-es.json') == 'es/novela/temporadas.json'
@@ -440,6 +440,49 @@ def teste_so_novela_com_o_manifesto_es_confere_a_novela_espanhola():
                          ('es/narracao/evangelico/t1c1.m4a', False), ('es/santos/12-12.m4a', False),
                          ('novela/t1.json', False)):
         assert bool(cs.da_novela('manifesto-es.json').fullmatch(chave)) == do_es, chave
+
+
+def teste_so_novela_com_o_manifesto_es_sem_a_novela_no_ar_sai_com_1():
+    """Ruling 49 (M5): --so-novela com o manifesto-es.json é a conferência
+    da novela espanhola; sem ela no ar não há o que conferir, e «0
+    entrada(s)» com código 0 seria um falso verde (o que o Ruling 47
+    bloqueava com o 2). Sai com 1 e uma frase clara quando o
+    manifesto-es.json não cita o es/novela/temporadas.json E quando o índice
+    publicado não tem nenhuma temporada. Sem --so-novela, e no português,
+    nada muda (a nota «sem novela publicada» e o 0)."""
+    # 1. O índice espanhol fora do manifesto-es.json.
+    s, _ = servidor_com_o_espanhol()
+    with s.instalado():
+        codigo, saida = rodar('--base', BASE, '--manifesto', 'manifesto-es.json', '--so-novela')
+    assert codigo == 1, saida
+    assert ('a novela espanhola não está no ar: o manifesto-es.json não cita '
+            'es/novela/temporadas.json') in saida, saida
+    assert 'tudo no ar' not in saida, saida
+    # 2. O índice no ar, mas sem nenhuma temporada.
+    s = servidor_com_a_novela_espanhola()
+    vazio = {'versao': 1, 'videos': VIDEOS_ES, 'temporadas': []}
+    s.publicar(BASE, 'es/novela/temporadas.json', vazio)
+    chaves = {'es/novela/temporadas.json': len(s.arquivos[BASE + 'es/novela/temporadas.json']),
+              'imagens/comum-001.webp': len(s.arquivos[BASE + 'imagens/comum-001.webp'])}
+    s.publicar(BASE, 'manifesto-es.json', manifesto(chaves))
+    with s.instalado():
+        codigo, saida = rodar('--base', BASE, '--manifesto', 'manifesto-es.json', '--so-novela')
+    assert codigo == 1, saida
+    assert ('a novela espanhola não está no ar: o es/novela/temporadas.json publicado não tem '
+            'nenhuma temporada') in saida, saida
+    assert 'tudo no ar' not in saida, saida
+    # 3. Sem --so-novela, o manifesto-es.json sem a novela: como antes (0 e a nota).
+    s, _ = servidor_com_o_espanhol()
+    with s.instalado():
+        codigo, saida = rodar('--base', BASE, '--manifesto', 'manifesto-es.json')
+    assert codigo == 0 and 'sem novela publicada' in saida, saida
+    # 4. No português, --so-novela sem a novela: como antes (0 e a nota).
+    s = Servidor()
+    s.publicar(BASE, 'imagens/comum-001.webp', b'aquarela' * 5)
+    s.publicar(BASE, 'manifesto.json', manifesto({'imagens/comum-001.webp': 40}))
+    with s.instalado():
+        codigo, saida = rodar('--base', BASE, '--so-novela')
+    assert codigo == 0 and 'sem novela publicada' in saida, saida
 
 
 def teste_base_sem_barra_e_arrumada_e_a_padrao_e_o_servidor_de_midia():

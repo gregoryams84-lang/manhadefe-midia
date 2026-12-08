@@ -18,7 +18,9 @@ novela espanhola (Task 18) é conferida como a do português, a partir do
 es/novela/temporadas.json publicado: cada vídeo por um HEAD pela base
 `videos` DELE (a que termina em es/); com --so-novela, só as entradas da
 novela espanhola (es/novela/, as capas de es/imagens/ e as vozes de
-es/narracao/catolico/ dos capítulos) e os vídeos dela.
+es/narracao/catolico/ dos capítulos) e os vídeos dela — e, sem ela no ar
+(o índice fora do manifesto-es.json ou sem nenhuma temporada), sai com 1
+(Ruling 49).
 
 Nunca escreve nada: só HEAD e GET nas URLs públicas.
 
@@ -287,6 +289,16 @@ def main(argv=None):
     falhas += falhas_das_entradas + conferir_todos(entradas, args.paralelo)
     videos, falhas_dos_videos, nota, base_dos_videos = alvos_dos_videos(base, manifesto, nome)
     falhas += falhas_dos_videos + conferir_todos(videos, args.paralelo)
+    if args.so_novela and nome != MANIFESTOS[0] and not videos and not falhas_dos_videos:
+        # Ruling 49 (M5): --so-novela com o manifesto-es.json é a conferência
+        # da novela espanhola; sem ela no ar, «0 entrada(s)» com 0 seria um
+        # falso verde. No português, como sempre (a nota e o 0).
+        indice = indice_da_novela(nome)
+        motivo = (f'o {nome} não cita {indice}' if base_dos_videos is None
+                  else f'o {indice} publicado não tem nenhuma temporada')
+        falhas.append(f'a novela espanhola não está no ar: {motivo} — com --so-novela não há '
+                      'capítulo nenhum para conferir (publique a temporada, ou confira sem '
+                      '--so-novela)')
     dos_videos = (f'{len(videos)} vídeo(s) conferido(s) em {base_dos_videos}' if base_dos_videos
                   else nota or 'os vídeos não puderam ser listados')
     do_manifesto = 'do manifesto' if nome == 'manifesto.json' else f'do {nome}'

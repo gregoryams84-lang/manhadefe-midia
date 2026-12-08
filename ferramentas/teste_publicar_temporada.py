@@ -3045,6 +3045,48 @@ def teste_espanhol_nao_mexe_no_portugues_e_no_r2_so_toca_es_video():
         assert all(k.startswith('es/video/') for k in dubles.cliente.consultas)
 
 
+def teste_espanhol_a_voz_do_portugues_nunca_roda_nem_grava_mesmo_sem_o_sem_voz_ligado():
+    """Ruling 49 (M4), defesa em profundidade: que a voz do português nunca
+    rode no espanhol não pode depender só do `args.sem_voz = True` do
+    _argumentos. Aqui um caminho que pula essa guarda (sem_voz falso, motor
+    dado) publica a t1 espanhola — com os MESMOS ids da t1 do português —
+    numa raiz que tem a voz do português e as ferramentas da voz: nada de
+    texto_narrado.dart, narrar.py nem conferir_stt.py roda, e nada muda nem
+    aparece fora de es/ (em narracao/, os dois .m4a do português, intactos)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        dubles = Dubles(tmp)
+        midia = dubles.midia()  # com narrar.py e conferir_stt.py: a voz PODERIA rodar
+        _portugues_na_raiz(midia)
+        antes = _fora_do_espanhol(midia)
+        original = pt._argumentos
+
+        def sem_a_guarda_do_argumentos(argv):
+            args = original(argv)
+            args.sem_voz = False
+            args.motor = 'microsoft'
+            return args
+
+        pt._argumentos = sem_a_guarda_do_argumentos
+        try:
+            codigo, saida = dubles.publicar(entrega_es(tmp), midia, '--sabor', 'es')
+        finally:
+            pt._argumentos = original
+        assert codigo == 0, saida
+        assert dubles.ferramentas() == ['gerar_manifesto.dart', 'lint_conteudo.dart'], \
+            dubles.ferramentas()
+        for ferramenta in ('texto_narrado.dart', 'narrar.py', 'conferir_stt.py'):
+            assert ferramenta not in saida, ferramenta
+        assert _fora_do_espanhol(midia) == antes, 'o português mudou'
+        assert sorted(p.relative_to(midia).as_posix() for p in (midia / 'narracao').rglob('*')
+                      if p.is_file()) == ['narracao/catolico/t1c1.m4a',
+                                          'narracao/evangelico/t1c1.m4a']
+        assert not list((midia / 'es').rglob('*.m4a')) or \
+            all('santos' in p.as_posix() for p in (midia / 'es').rglob('*.m4a')), \
+            'nenhuma voz gravada em es/ também'
+        resumo = saida.split('== resumo')[1]
+        assert 'es/narracao/catolico/t1c1.m4a' in resumo, 'a voz que falta, como sempre'
+
+
 def teste_espanhol_r2_prefixo_substituir_videos_e_trava():
     """As regras de sempre, com o es/ no meio: o --r2-prefixo vem antes
     (teste/midia/es/video/...); o vídeo trocado nunca é sobrescrito — sem

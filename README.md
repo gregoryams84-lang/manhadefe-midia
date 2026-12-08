@@ -115,7 +115,8 @@ espanhol. **Não editar à mão.** Tudo a partir do repositório do app:
    responde 200 com o tamanho certo? cada vídeo da novela espanhola, pela
    base `videos` do `es/novela/temporadas.json`?). Com `--so-novela`, só a
    novela espanhola (`es/novela/`, as capas de `es/imagens/`, a voz dos
-   capítulos e os vídeos).
+   capítulos e os vídeos) — e, sem ela no ar (o índice fora do
+   `manifesto-es.json` ou sem nenhuma temporada), sai com 1 dizendo isso.
 
 ## Publicar uma temporada da novela (o dia da publicação)
 

@@ -1684,6 +1684,15 @@ def subir_videos(cliente, videos, prefixo='', balde=BALDE):
             raise RuntimeError(f'{chave}: depois do envio, o R2 não mostra o mesmo tamanho e sha256')
 
 
+def roda_a_voz_do_portugues(args, sabor):
+    """Se esta rodada gera e confere a voz do português (texto_narrado.dart,
+    narrar.py, conferir_stt.py). Nunca no espanhol, mesmo que o `sem_voz` não
+    tenha sido ligado pelo _argumentos (Ruling 49, defesa em profundidade): os
+    ids do espanhol são os mesmos (t1c1…), e a voz iria para a narracao/ do
+    português, a do app da loja."""
+    return not args.sem_voz and not sabor.voz_a_parte
+
+
 def conferir_o_caminho_real(args, midia, app):
     """(chaves, dart, [problemas]) do que o caminho real precisa — antes de
     qualquer envio ou escrita."""
@@ -1703,12 +1712,13 @@ def conferir_o_caminho_real(args, midia, app):
     if dart is None:
         problemas.append(f'dart não encontrado (no PATH, em DART ou em {DART_PADRAO})')
     ferramentas_do_app = ['pubspec.yaml', 'tool/midia/gerar_manifesto.dart', 'tool/lint_conteudo.dart']
-    if not args.sem_voz:
+    com_a_voz = roda_a_voz_do_portugues(args, SABORES[args.sabor])
+    if com_a_voz:
         ferramentas_do_app.append('tool/midia/texto_narrado.dart')
     for relativo in ferramentas_do_app:
         if not (app / relativo).exists():
             problemas.append(f'o app em {app} não tem {relativo} (aponte com --app)')
-    if not args.sem_voz:
+    if com_a_voz:
         for script in ('narrar.py', 'conferir_stt.py'):
             if not (midia / 'ferramentas' / script).exists():
                 problemas.append(f'a voz roda {midia / "ferramentas" / script}, que grava na raiz '
@@ -2356,6 +2366,7 @@ def _publicar(args, midia, app, prefixo):
     # depois do --r2-prefixo, dos vídeos no R2 (ESPANHOL.pasta, UM lugar).
     sabor = SABORES[args.sabor]
     no_r2 = prefixo + sabor.pasta
+    com_a_voz = roda_a_voz_do_portugues(args, sabor)
 
     # 1. Conferência: tudo, antes de qualquer envio ou escrita.
     avisos_da_entrega = []
@@ -2534,7 +2545,7 @@ def _publicar(args, midia, app, prefixo):
                                  'do app apontado conhece a pasta novela/ (Task 7)? Sem isso o app '
                                  'não baixa a temporada')
                 if rodar(lint, cwd=cwd_lint) != 0:
-                    antes_da_voz = '' if com_voz or args.sem_voz else ' (nenhuma voz foi gerada)'
+                    antes_da_voz = '' if com_voz or not com_a_voz else ' (nenhuma voz foi gerada)'
                     return parar('lint: o lint_conteudo.dart achou erro (a saída está acima) — '
                                  f'corrija e publique de novo{antes_da_voz}')
                 return None
@@ -2546,7 +2557,7 @@ def _publicar(args, midia, app, prefixo):
             codigo = manifesto_e_lint(com_voz=False)
             if codigo is not None:
                 return codigo
-            if not args.sem_voz:
+            if com_a_voz:
                 voz = gerar_voz(dart, midia, app, ids, args.motor, args.refazer, tocados)
                 if voz.falha:
                     return parar(f'voz: {voz.falha}')
@@ -2556,7 +2567,7 @@ def _publicar(args, midia, app, prefixo):
         except BaseException as e:  # noqa: BLE001 — o Ctrl+C não é Exception; tudo sobe depois do bloco
             # A voz pode ter sido gravada antes de o gerar_voz devolver (o
             # Ctrl+C no whisper): o que está no disco entra na lista.
-            if not args.sem_voz and not any(c.startswith('narracao/') for c in tocados):
+            if com_a_voz and not any(c.startswith('narracao/') for c in tocados):
                 tocados += voz_no_disco()
             detalhe = f': {e}' if str(e) else ''
             parar(f'a publicação foi interrompida depois da escrita ({type(e).__name__}{detalhe})')
