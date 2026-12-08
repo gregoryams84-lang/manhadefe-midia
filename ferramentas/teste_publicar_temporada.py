@@ -1769,16 +1769,21 @@ class Dubles:
                                             'bytes': (midia / caminho).stat().st_size}) + chr(10))
             return 1 if reprovou else 0
         if 'tool/midia/gerar_manifesto.dart' in cmd:
-            raiz = Path(cmd[-1])
-            pastas = {'narracao': '.m4a', 'imagens': '.webp', 'novela': ('.json', '.srt')}
+            # A raiz vem logo depois do script; com --sabor=es (Task 18), o
+            # manifesto do espanhol: o que está em es/, no manifesto-es.json.
+            raiz = Path(cmd[cmd.index('tool/midia/gerar_manifesto.dart') + 1])
+            pasta_do_sabor = 'es/' if '--sabor=es' in cmd else ''
+            pastas = {f'{pasta_do_sabor}narracao': '.m4a', f'{pasta_do_sabor}imagens': '.webp',
+                      f'{pasta_do_sabor}novela': ('.json', '.srt')}
             if not self.manifesto_com_novela:
-                pastas.pop('novela')
+                pastas.pop(f'{pasta_do_sabor}novela')
             arquivos = {p.relative_to(raiz).as_posix(): {'bytes': p.stat().st_size,
                                                           'sha256': sha256_de(p)}
                         for pasta, extensao in pastas.items() for p in (raiz / pasta).rglob('*')
                         if p.is_file() and p.name.endswith(extensao)}
-            (raiz / 'manifesto.json').write_text(json.dumps({'versao': 1, 'arquivos': arquivos}),
-                                                 encoding='utf-8')
+            nome = 'manifesto-es.json' if pasta_do_sabor else 'manifesto.json'
+            (raiz / nome).write_text(json.dumps({'versao': 1, 'arquivos': arquivos}),
+                                     encoding='utf-8')
             return 0
         if 'tool/lint_conteudo.dart' in cmd:
             return self.lint
@@ -2313,7 +2318,15 @@ def teste_stt_reprovado_lista_o_que_foi_escrito_e_os_comandos_exatos_para_desfaz
         _git(midia, 'add', '--', '.gitignore', 'ferramentas/narrar.py', 'ferramentas/conferir_stt.py',
              'novela/temporadas.json', 'imagens/t1c1.webp')
         _git(midia, 'commit', '-q', '-m', 'a versão anterior')
-        codigo, saida = dubles.publicar(entrega_valida(tmp), midia)
+        # Hoje fora das datas da t2 do último commit (01 a 07/12): de 01 a
+        # 07/12/2026 a guarda da temporada em curso (FM2) recusava antes da
+        # voz, e o teste dependia do dia em que rodava.
+        real = pt.hoje
+        pt.hoje = lambda: date(2026, 11, 20)
+        try:
+            codigo, saida = dubles.publicar(entrega_valida(tmp), midia)
+        finally:
+            pt.hoje = real
         assert codigo == 1, saida
         assert 'reprov' in saida and 'NÃO rode o gerar_manifesto nem faça commit' in saida, saida
         versionados = {'imagens/t1c1.webp', 'novela/temporadas.json'}
@@ -2812,6 +2825,583 @@ def teste_temporada_de_teste_t0_passa_na_conferencia_do_publicar():
             assert e.code != 0 and 'versoes' in str(e.code), e.code
         else:
             raise AssertionError('deveria ter recusado --versoes bispo')
+        assert not (Path(tmp) / 't0-ruim').exists()
+
+
+# ---------------------------------------------------------------------------
+# O modo espanhol: --sabor es (Task 18 do plano de 30/11)
+# ---------------------------------------------------------------------------
+
+BASE_ES = 'https://videos.exemplo.invalid/es/'
+# O que todo teste do espanhol passa à publicação simulada (o --videos-base
+# depois do BASE do publicar(): o último vale).
+COM_SABOR_ES = ('--sabor', 'es', '--videos-base', BASE_ES)
+
+REFLEXAO_ES = ('José guardaba los sueños en el pecho y esperaba. Sus hermanos no entendían la '
+               'túnica ni su paciencia. Hoy, mira tu casa con calma. ¿Hay alguien esperando una '
+               'palabra buena? Dila antes de que termine el día, sin prisa y sin miedo.')  # 42 palavras
+
+SRT_ES = ('1\n00:00:00,200 --> 00:00:01,800\nEn el principio, la promesa.\n\n'
+          '2\n00:00:01,800 --> 00:00:03,600\nY la esperanza de José.\n')
+
+
+def capitulo_es(n, data, duracao=4):
+    return {'n': n, 'data': data, 'titulo': f'El soñador, parte {n}',
+            'gancho': '¿Un padre, doce hijos y una túnica?',
+            'referenciaBiblica': 'Génesis 37,3',
+            'versiculo': 'Israel amaba a José más que a todos sus otros hijos.',
+            'reflexao': REFLEXAO_ES,
+            'oracao': 'Señor, cuida de mi familia y enséñanos a amar. Amén.',
+            'duracaoS': duracao}
+
+
+def entrega_es(tmp, capitulos=2, inicio='2026-12-20', id_='t1', titulo='José de Egipto',
+               nome='entrega-es'):
+    """Uma entrega espanhola que passa: "versoes": ["catolico"], só os
+    NN-catolico.mp4, os textos em espanhol; só o capítulo 1 tem legenda."""
+    m = midia_sintetica()
+    pasta = Path(tmp) / nome
+    pasta.mkdir(parents=True)
+    escrever_temporada(pasta, {'id': id_, 'titulo': titulo, 'inicio': inicio,
+                               'versoes': ['catolico'],
+                               'capitulos': [capitulo_es(n, d)
+                                             for n, d in enumerate(datas(inicio, capitulos), 1)]})
+    for n in range(1, capitulos + 1):
+        shutil.copyfile(m['catolico'], pasta / f'{n:02d}-catolico.mp4')
+        shutil.copyfile(m['capa'], pasta / f'{n:02d}.webp')
+    (pasta / '01.srt').write_text(SRT_ES, encoding='utf-8', newline='')
+    return pasta
+
+
+def publicar_es(pasta, midia, *extra, videos_base=BASE_ES):
+    """publicar() com --sabor es."""
+    return publicar(pasta, midia, '--sabor', 'es', *extra, videos_base=videos_base)
+
+
+def _resumo_es(id_, inicio, fim, capitulos):
+    return {**_resumo(id_, inicio, fim, capitulos), 'arquivo': f'es/novela/{id_}.json'}
+
+
+def _ler_json(caminho):
+    return json.loads(Path(caminho).read_text(encoding='utf-8'))
+
+
+def _gravar(midia, relativo, texto):
+    caminho = Path(midia) / relativo
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+    caminho.write_text(texto, encoding='utf-8')
+
+
+def _portugues_na_raiz(midia):
+    """Uma raiz de mídia com a novela do português publicada — a t1, NAS
+    MESMAS DATAS e com o MESMO id da t1 espanhola de entrega_es — e com o
+    es/santos/ de outra Task: o que o modo espanhol nunca toca."""
+    _gravar(midia, 'novela/temporadas.json', json.dumps(
+        {'versao': 1, 'videos': BASE,
+         'temporadas': [_resumo('t1', '2026-12-20', '2026-12-26', 7)]}))
+    _gravar(midia, 'novela/t1.json', '{"id": "t1"}')
+    _gravar(midia, 'novela/t1c1.srt', SRT_VALIDO)
+    _gravar(midia, 'narracao/catolico/t1c1.m4a', 'voz do português')
+    _gravar(midia, 'narracao/evangelico/t1c1.m4a', 'voz do português, evangélica')
+    _gravar(midia, 'manifesto.json', '{"versao": 1, "arquivos": {}}')
+    _gravar(midia, 'es/santos/12-12.m4a', 'o santo do dia, em espanhol')
+    (Path(midia) / 'imagens').mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(midia_sintetica()['capa'], Path(midia) / 'imagens' / 't1c1.webp')
+
+
+def _fora_do_espanhol(midia):
+    """{caminho: sha256} de todo arquivo da raiz fora de es/ e do
+    manifesto-es.json — o que o modo espanhol não pode mudar nem criar."""
+    return {p.relative_to(midia).as_posix(): sha256_de(p) for p in Path(midia).rglob('*')
+            if p.is_file() and not p.relative_to(midia).as_posix().startswith('es/')
+            and p.relative_to(midia).as_posix() != 'manifesto-es.json'}
+
+
+def teste_espanhol_simular_escreve_es_novela_e_es_imagens_nos_caminhos_do_contrato():
+    """Task 18: com --sabor es, a temporada vai para es/novela/<t>.json, a
+    capa para es/imagens/<t>c<n>.webp e a legenda para
+    es/novela/<t>c<n>.srt, com os caminhos que o app em espanhol cita
+    (Temporada.parse com a pasta 'es/'): o índice, es/novela/<t>.json; o
+    capítulo, assets/images/es/cartoes/<t>c<n>.webp e es/novela/<t>c<n>.srt;
+    o vídeo, o MESMO video/<t>/<NN>-catolico.mp4 nas duas tradições (sem
+    es/: o es/ está na base). No R2, a chave leva o es/ na frente. Nem
+    manifesto.json, nem voz do português, nem nada fora de es/."""
+    with tempfile.TemporaryDirectory() as tmp:
+        pasta = entrega_es(tmp)
+        midia = Path(tmp) / 'midia'
+        codigo, saida = publicar_es(pasta, midia)
+        assert codigo == 0, saida
+        escritos = sorted(p.relative_to(midia).as_posix() for p in midia.rglob('*') if p.is_file())
+        assert escritos == ['es/imagens/t1c1.webp', 'es/imagens/t1c2.webp', 'es/novela/t1.json',
+                            'es/novela/t1c1.srt', 'es/novela/temporadas.json'], escritos
+        bruto = (midia / 'es' / 'novela' / 't1.json').read_bytes()
+        assert not bruto.startswith(b'\xef\xbb\xbf') and b'\r' not in bruto
+        assert bruto.decode('utf-8').startswith('{\n  "id": "t1",\n'), 'indentação de 2 espaços'
+        temporada = json.loads(bruto.decode('utf-8'))
+        assert sorted(temporada) == ['capitulos', 'id', 'inicio', 'titulo'], sorted(temporada)
+        assert (temporada['id'], temporada['titulo'], temporada['inicio']) == \
+               ('t1', 'José de Egipto', '2026-12-20')
+        c1, c2 = temporada['capitulos']
+        assert (c1['id'], c1['n'], c1['data']) == ('t1c1', 1, '2026-12-20')
+        assert (c2['id'], c2['n'], c2['data']) == ('t1c2', 2, '2026-12-21')
+        assert c1['capa'] == 'assets/images/es/cartoes/t1c1.webp'
+        assert c2['capa'] == 'assets/images/es/cartoes/t1c2.webp'
+        assert c1['legenda'] == 'es/novela/t1c1.srt'
+        assert 'legenda' not in c2, 'sem SRT, sem legenda'
+        for c in (c1, c2):
+            for campo in ('titulo', 'gancho', 'referenciaBiblica', 'versiculo', 'reflexao',
+                          'oracao', 'duracaoS'):
+                assert c[campo] == capitulo_es(c['n'], c['data'])[campo], campo
+            fonte = pasta / f'{c["n"]:02d}-catolico.mp4'
+            esperado = {'arquivo': f'video/t1/{c["n"]:02d}-catolico.mp4',
+                        'bytes': fonte.stat().st_size, 'sha256': sha256_de(fonte)}
+            assert c['video'] == {'catolico': esperado, 'evangelico': esperado}, c['video']
+        assert _ler_json(midia / 'es' / 'novela' / 'temporadas.json') == {
+            'versao': 1, 'videos': BASE_ES, 'temporadas': [
+                {'id': 't1', 'titulo': 'José de Egipto', 'inicio': '2026-12-20',
+                 'fim': '2026-12-21', 'capitulos': 2, 'arquivo': 'es/novela/t1.json'}]}
+        assert (midia / 'es' / 'imagens' / 't1c1.webp').read_bytes() == (pasta / '01.webp').read_bytes()
+        assert (midia / 'es' / 'imagens' / 't1c2.webp').read_bytes() == (pasta / '02.webp').read_bytes()
+        assert (midia / 'es' / 'novela' / 't1c1.srt').read_bytes() == (pasta / '01.srt').read_bytes()
+        resumo = saida.split('== resumo')[1]
+        # O R2: a chave leva o es/ (o mesmo lugar do código que dá a pasta).
+        for nn in ('01', '02'):
+            assert f'\n  es/video/t1/{nn}-catolico.mp4  ' in resumo, resumo
+        assert 'evangelico.mp4' not in resumo, 'nenhum vídeo evangélico'
+        assert 'só católico' in resumo, resumo
+        # O manifesto e o lint do espanhol; nada da voz do português.
+        assert 'gerar_manifesto.dart' in saida and '--sabor=es' in saida, saida
+        assert f'--manifesto={midia / "manifesto-es.json"}' in saida, saida
+        for ferramenta in ('texto_narrado.dart', 'narrar.py', 'conferir_stt.py'):
+            assert ferramenta not in saida, ferramenta
+        # A voz dos capítulos: a que falta e o comando do passo 8.
+        assert 'es/narracao/catolico/t1c1.m4a' in resumo and 'es/narracao/catolico/t1c2.m4a' in resumo
+        assert 'narracao_es.py --temporadas' in resumo and str(midia / 'es' / 'novela') in resumo
+        assert 'conferir_servidor.py' in resumo and '--manifesto manifesto-es.json' in resumo
+        assert 'push SÓ com OK do Gregory' in saida
+        # Republicar: nada sobe (o es/novela/t1.json publicado já os tem).
+        codigo, saida = publicar_es(pasta, midia)
+        assert codigo == 0 and 'novo: 0, já estava: 2' in saida, saida
+
+
+def teste_espanhol_nao_mexe_no_portugues_e_no_r2_so_toca_es_video():
+    """Review Focus 6 da Task 18: numa raiz com a novela do português (a t1
+    nas mesmas datas e com o mesmo id), a publicação espanhola de verdade
+    (dublês) não muda nem cria NENHUM arquivo fora de es/ e do
+    manifesto-es.json; no R2, toda chave consultada ou enviada começa com
+    es/video/ — o objeto do português video/t1/01-catolico.mp4, com outro
+    conteúdo, não é consultado, não é "trocado" nem tocado. Roda só o
+    manifesto e o lint do espanhol; nenhuma ferramenta da voz é exigida
+    nem roda. A base sai da do português + es/."""
+    with tempfile.TemporaryDirectory() as tmp:
+        dubles = Dubles(tmp)
+        midia = dubles.midia()
+        _portugues_na_raiz(midia)
+        # Sem as ferramentas da voz: o espanhol não as usa.
+        for script in ('narrar.py', 'conferir_stt.py'):
+            (midia / 'ferramentas' / script).unlink()
+        (dubles.app / 'tool' / 'midia' / 'texto_narrado.dart').unlink()
+        dubles.cliente.objetos['video/t1/01-catolico.mp4'] = (123, 'c' * 64)
+        antes = _fora_do_espanhol(midia)
+        santo = sha256_de(midia / 'es' / 'santos' / '12-12.m4a')
+        pasta = entrega_es(tmp)
+        codigo, saida = dubles.publicar(pasta, midia, '--sabor', 'es')
+        assert codigo == 0, saida
+        assert _fora_do_espanhol(midia) == antes, 'o português mudou'
+        assert sha256_de(midia / 'es' / 'santos' / '12-12.m4a') == santo
+        assert not (midia / pt.TRAVA).exists()
+        # O R2: só es/video/.
+        assert [k for k, _ in dubles.cliente.envios] == ['es/video/t1/01-catolico.mp4',
+                                                          'es/video/t1/02-catolico.mp4']
+        assert dubles.cliente.consultas, 'consultou o R2'
+        assert all(k.startswith('es/video/') for k in dubles.cliente.consultas), \
+            dubles.cliente.consultas
+        assert dubles.cliente.objetos['video/t1/01-catolico.mp4'] == (123, 'c' * 64)
+        assert dubles.cliente.apagados == []
+        assert 'novo: 2, já estava: 0, trocado (chave nova): 0' in saida, saida
+        # A URL pública: a base do português + es/ (a do app em espanhol).
+        assert dubles.urls == [BASE_ES + 'video/t1/01-catolico.mp4',
+                               BASE_ES + 'video/t1/02-catolico.mp4'], dubles.urls
+        assert _ler_json(midia / 'es' / 'novela' / 'temporadas.json')['videos'] == BASE_ES
+        # Só o manifesto e o lint do espanhol, na raiz do app.
+        assert dubles.ferramentas() == ['gerar_manifesto.dart', 'lint_conteudo.dart']
+        (manifesto, cwd_manifesto), (lint, cwd_lint) = dubles.comandos
+        assert manifesto[1:] == ['run', 'tool/midia/gerar_manifesto.dart', str(midia), '--sabor=es']
+        assert lint[1:] == ['run', 'tool/lint_conteudo.dart', '--sabor=es',
+                            f'--manifesto={midia / "manifesto-es.json"}']
+        assert Path(cwd_manifesto) == dubles.app == Path(cwd_lint)
+        assert 'es/novela/t1.json' in _ler_json(midia / 'manifesto-es.json')['arquivos']
+        # O resumo: a voz que falta, o comando do passo 8, a conferência do servidor.
+        resumo = saida.split('== resumo')[1]
+        assert 'es/narracao/catolico/t1c1.m4a' in resumo and 'narracao_es.py --temporadas' in resumo
+        assert '--manifesto manifesto-es.json' in resumo
+        assert 'manifesto-es.json refeito' in resumo, resumo
+        # De novo: nada sobe, nada do português muda.
+        dubles.comandos.clear()
+        codigo, saida = dubles.publicar(pasta, midia, '--sabor', 'es')
+        assert codigo == 0 and 'novo: 0, já estava: 2' in saida, saida
+        assert len(dubles.cliente.envios) == 2
+        assert _fora_do_espanhol(midia) == antes
+        assert all(k.startswith('es/video/') for k in dubles.cliente.consultas)
+
+
+def teste_espanhol_r2_prefixo_substituir_videos_e_trava():
+    """As regras de sempre, com o es/ no meio: o --r2-prefixo vem antes
+    (teste/midia/es/video/...); o vídeo trocado nunca é sobrescrito — sem
+    --substituir-videos, recusa; com ela, a chave versionada, com o velho
+    intocado; a trava de outra publicação recusa; a URL pública confere."""
+    with tempfile.TemporaryDirectory() as tmp:
+        dubles = Dubles(tmp)
+        midia = dubles.midia()
+        pasta = entrega_es(tmp)
+        argumentos = ('--sabor', 'es', '--r2-prefixo', 'teste/midia/')
+        codigo, saida = dubles.publicar(pasta, midia, *argumentos)
+        assert codigo == 0, saida
+        assert [k for k, _ in dubles.cliente.envios] == [
+            'teste/midia/es/video/t1/01-catolico.mp4', 'teste/midia/es/video/t1/02-catolico.mp4']
+        assert all(k.startswith('teste/midia/es/video/') for k in dubles.cliente.consultas)
+        # Sem índice nenhum: a Public Development URL + o prefixo + es/.
+        base = 'https://pub-exemplo123.r2.dev/teste/midia/es/'
+        assert _ler_json(midia / 'es' / 'novela' / 'temporadas.json')['videos'] == base
+        assert dubles.urls == [base + 'video/t1/01-catolico.mp4', base + 'video/t1/02-catolico.mp4']
+        velho = dubles.cliente.objetos['teste/midia/es/video/t1/01-catolico.mp4']
+        # O vídeo trocado: recusa, nada sobe nem é escrito.
+        shutil.copyfile(midia_sintetica()['outro'], pasta / '01-catolico.mp4')
+        enviados, arvore = len(dubles.cliente.envios), _arvore(midia)
+        codigo, saida = dubles.publicar(pasta, midia, *argumentos)
+        assert codigo == 1, saida
+        assert 'teste/midia/es/video/t1/01-catolico.mp4 (cap. 1, t1c1, 2026-12-20)' in saida, saida
+        assert '--substituir-videos' in saida
+        assert len(dubles.cliente.envios) == enviados and _arvore(midia) == arvore
+        # Com a opção: a chave versionada; o velho fica.
+        codigo, saida = dubles.publicar(pasta, midia, *argumentos, '--substituir-videos')
+        assert codigo == 0, saida
+        sha = sha256_de(pasta / '01-catolico.mp4')
+        assert dubles.cliente.envios[-1][0] == f'teste/midia/es/video/t1/01-catolico-{sha[:8]}.mp4'
+        assert dubles.cliente.objetos['teste/midia/es/video/t1/01-catolico.mp4'] == velho
+        assert dubles.cliente.apagados == []
+        t1 = _ler_json(midia / 'es' / 'novela' / 't1.json')
+        for tradicao in ('catolico', 'evangelico'):
+            assert t1['capitulos'][0]['video'][tradicao]['arquivo'] == \
+                f'video/t1/01-catolico-{sha[:8]}.mp4'
+        # A URL pública que não confere: para antes de escrever.
+        dubles.publico = {f'teste/midia/es/video/t1/01-catolico-{sha[:8]}.mp4': 1}
+        arvore = _arvore(midia)
+        codigo, saida = dubles.publicar(pasta, midia, *argumentos)
+        assert codigo == 1 and 'URL pública' in saida, saida
+        assert _arvore(midia) == arvore
+        dubles.publico = {}
+        # A trava de outra publicação: recusa na hora.
+        (midia / pt.TRAVA).write_text(TRAVA_DE_OUTRA, encoding='utf-8')
+        dubles.cliente.consultas.clear()
+        codigo, saida = dubles.publicar(pasta, midia, *argumentos)
+        assert codigo == 1 and 'trava' in saida, saida
+        assert dubles.cliente.consultas == []
+
+
+def teste_espanhol_base_dos_videos_termina_em_es():
+    """A base "videos" do espanhol: --videos-base; senão a do índice
+    espanhol; senão a do índice do português + es/; senão a Public
+    Development URL + prefixo + es/. Sempre terminando em es/ (onde os
+    vídeos do espanhol sobem); igual à do português, recusa."""
+    with tempfile.TemporaryDirectory() as tmp:
+        pasta = entrega_es(tmp)
+
+        def base_publicada(midia, *extra, videos_base=None):
+            codigo, saida = publicar_es(pasta, midia, *extra, videos_base=videos_base)
+            assert codigo == 0, saida
+            return _ler_json(Path(midia) / 'es' / 'novela' / 'temporadas.json')['videos']
+
+        # Sem índice nenhum (simulação, que nunca lê o arquivo de chaves): o marcador.
+        assert base_publicada(Path(tmp) / 'm1') == '<Public Development URL>/es/'
+        assert base_publicada(Path(tmp) / 'm2', '--r2-prefixo', 'teste/midia/') == \
+            '<Public Development URL>/teste/midia/es/'
+        # Com o índice do português: a base dele + es/.
+        _gravar(Path(tmp) / 'm3', 'novela/temporadas.json', json.dumps(
+            {'versao': 1, 'videos': 'https://video.manhadefe.com.br/', 'temporadas': []}))
+        assert base_publicada(Path(tmp) / 'm3') == 'https://video.manhadefe.com.br/es/'
+        # O índice espanhol manda sobre o do português; --videos-base, sobre os dois.
+        _gravar(Path(tmp) / 'm3', 'es/novela/temporadas.json', json.dumps(
+            {'versao': 1, 'videos': 'https://outro.exemplo.invalid/es/', 'temporadas': []}))
+        assert base_publicada(Path(tmp) / 'm3') == 'https://outro.exemplo.invalid/es/'
+        assert base_publicada(Path(tmp) / 'm3', videos_base='https://mais.exemplo.invalid/es') == \
+            'https://mais.exemplo.invalid/es/'
+        # Sem es/ no fim: recusa (de qualquer origem).
+        deve_recusar(pasta, Path(tmp) / 'm4', 'não termina no prefixo do R2 (es/)',
+                     extra=('--sabor', 'es', '--videos-base', 'https://video.manhadefe.com.br/'))
+        _gravar(Path(tmp) / 'm5', 'es/novela/temporadas.json', json.dumps(
+            {'versao': 1, 'videos': 'https://video.manhadefe.com.br/', 'temporadas': []}))
+        deve_recusar(pasta, Path(tmp) / 'm5', 'não termina no prefixo do R2 (es/)',
+                     extra=('--sabor', 'es'))
+        deve_recusar(pasta, Path(tmp) / 'm6', 'não termina no prefixo do R2 (teste/midia/es/)',
+                     extra=(*COM_SABOR_ES, '--r2-prefixo', 'teste/midia/'))
+        # Igual à do português: recusa (o app em espanhol tocaria os vídeos do português).
+        _gravar(Path(tmp) / 'm7', 'novela/temporadas.json', json.dumps(
+            {'versao': 1, 'videos': 'https://estranho.exemplo.invalid/es/', 'temporadas': []}))
+        saida = deve_recusar(pasta, Path(tmp) / 'm7', 'mesma do português',
+                             extra=('--sabor', 'es', '--videos-base',
+                                    'https://estranho.exemplo.invalid/es/'))
+        assert '1 problema(s)' in saida, saida
+        # Em produção (sem --r2-prefixo), a base com teste/ recusa, como no português.
+        deve_recusar(pasta, Path(tmp) / 'm8', 'é de teste',
+                     extra=('--sabor', 'es', '--videos-base', 'https://x.exemplo.invalid/teste/es/'))
+
+
+def teste_espanhol_so_catolico_e_os_textos_do_espanhol():
+    """A entrega espanhola: "versoes" exatamente ["catolico"] — ausente, com
+    a evangélica ou só ela, recusa ("o app em espanhol é só católico: um
+    vídeo por capítulo"); o NN-evangelico.mp4 sobrando, recusa. Os textos:
+    a oração termina em «Amén.» («Amém.» é do português); o versículo até
+    173 caracteres; a reflexão de 40 a 110 palavras (Ruling 45, o lint do
+    espanhol); o «?» e o «!» com o «¿» e o «¡» que os abrem; as outras
+    réguas, as de sempre."""
+    with tempfile.TemporaryDirectory() as tmp:
+        pasta = entrega_es(tmp)
+        midia = Path(tmp) / 'midia'
+        for ruim in (None, ['catolico', 'evangelico'], ['evangelico']):
+            editar_temporada(pasta, lambda t, ruim=ruim: t.pop('versoes') if ruim is None
+                             else t.update(versoes=ruim))
+            saida = deve_recusar(pasta, midia, 'o app em espanhol é só católico: um vídeo por '
+                                               'capítulo', extra=COM_SABOR_ES)
+            assert '1 problema(s)' in saida, (ruim, saida)
+        editar_temporada(pasta, lambda t: t.update(versoes=['catolico']))
+        shutil.copyfile(pasta / '01-catolico.mp4', pasta / '01-evangelico.mp4')
+        saida = deve_recusar(pasta, midia, 'cap. 1', '01-evangelico.mp4', 'só católico',
+                             extra=COM_SABOR_ES)
+        assert '1 problema(s)' in saida, saida
+        (pasta / '01-evangelico.mp4').unlink()
+
+        def com(**campos):
+            editar_temporada(pasta, lambda t: t['capitulos'][0].update(campos))
+
+        com(oracao='Señor, cuida de mi familia. Amém.')
+        deve_recusar(pasta, midia, 'cap. 1: a oração tem de terminar em "Amén."',
+                     extra=COM_SABOR_ES)
+        com(oracao=capitulo_es(1, '')['oracao'])
+        com(versiculo='a' * 173 + '  ')                    # medido aparado
+        assert publicar_es(pasta, midia)[0] == 0, 'o versículo de 173 caracteres passa'
+        com(versiculo='a' * 174)
+        deve_recusar(pasta, midia, 'versículo com 174 caracteres', 'é 173', extra=COM_SABOR_ES)
+        com(versiculo=capitulo_es(1, '')['versiculo'], reflexao=' '.join(['amor'] * 110))
+        assert publicar_es(pasta, midia)[0] == 0, 'a reflexão de 110 palavras passa'
+        com(reflexao=' '.join(['amor'] * 111))
+        deve_recusar(pasta, midia, 'reflexão com 111 palavras', '40 a 110', extra=COM_SABOR_ES)
+        com(reflexao=' '.join(['amor'] * 39))
+        deve_recusar(pasta, midia, 'reflexão com 39 palavras', extra=COM_SABOR_ES)
+        com(reflexao='amor — paz — fe — ' + ' '.join(['amor'] * 40))
+        deve_recusar(pasta, midia, 'travessões', extra=COM_SABOR_ES)
+        com(reflexao=REFLEXAO_ES, gancho='Un padre, doce hijos y una túnica?')
+        deve_recusar(pasta, midia, 'cap. 1', 'gancho', '«?» sem o «¿»', extra=COM_SABOR_ES)
+        com(gancho=capitulo_es(1, '')['gancho'], titulo='El sueño!')
+        deve_recusar(pasta, midia, 'cap. 1', 'titulo', '«!» sem o «¡»', extra=COM_SABOR_ES)
+        com(titulo='¡El sueño! ¿Quién es? ¿De dónde viene?')
+        assert publicar_es(pasta, midia)[0] == 0
+    # A mesma régua no português não muda: 174 caracteres passam lá (180).
+    with tempfile.TemporaryDirectory() as tmp:
+        pasta = entrega_valida(tmp)
+        editar_temporada(pasta, lambda t: t['capitulos'][0].update(versiculo='a' * 180))
+        assert publicar(pasta, Path(tmp) / 'midia')[0] == 0
+
+
+def teste_espanhol_erros_de_uso():
+    """--motor e --refazer são da voz do português, que o espanhol não
+    gera: com --sabor es, erro de uso (código 2), antes de tudo. --inicio
+    só com --sabor es, e com uma data que exista."""
+    with tempfile.TemporaryDirectory() as tmp:
+        pasta = entrega_es(tmp)
+        midia = Path(tmp) / 'midia'
+        for extra, trechos in ((['--sabor', 'es', '--motor', 'microsoft'], ('--motor', 'espanhol')),
+                               (['--sabor', 'es', '--refazer'], ('--refazer', 'espanhol')),
+                               (['--inicio', '2027-01-05'], ('--inicio', '--sabor es')),
+                               (['--sabor', 'pt', '--inicio', '2027-01-05'], ('--inicio', '--sabor es')),
+                               (['--sabor', 'es', '--inicio', '2027-02-30'], ('--inicio', '2027-02-30')),
+                               (['--sabor', 'pt-br'], ('--sabor', 'pt-br'))):
+            erro = io.StringIO()
+            with contextlib.redirect_stderr(erro):
+                try:
+                    publicar(pasta, midia, *extra, videos_base=BASE_ES)
+                except SystemExit as e:
+                    assert e.code == 2, (extra, e.code)
+                else:
+                    raise AssertionError(f'deveria ter recusado {extra}')
+            for trecho in trechos:
+                assert trecho in erro.getvalue(), (extra, trecho, erro.getvalue())
+            assert not midia.exists(), extra
+        # O --motor e o --refazer continuam valendo no português.
+        assert publicar(entrega_valida(tmp), midia, '--motor', 'elevenlabs', '--refazer')[0] == 0
+
+
+def teste_espanhol_inicio_refaz_as_datas_sem_mexer_na_entrega():
+    """--inicio AAAA-MM-DD (só com --sabor es): o inicio e a data de cada
+    capítulo, consecutivas a partir dele — na temporada e no índice
+    publicados; a pasta da entrega não muda. Sem a opção, as datas da
+    entrega são conferidas como sempre."""
+    with tempfile.TemporaryDirectory() as tmp:
+        pasta = entrega_es(tmp)
+        # Uma data fora da sequência na entrega: o --inicio refaz todas.
+        editar_temporada(pasta, lambda t: t['capitulos'][1].update(data='2026-12-25'))
+        antes = {p.name: sha256_de(p) for p in pasta.iterdir()}
+        deve_recusar(pasta, Path(tmp) / 'sem', 'cap. 2: data 2026-12-25', extra=COM_SABOR_ES)
+        midia = Path(tmp) / 'midia'
+        codigo, saida = publicar_es(pasta, midia, '--inicio', '2027-01-05')
+        assert codigo == 0, saida
+        assert {p.name: sha256_de(p) for p in pasta.iterdir()} == antes, 'a entrega mudou'
+        t1 = _ler_json(midia / 'es' / 'novela' / 't1.json')
+        assert t1['inicio'] == '2027-01-05'
+        assert [c['data'] for c in t1['capitulos']] == ['2027-01-05', '2027-01-06']
+        resumo = _ler_json(midia / 'es' / 'novela' / 'temporadas.json')['temporadas'][0]
+        assert (resumo['inicio'], resumo['fim']) == ('2027-01-05', '2027-01-06')
+        assert 'de 2027-01-05 a 2027-01-06' in saida, saida
+
+
+def teste_espanhol_guardas_do_indice_leem_es_novela():
+    """As guardas do índice (ids únicos, nenhuma sobreposição, a temporada
+    em curso no último commit ainda citada) leem o es/novela/temporadas.json:
+    a temporada do português em curso hoje não conta, e a sobreposição
+    com o português também não (são apps diferentes)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        dubles = Dubles(tmp)
+        midia = dubles.midia()
+        # O português: a t5, em curso hoje e sobre as datas da t2 espanhola.
+        _gravar(midia, 'novela/temporadas.json', json.dumps(
+            {'versao': 1, 'videos': BASE,
+             'temporadas': [_resumo('t5', '2026-12-01', '2026-12-31', 31)]}))
+        _gravar(midia, 'novela/t5.json', '{"id": "t5"}')
+        # O espanhol: a t1, em curso hoje.
+        indice_es = {'versao': 1, 'videos': BASE_ES,
+                     'temporadas': [_resumo_es('t1', '2026-12-05', '2026-12-11', 7)]}
+
+        def gravar_indice_es():
+            _gravar(midia, 'es/novela/temporadas.json', json.dumps(indice_es))
+
+        gravar_indice_es()
+        _gravar(midia, 'es/novela/t1.json', '{"id": "t1"}')
+        _git(midia, 'init', '-q')
+        _git(midia, 'add', '--', 'novela/temporadas.json', 'novela/t5.json',
+             'es/novela/temporadas.json', 'es/novela/t1.json')
+        _git(midia, 'commit', '-q', '-m', 'as duas novelas no ar')
+        pasta = entrega_es(tmp, id_='t2', inicio='2026-12-20')
+        real = pt.hoje
+        pt.hoje = lambda: date(2026, 12, 7)
+        try:
+            # (1) O índice espanhol sumiu: recusa, sem tocar em nada.
+            (midia / 'es' / 'novela' / 'temporadas.json').unlink()
+            antes = _arvore(midia)
+            codigo, saida = dubles.publicar(pasta, midia, '--sabor', 'es')
+            assert codigo == 1, saida
+            for trecho in ('t1', 'em curso', 'último commit', '2026-12-05', '2026-12-11',
+                           'git checkout -- es/novela/temporadas.json',
+                           'nada foi enviado nem escrito'):
+                assert trecho in saida, (trecho, saida)
+            assert 'temporada t5' not in saida, 'a temporada do português não conta'
+            assert _arvore(midia) == antes and dubles.cliente.envios == [] and dubles.comandos == []
+            # (2) De volta: passa — a t5 do português em curso e sobre as
+            #     mesmas datas não conta.
+            gravar_indice_es()
+            codigo, saida = dubles.publicar(pasta, midia, '--sabor', 'es')
+            assert codigo == 0, saida
+            assert [t['id'] for t in _ler_json(midia / 'es' / 'novela' / 'temporadas.json')
+                    ['temporadas']] == ['t1', 't2']
+            # (3) O es/novela/t1.json sumiu da raiz: recusa.
+            (midia / 'es' / 'novela' / 't1.json').unlink()
+            dubles.comandos.clear()
+            codigo, saida = dubles.publicar(pasta, midia, '--sabor', 'es')
+            assert codigo == 1 and 'es/novela/t1.json' in saida and 'em curso' in saida, saida
+            assert dubles.comandos == []
+            _git(midia, 'checkout', '--', 'es/novela/t1.json')
+            # (4) Sobrepor uma temporada do espanhol: recusa.
+            sobreposta = entrega_es(tmp, id_='t3', inicio='2026-12-10', nome='entrega-t3')
+            codigo, saida = dubles.publicar(sobreposta, midia, '--sabor', 'es')
+            assert codigo == 1 and 'sobrepõem' in saida and 't1 (2026-12-05 a 2026-12-11)' in saida, \
+                saida
+            # (5) O índice espanhol no formato do português (arquivo novela/<t>.json): recusa.
+            indice_es['temporadas'][0]['arquivo'] = 'novela/t1.json'
+            gravar_indice_es()
+            codigo, saida = dubles.publicar(pasta, midia, '--sabor', 'es')
+            assert codigo == 1 and 'fora do formato do app' in saida, saida
+        finally:
+            pt.hoje = real
+    # As funções puras, com o sabor.
+    ok = {'versao': 1, 'videos': BASE_ES, 'temporadas': [
+        _resumo_es('t1', '2026-11-10', '2026-11-16', 7), _resumo_es('t2', '2026-11-17', '2026-11-23', 7)]}
+    assert pt.conferir_indice(ok, sabor=pt.ESPANHOL) == []
+    problemas = pt.conferir_indice(ok)
+    assert len(problemas) == 2 and all('tem de ser novela/' in p for p in problemas), problemas
+    errado = json.loads(json.dumps(ok))
+    errado['temporadas'][1]['arquivo'] = 'novela/t2.json'
+    problemas = pt.conferir_indice(errado, sabor=pt.ESPANHOL)
+    assert len(problemas) == 1 and 'es/novela/t2.json' in problemas[0], problemas
+    assert pt.indice_no_ultimo_commit(Path(tempfile.gettempdir()), sabor=pt.ESPANHOL) is None
+
+
+def teste_espanhol_manifesto_sem_es_novela_e_lint_com_erro_param_com_o_bloco():
+    """O manifesto-es.json que não lista es/novela/ (um app sem a Task 18)
+    para antes do lint; o lint com erro para — os dois com o bloco de como
+    desfazer, que cita o manifesto-es.json (nunca o manifesto.json)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        dubles = Dubles(tmp, manifesto_com_novela=False)
+        midia = dubles.midia()
+        codigo, saida = dubles.publicar(entrega_es(tmp), midia, '--sabor', 'es')
+        assert codigo == 1, saida
+        assert dubles.ferramentas() == ['gerar_manifesto.dart']
+        assert 'es/novela/temporadas.json' in saida and 'es/novela/t1c1.srt' in saida, saida
+        assert '--sabor=es' in saida and 'Task 18' in saida, saida
+        assert 'NÃO rode o gerar_manifesto' in saida
+        assert 'escrito:  manifesto-es.json' in saida and 'escrito:  manifesto.json' not in saida
+        assert not (midia / 'manifesto.json').exists()
+    with tempfile.TemporaryDirectory() as tmp:
+        dubles = Dubles(tmp, lint=1)
+        midia = dubles.midia()
+        codigo, saida = dubles.publicar(entrega_es(tmp), midia, '--sabor', 'es')
+        assert codigo == 1, saida
+        assert dubles.ferramentas() == ['gerar_manifesto.dart', 'lint_conteudo.dart']
+        assert 'lint' in saida and 'NÃO rode o gerar_manifesto' in saida
+        assert 'escrito:  es/novela/t1.json' in saida and 'escrito:  manifesto-es.json' in saida
+        assert 'nenhuma voz foi gerada' not in saida, 'o espanhol não gera voz aqui'
+
+
+def teste_temporada_de_teste_t0_em_espanhol_passa_no_publicar_com_sabor_es():
+    """Task 18: temporada_de_teste.py --sabor es monta a mesma t0 de 2
+    capítulos de 10 s, só com a versão católica ("versoes": ["catolico"]),
+    os títulos em espanhol e os textos de dois cartões do app em espanhol
+    (espanhol/conteudo/cartoes/comum-001 e comum-002) — e passa no
+    publicar com --sabor es."""
+    import temporada_de_teste as tt
+    with tempfile.TemporaryDirectory() as tmp:
+        saida = Path(tmp) / 't0-es'
+        assert tt.main([str(saida), '--inicio', '2026-12-20', '--sabor', 'es']) == 0
+        assert sorted(p.name for p in saida.iterdir()) == [
+            '01-catolico.mp4', '01.srt', '01.webp', '02-catolico.mp4', '02.srt', '02.webp',
+            'temporada.json']
+        temporada = _ler_json(saida / 'temporada.json')
+        assert (temporada['id'], temporada['titulo'], temporada['versoes']) == \
+            ('t0', 'Temporada de prueba', ['catolico'])
+        capitulos = temporada['capitulos']
+        assert [c['data'] for c in capitulos] == ['2026-12-20', '2026-12-21']
+        assert [c['titulo'] for c in capitulos] == ['Capítulo de prueba 1', 'Capítulo de prueba 2']
+        for c, cartao in zip(capitulos, ('comum-001', 'comum-002')):
+            real = _ler_json(pt.APP_PADRAO / 'espanhol' / 'conteudo' / 'cartoes' / f'{cartao}.json')
+            for campo in ('referenciaBiblica', 'versiculo', 'reflexao', 'oracao'):
+                assert c[campo] == real[campo], (cartao, campo)
+            assert c['oracao'].endswith('Amén.') and c['duracaoS'] == 10
+            assert c['gancho'].startswith('Prueba de la novela'), c['gancho']
+        assert 'prueba' in (saida / '01.srt').read_text(encoding='utf-8')
+        entrega, problemas = pt.conferir_entrega(saida, sabor=pt.ESPANHOL)
+        assert entrega is not None and problemas == [], problemas
+        assert entrega.versoes == ('catolico',)
+        codigo, texto = publicar_es(saida, Path(tmp) / 'midia')
+        assert codigo == 0, texto
+        t0 = _ler_json(Path(tmp) / 'midia' / 'es' / 'novela' / 't0.json')
+        assert t0['capitulos'][0]['video']['catolico']['arquivo'] == 'video/t0/01-catolico.mp4'
+        assert t0['capitulos'][0]['legenda'] == 'es/novela/t0c1.srt'
+        # --sabor es com --versoes: recusa antes de montar (o espanhol é só católico).
+        try:
+            tt.main([str(Path(tmp) / 't0-ruim'), '--inicio', '2026-12-20', '--sabor', 'es',
+                     '--versoes', 'evangelico'])
+        except SystemExit as e:
+            assert e.code != 0 and 'só católico' in str(e.code), e.code
+        else:
+            raise AssertionError('deveria ter recusado --sabor es com --versoes')
         assert not (Path(tmp) / 't0-ruim').exists()
 
 

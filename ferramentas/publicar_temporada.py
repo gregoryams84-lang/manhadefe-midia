@@ -136,6 +136,40 @@ são ignorados.
    No fim, o resumo. NUNCA faz commit nem push: commit por caminho, e o
    push só com o OK do Gregory.
 
+--sabor es (Task 18 do plano de 30/11): a temporada do app em ESPANHOL
+(Mañana de Fe, só católico). A pasta es/ vem de UM lugar (ESPANHOL.pasta):
+  - escreve <midia>/es/novela/<t>.json, es/novela/temporadas.json, as capas
+    em es/imagens/<t>c<n>.webp e as legendas em es/novela/<t>c<n>.srt, com
+    os caminhos que o app em espanhol cita: no índice, "arquivo":
+    "es/novela/<t>.json"; no capítulo, "capa":
+    "assets/images/es/cartoes/<t>c<n>.webp" e "legenda":
+    "es/novela/<t>c<n>.srt"; o "video" das duas tradições aponta o MESMO
+    video/<t>/<NN>-catolico.mp4 (sem es/: o es/ está na base). Nada fora de
+    es/ e do manifesto-es.json muda — nem o manifesto.json, nem novela/;
+  - no R2, os vídeos sobem em <--r2-prefixo>es/video/<t>/... — nenhuma
+    chave do português é consultada nem enviada; as regras de sempre (nunca
+    sobrescrever, --substituir-videos na chave versionada, a trava, o HEAD
+    pela URL pública) valem iguais;
+  - a base "videos": --videos-base, senão a do índice espanhol, senão a do
+    índice do português + es/, senão a Public Development URL + prefixo +
+    es/; termina no prefixo do R2 do espanhol (es/), e igual à do português
+    é recusada;
+  - a entrega: "versoes" exatamente ["catolico"] (o app em espanhol é só
+    católico: um vídeo por capítulo); a oração termina em "Amén."; o
+    versículo até 173 caracteres e a reflexão de 40 a 110 palavras (o lint
+    do espanhol, Ruling 45); o «?» e o «!» com o «¿» e o «¡» que os abrem;
+    o resto, as réguas de sempre. --inicio AAAA-MM-DD (só com --sabor es)
+    refaz o inicio e as datas dos capítulos, consecutivas, sem mexer na
+    pasta da entrega;
+  - a voz dos capítulos NÃO é gerada aqui (nem texto_narrado.dart, nem
+    narrar.py, nem conferir_stt.py; --motor e --refazer são erro de uso):
+    o resumo lista as es/narracao/catolico/<t>c<n>.m4a que faltam e dá o
+    comando do texto delas (narracao_es.py --temporadas, no app);
+  - o manifesto e o lint são os do espanhol (gerar_manifesto.dart --sabor=es
+    e lint_conteudo.dart --sabor=es --manifesto=<midia>/manifesto-es.json),
+    e as guardas do índice leem es/novela/temporadas.json (a temporada do
+    português em curso não conta).
+
 --simular: exige --midia numa pasta temporária — nunca o repositório real,
 o repositório do app ou qualquer pasta com .git (ela ou uma acima dela);
 escreve os JSONs, as capas e as legendas nela; não sobe ao R2, não gera
@@ -157,6 +191,8 @@ Uso:
   python ferramentas/publicar_temporada.py "<entrega>" --motor microsoft
   python ferramentas/publicar_temporada.py "<entrega>" --midia <cópia do repo> --r2-prefixo teste/midia/ --motor microsoft
   python ferramentas/publicar_temporada.py "<entrega>" --motor microsoft --substituir-videos   # vídeo já publicado trocado
+  python ferramentas/publicar_temporada.py "<entrega>" --sabor es --simular --midia <pasta temporária>
+  python ferramentas/publicar_temporada.py "<entrega>" --sabor es [--inicio AAAA-MM-DD]   # o app em espanhol
 """
 import argparse
 import hashlib
@@ -221,6 +257,36 @@ _TRAVESSAO = re.compile('[\u2014\u2013]')
 _CAPITULO_E_VERSICULO = re.compile(r'\d+,\d+(-\d+)?', re.ASCII)
 _ARQUIVO_DA_ENTREGA = re.compile(r'(\d{2})(-catolico\.mp4|-evangelico\.mp4|\.webp|\.srt)', re.ASCII)
 _TEMPO_SRT = re.compile(r'(\d\d):(\d\d):(\d\d),(\d\d\d) --> (\d\d):(\d\d):(\d\d),(\d\d\d)', re.ASCII)
+
+
+@dataclass(frozen=True)
+class Sabor:
+    """O app que lê a temporada (Task 18 do plano de 30/11): o português, o
+    de sempre, ou o espanhol (Mañana de Fe, só católico). `pasta` é O lugar
+    do código que dá o es/: a pasta da novela, das capas e da voz na raiz de
+    mídia, o começo dos caminhos que o app cita e — depois do --r2-prefixo —
+    o prefixo dos vídeos no R2."""
+    nome: str
+    pasta: str                    # '' ou 'es/' (Sabor.pastaDaMidia, no app)
+    manifesto: str                # o manifesto que o app deste sabor lê
+    amem: str                     # o fecho da oração
+    maximo_do_versiculo: int      # o lint do app, regra 7
+    palavras_da_reflexao: tuple   # o lint do app, regra 13
+    so_catolico: bool             # um vídeo por capítulo, "versoes": ["catolico"]
+    voz_a_parte: bool             # a voz dos capítulos não é gerada aqui
+
+
+PORTUGUES = Sabor(nome='pt', pasta='', manifesto='manifesto.json', amem='Amém.',
+                  maximo_do_versiculo=MAXIMO_DE_CARACTERES_DO_VERSICULO,
+                  palavras_da_reflexao=PALAVRAS_DA_REFLEXAO, so_catolico=False, voz_a_parte=False)
+# As réguas do lint do espanhol (tool/lint_conteudo.dart --sabor=es):
+# versículo até 173 caracteres; reflexão até 110 palavras (Ruling 45).
+ESPANHOL = Sabor(nome='es', pasta='es/', manifesto='manifesto-es.json', amem='Amén.',
+                 maximo_do_versiculo=173, palavras_da_reflexao=(40, 110), so_catolico=True,
+                 voz_a_parte=True)
+SABORES = {s.nome: s for s in (PORTUGUES, ESPANHOL)}
+# Os campos em que o espanhol abre a pergunta e a exclamação («¿», «¡»).
+CAMPOS_COM_PERGUNTA = ('titulo', 'gancho', 'versiculo', 'reflexao', 'oracao')
 
 
 # ---------------------------------------------------------------------------
@@ -635,7 +701,28 @@ def conferir_legenda(texto, duracao_do_video, avisos=None):
     return problemas
 
 
-def _conferir_textos(rotulo, cap):
+def fecho_sem_abertura(texto):
+    """Como o lint do espanhol (regra 16): o primeiro «?» sem o «¿» que o
+    abre, ou «!» sem o «¡» — (o fecho, a abertura que faltou) —, ou None.
+    Cada abertura vale para UM fecho, o próximo do mesmo tipo."""
+    perguntas = exclamacoes = 0
+    for letra in texto:
+        if letra == '¿':
+            perguntas += 1
+        elif letra == '?':
+            if perguntas == 0:
+                return '?', '¿'
+            perguntas -= 1
+        elif letra == '¡':
+            exclamacoes += 1
+        elif letra == '!':
+            if exclamacoes == 0:
+                return '!', '¡'
+            exclamacoes -= 1
+    return None
+
+
+def _conferir_textos(rotulo, cap, sabor=PORTUGUES):
     problemas = []
     for campo in CAMPOS_DE_TEXTO:
         valor = cap.get(campo)
@@ -643,13 +730,14 @@ def _conferir_textos(rotulo, cap):
             problemas.append(f'{rotulo}: sem "{campo}"')
     # Medidos aparados, como o app (que apara) e o lint (que mede o aparado).
     versiculo = cap.get('versiculo')
-    if isinstance(versiculo, str) and len(versiculo.strip()) > MAXIMO_DE_CARACTERES_DO_VERSICULO:
+    maximo_do_versiculo = sabor.maximo_do_versiculo
+    if isinstance(versiculo, str) and len(versiculo.strip()) > maximo_do_versiculo:
         problemas.append(f'{rotulo}: versículo com {len(versiculo.strip())} caracteres — o máximo '
-                         f'é {MAXIMO_DE_CARACTERES_DO_VERSICULO} (cabe na imagem de partilha)')
+                         f'é {maximo_do_versiculo} (cabe na imagem de partilha)')
     reflexao = cap.get('reflexao')
     if isinstance(reflexao, str) and reflexao.strip():
         palavras = contar_palavras(reflexao)
-        minimo, maximo = PALAVRAS_DA_REFLEXAO
+        minimo, maximo = sabor.palavras_da_reflexao
         if not minimo <= palavras <= maximo:
             problemas.append(f'{rotulo}: reflexão com {palavras} palavras — a medida é '
                              f'{minimo} a {maximo}')
@@ -659,23 +747,36 @@ def _conferir_textos(rotulo, cap):
                              f'{MAXIMO_DE_TRAVESSOES}')
     oracao = cap.get('oracao')
     if isinstance(oracao, str) and oracao.strip() and \
-            not unicodedata.normalize('NFC', oracao.strip()).endswith('Amém.'):
-        problemas.append(f'{rotulo}: a oração tem de terminar em "Amém."')
+            not unicodedata.normalize('NFC', oracao.strip()).endswith(sabor.amem):
+        problemas.append(f'{rotulo}: a oração tem de terminar em "{sabor.amem}"')
     referencia = cap.get('referenciaBiblica')
     if isinstance(referencia, str) and referencia.strip() and not referencia_valida(referencia):
         problemas.append(f'{rotulo}: referência "{referencia}" fora do formato "Livro C,V" ou '
                          '"Livro C,V-V"')
+    if sabor == ESPANHOL:
+        # O espanhol abre a pergunta e a exclamação (o lint do espanhol, regra 16).
+        for campo in CAMPOS_COM_PERGUNTA:
+            valor = cap.get(campo)
+            falta = fecho_sem_abertura(valor) if isinstance(valor, str) else None
+            if falta:
+                problemas.append(f'{rotulo}: "{campo}" tem «{falta[0]}» sem o «{falta[1]}» que o abre '
+                                 '— no espanhol a pergunta e a exclamação abrem com «¿» e «¡»')
     return problemas
 
 
-def conferir_entrega(pasta, limite_de_bytes=LIMITE_DE_BYTES, avisos=None):
+def conferir_entrega(pasta, limite_de_bytes=LIMITE_DE_BYTES, avisos=None, sabor=PORTUGUES,
+                     inicio=None):
     """(Entrega ou None, [problemas]). A Entrega vem sempre que o id, o
     início e os capítulos dão para ler — mesmo com problemas, para as outras
     conferências (o índice) também listarem os delas. `limite_de_bytes` é
     parâmetro para o teste não precisar de um vídeo de 25 MB. O que passa
     mas merece aviso (o yuvj420p, R8-M; a fala dividida, FM3; a fala
     estendida, FM4) vai para a lista `avisos`, se vier uma — nunca para os
-    problemas."""
+    problemas. `sabor`: o do app que lê (padrão: o português); o ESPANHOL
+    exige "versoes": ["catolico"] e tem as réguas de texto dele. `inicio`
+    (o --inicio do espanhol, uma date): o inicio e as datas dos capítulos,
+    consecutivas a partir dele, no lugar das da entrega — só na memória: a
+    pasta não muda."""
     pasta = Path(pasta)
     arquivo = pasta / 'temporada.json'
     if not pasta.is_dir():
@@ -688,6 +789,12 @@ def conferir_entrega(pasta, limite_de_bytes=LIMITE_DE_BYTES, avisos=None):
         return None, [f'temporada.json não é um JSON válido: {e}']
     if not isinstance(dados, dict):
         return None, ['temporada.json não é um objeto']
+    if inicio is not None:
+        dados['inicio'] = inicio.isoformat()
+        if isinstance(dados.get('capitulos'), list):
+            for i, cap in enumerate(dados['capitulos']):
+                if isinstance(cap, dict):
+                    cap['data'] = (inicio + timedelta(days=i)).isoformat()
     problemas = []
     id_ = dados.get('id')
     id_ok = isinstance(id_, str) and bool(ID_DE_TEMPORADA.fullmatch(id_))
@@ -704,6 +811,14 @@ def conferir_entrega(pasta, limite_de_bytes=LIMITE_DE_BYTES, avisos=None):
         problemas.append('a temporada não tem "capitulos"')
         return None, problemas
     versoes, p = versoes_da_entrega(dados)
+    if sabor.so_catolico:
+        bruto = dados.get('versoes')
+        if bruto != ['catolico']:
+            dito = ('sem "versoes"' if bruto is None
+                    else f'"versoes" {json.dumps(bruto, ensure_ascii=False)}')
+            p = [f'{dito} — o app em espanhol é só católico: um vídeo por capítulo ("versoes": '
+                 '["catolico"] e só os NN-catolico.mp4)']
+        versoes = ('catolico',)
     problemas += p
 
     lista = []
@@ -723,7 +838,7 @@ def conferir_entrega(pasta, limite_de_bytes=LIMITE_DE_BYTES, avisos=None):
         elif inicio is not None and data != inicio + timedelta(days=i - 1):
             problemas.append(f'{rotulo}: data {data} — esperada {inicio + timedelta(days=i - 1)} '
                              f'(datas consecutivas a partir do inicio, {inicio})')
-        problemas += _conferir_textos(rotulo, cap)
+        problemas += _conferir_textos(rotulo, cap, sabor)
         duracao = cap.get('duracaoS')
         duracao_ok = isinstance(duracao, int) and not isinstance(duracao, bool) and duracao > 0
         if not duracao_ok:
@@ -737,7 +852,10 @@ def conferir_entrega(pasta, limite_de_bytes=LIMITE_DE_BYTES, avisos=None):
             if tradicao not in versoes:
                 # Uma versão só: o vídeo da outra sobrando não é ignorado
                 # em silêncio nem publicado por engano.
-                if video.exists():
+                if video.exists() and sabor.so_catolico:
+                    problemas.append(f'{rotulo}: {video.name} sobra — o app em espanhol é só '
+                                     'católico: tire o arquivo da pasta')
+                elif video.exists():
                     problemas.append(f'{rotulo}: {video.name} sobra — "versoes" diz que a temporada '
                                      f'tem só a versão {versoes[0]}: para publicar as duas, ponha '
                                      f'"{tradicao}" em versoes; para uma só, tire o arquivo da pasta')
@@ -834,11 +952,11 @@ def conferir_entrega(pasta, limite_de_bytes=LIMITE_DE_BYTES, avisos=None):
 # O índice (novela/temporadas.json) e a base dos vídeos
 # ---------------------------------------------------------------------------
 
-def ler_indice(midia):
+def ler_indice(midia, sabor=PORTUGUES):
     """(o índice existente ou None, [problemas]) — conferido como o app o lê
     (IndiceDeTemporadas.fromJson): um índice quebrado não é regravado por
-    cima em silêncio."""
-    caminho = Path(midia) / 'novela' / 'temporadas.json'
+    cima em silêncio. O do `sabor`: <midia>/<pasta>novela/temporadas.json."""
+    caminho = Path(midia) / f'{sabor.pasta}novela' / 'temporadas.json'
     if not caminho.exists():
         return None, []
     try:
@@ -855,7 +973,7 @@ def ler_indice(midia):
         id_, capitulos = r.get('id'), r.get('capitulos')
         inicio, fim = data_valida(r.get('inicio')), data_valida(r.get('fim'))
         if (not isinstance(id_, str) or not ID_DE_TEMPORADA.fullmatch(id_)
-                or r.get('arquivo') != f'novela/{id_}.json'
+                or r.get('arquivo') != f'{sabor.pasta}novela/{id_}.json'
                 or not isinstance(capitulos, int) or isinstance(capitulos, bool) or capitulos < 1
                 or inicio is None or fim is None
                 or fim != inicio + timedelta(days=capitulos - 1)):
@@ -864,12 +982,13 @@ def ler_indice(midia):
     return (None if problemas else dados), problemas
 
 
-def conferir_indice(indice):
+def conferir_indice(indice, sabor=PORTUGUES):
     """Os problemas do índice FINAL (o que vai ser gravado: as temporadas que
     já estavam, com a nova no lugar da versão anterior dela) pelas regras do
     app (IndiceDeTemporadas.fromJson), que recusa o índice INTEIRO por
     qualquer uma: a base "videos" terminada em /; cada temporada com id
-    t<número>, arquivo novela/<id>.json, capítulos ≥ 1 e fim = início +
+    t<número>, arquivo <pasta>novela/<id>.json (a pasta do `sabor`: o
+    espanhol cita es/novela/<id>.json), capítulos ≥ 1 e fim = início +
     capítulos − 1; os ids únicos; nenhuma sobreposição de datas."""
     problemas = []
     base = indice.get('videos')
@@ -892,9 +1011,9 @@ def conferir_indice(indice):
         if not isinstance(id_, str) or not ID_DE_TEMPORADA.fullmatch(id_):
             problemas.append(f'índice final: id "{id_}" fora do formato t<número>')
             continue
-        if r.get('arquivo') != f'novela/{id_}.json':
+        if r.get('arquivo') != f'{sabor.pasta}novela/{id_}.json':
             problemas.append(f'índice final: {id_} com arquivo "{r.get("arquivo")}" — tem de ser '
-                             f'novela/{id_}.json')
+                             f'{sabor.pasta}novela/{id_}.json')
         if not isinstance(capitulos, int) or isinstance(capitulos, bool) or capitulos < 1:
             problemas.append(f'índice final: {id_} com capitulos "{capitulos}" — um inteiro ≥ 1')
             continue
@@ -920,14 +1039,14 @@ def hoje():
     return date.today()
 
 
-def indice_no_ultimo_commit(midia):
+def indice_no_ultimo_commit(midia, sabor=PORTUGUES):
     """O novela/temporadas.json do ÚLTIMO COMMIT da raiz de mídia (git show
-    HEAD:./novela/temporadas.json) — o que os aparelhos podem ter —, ou
-    None fora de um repositório git, sem commit, sem o arquivo nele ou com
-    ele ilegível."""
+    HEAD:./novela/temporadas.json; no espanhol, o es/novela/temporadas.json)
+    — o que os aparelhos podem ter —, ou None fora de um repositório git,
+    sem commit, sem o arquivo nele ou com ele ilegível."""
     try:
-        r = subprocess.run(['git', '-C', str(midia), 'show', 'HEAD:./novela/temporadas.json'],
-                           capture_output=True)
+        r = subprocess.run(['git', '-C', str(midia), 'show',
+                            f'HEAD:./{sabor.pasta}novela/temporadas.json'], capture_output=True)
     except OSError:
         return None
     if r.returncode != 0:
@@ -951,15 +1070,17 @@ def temporada_em_curso(indice, dia):
     return None
 
 
-def conferir_temporada_em_curso(midia, indice_final, dia):
+def conferir_temporada_em_curso(midia, indice_final, dia, sabor=PORTUGUES):
     """[problemas] (FM2, N-8): o índice que sai do manifesto apaga a novela
     de todo aparelho — vídeos, capas, voz e o botão NOVELA. Se o
     novela/temporadas.json do último commit tem uma temporada em curso em
     `dia`, o índice FINAL tem de citá-la e o novela/<id>.json dela tem de
     estar na raiz (senão o manifesto não a listaria): um índice local
     perdido num checkout ou clean não pode tirar a temporada do ar no meio
-    dela."""
-    anterior = indice_no_ultimo_commit(midia)
+    dela. O índice e a temporada são os do `sabor` (no espanhol, os de
+    es/novela/: a temporada do português em curso não conta)."""
+    novela = f'{sabor.pasta}novela'
+    anterior = indice_no_ultimo_commit(midia, sabor)
     if anterior is None:
         return []
     em_curso = temporada_em_curso(anterior, dia)
@@ -970,15 +1091,15 @@ def conferir_temporada_em_curso(midia, indice_final, dia):
                  for r in indice_final.get('temporadas') or [])
     if not citada:
         return [f'a temporada {id_} está em curso hoje ({quando}) segundo o último commit de '
-                'novela/temporadas.json, e o índice final não a cita — publicar assim tiraria a '
+                f'{novela}/temporadas.json, e o índice final não a cita — publicar assim tiraria a '
                 'novela de todo aparelho no meio da temporada (o índice que sai do manifesto apaga '
                 'as temporadas, os vídeos e o botão NOVELA); restaure o índice (git checkout -- '
-                'novela/temporadas.json) e publique de novo']
-    if not (Path(midia) / 'novela' / f'{id_}.json').exists():
+                f'{novela}/temporadas.json) e publique de novo']
+    if not (Path(midia) / novela / f'{id_}.json').exists():
         return [f'a temporada {id_} está em curso hoje ({quando}) segundo o último commit, e '
-                f'novela/{id_}.json não está na raiz de mídia — o manifesto não a listaria e a '
+                f'{novela}/{id_}.json não está na raiz de mídia — o manifesto não a listaria e a '
                 'novela sairia de todo aparelho no meio da temporada; restaure-o (git checkout -- '
-                f'novela/{id_}.json) e publique de novo']
+                f'{novela}/{id_}.json) e publique de novo']
     return []
 
 
@@ -1048,16 +1169,27 @@ def ler_chaves_r2(caminho):
                     url_publica=url_publica_de(texto))
 
 
-def resolver_base(videos_base, indice, url_publica, prefixo):
+def resolver_base(videos_base, indice, url_publica, prefixo, de_producao=None,
+                  base_do_portugues=None):
     """(a base `videos` terminada em /, [problemas]): --videos-base, senão a
     do índice existente, senão a Public Development URL (a das chaves do R2,
     já lidas; na simulação, que nunca lê o arquivo de chaves, o marcador
     MARCADOR_DA_URL_PUBLICA) mais o prefixo. Uma base que não termina no
-    prefixo do R2 mandaria o app pedir os vídeos fora de onde eles sobem."""
+    prefixo do R2 mandaria o app pedir os vídeos fora de onde eles sobem.
+    `prefixo`: onde os vídeos sobem no R2 (o --r2-prefixo e, no espanhol, o
+    es/ depois dele). `de_producao` (padrão: sem prefixo): a publicação sem
+    --r2-prefixo, que recusa a base de teste. `base_do_portugues` (só no
+    espanhol): a base do índice do português — sem --videos-base e sem o
+    índice espanhol, a base é ela + es/; e a base IGUAL a ela é recusada."""
+    if de_producao is None:
+        de_producao = not prefixo
     if videos_base:
         base, origem = videos_base, '--videos-base'
     elif indice and indice.get('videos'):
         base, origem = indice['videos'], 'o índice existente'
+    elif base_do_portugues:
+        base = base_do_portugues.rstrip('/') + '/' + ESPANHOL.pasta
+        origem = 'a base do índice do português + ' + ESPANHOL.pasta
     elif url_publica == MARCADOR_DA_URL_PUBLICA:
         return f'{MARCADOR_DA_URL_PUBLICA}/{prefixo}', []
     elif url_publica:
@@ -1073,11 +1205,28 @@ def resolver_base(videos_base, indice, url_publica, prefixo):
     if prefixo and not partes.path.endswith('/' + prefixo):
         return None, [f'a base "videos" ({base}, de {origem}) não termina no prefixo do R2 '
                       f'({prefixo}): o app pediria os vídeos fora de onde eles sobem']
-    if not prefixo and 'teste/' in base.lower():
+    if de_producao and 'teste/' in base.lower():
         return None, [f'a base "videos" ({base}, de {origem}) é de teste (tem "teste/"), mas a '
                       'publicação é de produção (sem --r2-prefixo): o app pediria os vídeos na '
                       'pasta de teste do balde']
+    if base_do_portugues and base == base_do_portugues.rstrip('/') + '/':
+        return None, [f'a base "videos" do espanhol ({base}, de {origem}) é a mesma do português: '
+                      'o app em espanhol pediria os vídeos do português — a dele termina em '
+                      f'{ESPANHOL.pasta} (onde os vídeos do espanhol sobem)']
     return base, []
+
+
+def base_do_indice_do_portugues(midia):
+    """A base "videos" do novela/temporadas.json do português, ou None (sem
+    ele, ilegível ou sem a base) — só LIDA, para o espanhol (que nunca o
+    escreve) derivar a dele e nunca a repetir."""
+    try:
+        dados = json.loads((Path(midia) / f'{PORTUGUES.pasta}novela' / 'temporadas.json')
+                           .read_text(encoding='utf-8-sig'))
+    except (OSError, ValueError, UnicodeDecodeError):
+        return None
+    base = dados.get('videos') if isinstance(dados, dict) else None
+    return base.strip() if isinstance(base, str) and base.strip() else None
 
 
 def avisos_da_base(base, prefixo):
@@ -1363,26 +1512,29 @@ def chave_versionada(entrega, capitulo, tradicao, sha256):
     return f'video/{entrega.id}/{capitulo.nn}-{tradicao}-{sha256[:8].lower()}.mp4'
 
 
-def videos_publicados(midia, id_):
+def videos_publicados(midia, id_, sabor=PORTUGUES):
     """{(n, tradição): {arquivo, bytes, sha256}} do novela/<t>.json JÁ
-    publicado na raiz de mídia — só as chaves de vídeo do capítulo e da
-    tradição certos (a fixa ou uma versionada); {} se ele não existe ou não
-    dá para ler (ele vai ser regravado de qualquer jeito)."""
+    publicado na raiz de mídia (no espanhol, o es/novela/<t>.json) — só as
+    chaves de vídeo do capítulo e da tradição certos (a fixa ou uma
+    versionada); {} se ele não existe ou não dá para ler (ele vai ser
+    regravado de qualquer jeito)."""
     try:
-        dados = json.loads((Path(midia) / 'novela' / f'{id_}.json').read_text(encoding='utf-8-sig'))
+        dados = json.loads((Path(midia) / f'{sabor.pasta}novela' / f'{id_}.json')
+                           .read_text(encoding='utf-8-sig'))
     except (OSError, ValueError, UnicodeDecodeError):
         return {}
     return _videos_do_json(dados, id_)
 
 
-def videos_no_ultimo_commit(midia, id_):
+def videos_no_ultimo_commit(midia, id_, sabor=PORTUGUES):
     """O mesmo de videos_publicados, do novela/<t>.json do ÚLTIMO COMMIT da
-    raiz de mídia (git show HEAD:./novela/<t>.json) — o que os aparelhos
-    podem ter, mesmo que a pasta já não o tenha; {} fora de um repositório
-    git, sem commit ou sem o arquivo nele."""
+    raiz de mídia (git show HEAD:./novela/<t>.json; no espanhol, o
+    es/novela/<t>.json) — o que os aparelhos podem ter, mesmo que a pasta
+    já não o tenha; {} fora de um repositório git, sem commit ou sem o
+    arquivo nele."""
     try:
-        r = subprocess.run(['git', '-C', str(midia), 'show', f'HEAD:./novela/{id_}.json'],
-                           capture_output=True)
+        r = subprocess.run(['git', '-C', str(midia), 'show',
+                            f'HEAD:./{sabor.pasta}novela/{id_}.json'], capture_output=True)
     except OSError:
         return {}
     if r.returncode != 0:
@@ -1586,19 +1738,22 @@ def escrever_json(caminho, dados):
     parcial.replace(caminho)
 
 
-def temporada_no_formato_do_app(entrega, videos):
+def temporada_no_formato_do_app(entrega, videos, sabor=PORTUGUES):
     """O <t>.json que Temporada.fromJson lê. `videos`: {(n, tradição):
     Video}, com a chave que o plano escolheu (a fixa ou a versionada); com
-    uma versão só, as duas tradições apontam para o mesmo Video (NV-1)."""
+    uma versão só, as duas tradições apontam para o mesmo Video (NV-1). A
+    capa e a legenda com a pasta do `sabor` (o app em espanhol cita
+    assets/images/es/cartoes/ e es/novela/); o vídeo, nunca: a pasta dele
+    está na base "videos"."""
     capitulos = []
     for c in entrega.capitulos:
         id_ = entrega.id_do_capitulo(c)
         saida = {'id': id_, 'n': c.n, 'data': c.dados['data']}
         for campo in (*CAMPOS_DE_TEXTO, 'duracaoS'):
             saida[campo] = c.dados[campo]
-        saida['capa'] = f'assets/images/cartoes/{id_}.webp'
+        saida['capa'] = f'assets/images/{sabor.pasta}cartoes/{id_}.webp'
         if c.legenda is not None:
-            saida['legenda'] = f'novela/{id_}.srt'
+            saida['legenda'] = f'{sabor.pasta}novela/{id_}.srt'
         saida['video'] = {}
         for t in TRADICOES:
             v = videos.get((c.n, t)) or videos[c.n, entrega.versoes[0]]
@@ -1608,13 +1763,13 @@ def temporada_no_formato_do_app(entrega, videos):
             'capitulos': capitulos}
 
 
-def indice_atualizado(indice, entrega, base):
+def indice_atualizado(indice, entrega, base, sabor=PORTUGUES):
     """O temporadas.json com esta temporada (no lugar da versão anterior
     dela, se houver), as outras como estavam, tudo em ordem de início."""
     outras = [r for r in (indice or {}).get('temporadas', []) if r['id'] != entrega.id]
     nova = {'id': entrega.id, 'titulo': entrega.titulo, 'inicio': entrega.inicio.isoformat(),
             'fim': entrega.fim.isoformat(), 'capitulos': len(entrega.capitulos),
-            'arquivo': f'novela/{entrega.id}.json'}
+            'arquivo': f'{sabor.pasta}novela/{entrega.id}.json'}
     return {'versao': 1, 'videos': base,
             'temporadas': sorted(outras + [nova], key=lambda r: r['inicio'])}
 
@@ -1622,18 +1777,21 @@ def indice_atualizado(indice, entrega, base):
 _DO_CAPITULO = re.compile(r'(t\d+)c(\d+)\.(webp|srt|m4a|m4a\.origem)')
 
 
-def limpar_sobras(midia, entrega):
+def limpar_sobras(midia, entrega, sabor=PORTUGUES):
     """Apaga o que uma versão anterior DESTA temporada deixou e a nova não
     tem: capa e voz (com o registro .origem dela) de capítulo que sumiu,
     legenda que saiu. Nada de outra temporada nem de outro conteúdo é
-    tocado."""
+    tocado — nem de outro sabor: só a pasta do `sabor` (no espanhol, es/,
+    com a voz só na católica)."""
     com_legenda = {c.n for c in entrega.capitulos if c.legenda is not None}
     total = len(entrega.capitulos)
-    candidatos = [*(midia / 'imagens').glob(f'{entrega.id}c*.webp'),
-                  *(midia / 'novela').glob(f'{entrega.id}c*.srt'),
-                  *(p for t in TRADICOES for p in (midia / 'narracao' / t).glob(f'{entrega.id}c*.m4a')),
-                  *(p for t in TRADICOES
-                    for p in (midia / 'narracao' / t).glob(f'{entrega.id}c*.m4a.origem'))]
+    raiz = midia / sabor.pasta if sabor.pasta else midia
+    tradicoes = ('catolico',) if sabor.so_catolico else TRADICOES
+    candidatos = [*(raiz / 'imagens').glob(f'{entrega.id}c*.webp'),
+                  *(raiz / 'novela').glob(f'{entrega.id}c*.srt'),
+                  *(p for t in tradicoes for p in (raiz / 'narracao' / t).glob(f'{entrega.id}c*.m4a')),
+                  *(p for t in tradicoes
+                    for p in (raiz / 'narracao' / t).glob(f'{entrega.id}c*.m4a.origem'))]
     removidos = []
     for caminho in sorted(candidatos):
         m = _DO_CAPITULO.fullmatch(caminho.name)
@@ -1647,20 +1805,21 @@ def limpar_sobras(midia, entrega):
     return removidos
 
 
-def escrever(midia, entrega, videos, base, indice):
+def escrever(midia, entrega, videos, base, indice, sabor=PORTUGUES):
     """Os JSONs, as capas e as legendas; o índice por último. `videos`:
     {(n, tradição): Video}. Devolve os caminhos escritos e os removidos
-    (relativos a `midia`)."""
+    (relativos a `midia`). Tudo na pasta do `sabor` (no espanhol, es/)."""
     escritos = []
-    escrever_json(midia / 'novela' / f'{entrega.id}.json',
-                  temporada_no_formato_do_app(entrega, videos))
-    escritos.append(f'novela/{entrega.id}.json')
+    novela, imagens = f'{sabor.pasta}novela', f'{sabor.pasta}imagens'
+    escrever_json(midia / novela / f'{entrega.id}.json',
+                  temporada_no_formato_do_app(entrega, videos, sabor))
+    escritos.append(f'{novela}/{entrega.id}.json')
     for c in entrega.capitulos:
         id_ = entrega.id_do_capitulo(c)
-        destino = midia / 'imagens' / f'{id_}.webp'
+        destino = midia / imagens / f'{id_}.webp'
         destino.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(c.capa, destino)
-        escritos.append(f'imagens/{id_}.webp')
+        escritos.append(f'{imagens}/{id_}.webp')
         if c.legenda is not None:
             if c.legenda_ajustada is not None:
                 # A conferência dividiu falas (FM3): vai o SRT ajustado; o
@@ -1670,11 +1829,11 @@ def escrever(midia, entrega, videos, base, indice):
                 bruto = c.legenda.read_bytes()
                 if bruto.startswith(b'\xef\xbb\xbf'):
                     bruto = bruto[3:]
-            (midia / 'novela' / f'{id_}.srt').write_bytes(bruto)
-            escritos.append(f'novela/{id_}.srt')
-    removidos = limpar_sobras(midia, entrega)
-    escrever_json(midia / 'novela' / 'temporadas.json', indice_atualizado(indice, entrega, base))
-    escritos.append('novela/temporadas.json')
+            (midia / novela / f'{id_}.srt').write_bytes(bruto)
+            escritos.append(f'{novela}/{id_}.srt')
+    removidos = limpar_sobras(midia, entrega, sabor)
+    escrever_json(midia / novela / 'temporadas.json', indice_atualizado(indice, entrega, base, sabor))
+    escritos.append(f'{novela}/temporadas.json')
     return escritos, removidos
 
 
@@ -1682,32 +1841,41 @@ def escrever(midia, entrega, videos, base, indice):
 # Voz, manifesto e lint
 # ---------------------------------------------------------------------------
 
-def comandos_do_manifesto(dart, midia, app):
-    return [([dart, 'run', 'tool/midia/gerar_manifesto.dart', str(midia)], app),
-            ([dart, 'run', 'tool/lint_conteudo.dart', f'--manifesto={midia / "manifesto.json"}'], app)]
+def comandos_do_manifesto(dart, midia, app, sabor=PORTUGUES):
+    """O gerar_manifesto e o lint do app do `sabor` (no espanhol, com
+    --sabor=es e o manifesto-es.json; o manifesto.json não é refeito)."""
+    if sabor == PORTUGUES:
+        return [([dart, 'run', 'tool/midia/gerar_manifesto.dart', str(midia)], app),
+                ([dart, 'run', 'tool/lint_conteudo.dart', f'--manifesto={midia / "manifesto.json"}'],
+                 app)]
+    return [([dart, 'run', 'tool/midia/gerar_manifesto.dart', str(midia), f'--sabor={sabor.nome}'],
+             app),
+            ([dart, 'run', 'tool/lint_conteudo.dart', f'--sabor={sabor.nome}',
+              f'--manifesto={midia / sabor.manifesto}'], app)]
 
 
 def _caminhos_da_voz(ids):
     return {f'narracao/{t}/{id_}.m4a' for id_ in ids for t in TRADICOES}
 
 
-def fora_do_manifesto(midia, entrega, com_voz):
+def fora_do_manifesto(midia, entrega, com_voz, sabor=PORTUGUES):
     """As chaves da temporada que o manifesto recém-gerado NÃO lista. O app
     só baixa o que está nele: o gerar_manifesto de um app anterior à Task 7
     ignora novela/ (e o lint antigo nem olharia), e a temporada não chegaria
-    a ninguém."""
+    a ninguém. No espanhol, o manifesto-es.json e as chaves de es/."""
     try:
-        arquivos = json.loads((midia / 'manifesto.json').read_text(encoding='utf-8'))['arquivos']
+        arquivos = json.loads((midia / sabor.manifesto).read_text(encoding='utf-8'))['arquivos']
         if not isinstance(arquivos, dict):
             raise TypeError
     except (OSError, ValueError, KeyError, TypeError):
-        return ['manifesto.json (não deu para ler)']
-    esperados = ['novela/temporadas.json', f'novela/{entrega.id}.json']
+        return [f'{sabor.manifesto} (não deu para ler)']
+    novela = f'{sabor.pasta}novela'
+    esperados = [f'{novela}/temporadas.json', f'{novela}/{entrega.id}.json']
     for c in entrega.capitulos:
         id_ = entrega.id_do_capitulo(c)
-        esperados.append(f'imagens/{id_}.webp')
+        esperados.append(f'{sabor.pasta}imagens/{id_}.webp')
         if c.legenda is not None:
-            esperados.append(f'novela/{id_}.srt')
+            esperados.append(f'{novela}/{id_}.srt')
     if com_voz:
         esperados += sorted(_caminhos_da_voz([entrega.id_do_capitulo(c) for c in entrega.capitulos]))
     return [chave for chave in esperados if chave not in arquivos]
@@ -2102,8 +2270,9 @@ def _argumentos(argv):
                     help='prefixo das chaves no balde (teste/midia/ num ensaio)')
     ap.add_argument('--videos-base', help='a base "videos" do índice (padrão: a do índice '
                                           'existente, senão a Public Development URL + prefixo)')
-    ap.add_argument('--motor', choices=MOTORES, default='microsoft',
-                    help='a voz dos cartões dos capítulos (padrão: microsoft, a fase atual)')
+    ap.add_argument('--motor', choices=MOTORES,
+                    help='a voz dos cartões dos capítulos (padrão: microsoft, a fase atual); não '
+                         'vale com --sabor es')
     ap.add_argument('--sem-voz', action='store_true', help='não gera a voz dos capítulos')
     ap.add_argument('--refazer', action='store_true',
                     help='gera de novo TODA a voz dos capítulos, mesmo a que o registro .origem diz '
@@ -2116,7 +2285,34 @@ def _argumentos(argv):
     ap.add_argument('--simular', action='store_true',
                     help='escreve só os JSONs, as capas e as legendas em --midia (temporária); '
                          'não sobe, não gera voz, não roda o Dart')
-    return ap.parse_args(argv)
+    ap.add_argument('--sabor', choices=tuple(SABORES), default=PORTUGUES.nome,
+                    help='o app que lê a temporada: pt (padrão) ou es — o app em espanhol, só '
+                         'católico: es/novela/, es/imagens/, es/video/ no R2 e o manifesto-es.json')
+    ap.add_argument('--inicio', type=_data_do_argumento,
+                    help='(só com --sabor es) a data do capítulo 1, AAAA-MM-DD: o inicio e as datas '
+                         'dos capítulos, consecutivas, no lugar das da entrega (a pasta não muda)')
+    args = ap.parse_args(argv)
+    if args.inicio is not None and args.sabor != ESPANHOL.nome:
+        ap.error('--inicio só vale com --sabor es (a temporada do app em espanhol)')
+    if args.sabor == ESPANHOL.nome:
+        # A voz dos capítulos do espanhol é gravada à parte (narracao_es.py
+        # --temporadas, no app): nada da voz do português roda aqui.
+        for opcao, dada in (('--motor', args.motor is not None), ('--refazer', args.refazer)):
+            if dada:
+                ap.error(f'{opcao} é da voz do português, que o publicar gera; no espanhol '
+                         '(--sabor es) a voz dos capítulos é gravada à parte (narracao_es.py '
+                         '--temporadas, no app)')
+        args.sem_voz = True
+    elif args.motor is None:
+        args.motor = 'microsoft'
+    return args
+
+
+def _data_do_argumento(texto):
+    data = data_valida(texto)
+    if data is None:
+        raise argparse.ArgumentTypeError(f'"{texto}" não é uma data AAAA-MM-DD que exista')
+    return data
 
 
 def _mostrar(cmd, cwd):
@@ -2156,10 +2352,16 @@ def main(argv=None):
 def _publicar(args, midia, app, prefixo):
     """A publicação, da conferência ao resumo (na rodada real, com a trava
     já tomada)."""
+    # O app que lê (Task 18): no espanhol, tudo na pasta es/ — da mídia e,
+    # depois do --r2-prefixo, dos vídeos no R2 (ESPANHOL.pasta, UM lugar).
+    sabor = SABORES[args.sabor]
+    no_r2 = prefixo + sabor.pasta
+
     # 1. Conferência: tudo, antes de qualquer envio ou escrita.
     avisos_da_entrega = []
-    entrega, problemas = conferir_entrega(Path(args.entrega), avisos=avisos_da_entrega)
-    indice, problemas_do_indice = ler_indice(midia)
+    entrega, problemas = conferir_entrega(Path(args.entrega), avisos=avisos_da_entrega, sabor=sabor,
+                                          inicio=args.inicio)
+    indice, problemas_do_indice = ler_indice(midia, sabor)
     problemas += problemas_do_indice
     chaves = dart = None
     if not args.simular:
@@ -2168,15 +2370,17 @@ def _publicar(args, midia, app, prefixo):
     # A simulação nunca lê o arquivo de chaves: a base sem --videos-base e
     # sem índice é o marcador.
     publica = MARCADOR_DA_URL_PUBLICA if args.simular else (chaves.url_publica if chaves else None)
-    base, p = resolver_base(args.videos_base, indice, publica, prefixo)
+    base, p = resolver_base(args.videos_base, indice, publica, no_r2, de_producao=not prefixo,
+                            base_do_portugues=(None if sabor == PORTUGUES
+                                               else base_do_indice_do_portugues(midia)))
     problemas += p
     # O índice FINAL, inteiro, pelas regras do app (que o recusa inteiro) —
     # e a temporada em curso hoje segundo o último commit tem de seguir
     # nele (FM2).
     if entrega is not None and base is not None and not problemas_do_indice:
-        final = indice_atualizado(indice, entrega, base)
-        problemas += conferir_indice(final)
-        problemas += conferir_temporada_em_curso(midia, final, hoje())
+        final = indice_atualizado(indice, entrega, base, sabor)
+        problemas += conferir_indice(final, sabor)
+        problemas += conferir_temporada_em_curso(midia, final, hoje(), sabor)
     if problemas:
         print(f'conferência: {len(problemas)} problema(s) — nada foi enviado nem escrito:')
         for problema in problemas:
@@ -2196,18 +2400,18 @@ def _publicar(args, midia, app, prefixo):
     #    que trocaria um vídeo publicado é recusado aqui, antes de subir
     #    qualquer coisa —, e depois o envio do que falta.
     videos = videos_da_entrega(entrega)
-    publicados = videos_publicados(midia, entrega.id)
+    publicados = videos_publicados(midia, entrega.id, sabor)
     if args.simular:
         problemas, recusas = planejar_videos(entrega, videos, publicados,
                                              r2_segundo_o_json_publicado(publicados),
-                                             args.substituir_videos, prefixo)
+                                             args.substituir_videos, no_r2)
     else:
         try:
             cliente = criar_cliente_r2(chaves)
             problemas, recusas = planejar_videos(
                 entrega, videos, publicados,
-                lambda chave: _estado_no_r2(cliente, prefixo + chave),
-                args.substituir_videos, prefixo)
+                lambda chave: _estado_no_r2(cliente, no_r2 + chave),
+                args.substituir_videos, no_r2)
         except Exception as e:  # noqa: BLE001 — qualquer erro do R2: limpo, nunca cru
             print(f'R2: a consulta falhou ({descrever_erro(e, chaves)}); nada foi enviado nem '
                   'escrito')
@@ -2218,7 +2422,7 @@ def _publicar(args, midia, app, prefixo):
         # (R8-O): o vídeo que nenhum novela/<t>.json aponta — nem o da pasta
         # nem o do último commit dela — é provavelmente sobra de uma rodada
         # interrompida, que subiu e parou antes de gravar o JSON.
-        apontados = set(publicados) | set(videos_no_ultimo_commit(midia, entrega.id))
+        apontados = set(publicados) | set(videos_no_ultimo_commit(midia, entrega.id, sabor))
         recusados = list(zip((v for v in videos if v.recusada), recusas))
         no_ar = [r for v, r in recusados if (v.capitulo.n, v.tradicao) in apontados]
         sobras = [r for v, r in recusados if (v.capitulo.n, v.tradicao) not in apontados]
@@ -2233,7 +2437,8 @@ def _publicar(args, midia, app, prefixo):
                   'de novo com --substituir-videos')
         if sobras:
             print(f'R2{simulado}: {len(sobras)} vídeo(s) no R2 com OUTRO conteúdo, que nenhum '
-                  f'novela/{entrega.id}.json aponta (nem o da pasta, nem o do último commit) — nada '
+                  f'{sabor.pasta}novela/{entrega.id}.json aponta (nem o da pasta, nem o do último '
+                  'commit) — nada '
                   'foi enviado nem escrito:')
             for recusa in sobras:
                 print(f'  - {recusa}')
@@ -2249,12 +2454,12 @@ def _publicar(args, midia, app, prefixo):
         print(f'R2 (simulado): subiria ao balde {BALDE}:')
         for v in videos:
             if v.sobe:
-                print(f'    {prefixo}{v.chave}  {_milhar(v.bytes)} bytes  sha256 {v.sha256}')
+                print(f'    {no_r2}{v.chave}  {_milhar(v.bytes)} bytes  sha256 {v.sha256}')
         if not any(v.sobe for v in videos):
             print('    (nada: todos já estão lá, segundo o novela/<t>.json publicado)')
     else:
         try:
-            subir_videos(cliente, videos, prefixo)
+            subir_videos(cliente, videos, no_r2)
         except Exception as e:  # noqa: BLE001 — qualquer erro do R2: limpo, nunca cru
             print(f'R2: o envio falhou ({descrever_erro(e, chaves)}); nada foi escrito — '
                   'rode de novo (o que já subiu com o mesmo sha256 não sobe outra vez)')
@@ -2272,11 +2477,14 @@ def _publicar(args, midia, app, prefixo):
     por_capitulo = {(v.capitulo.n, v.tradicao): v for v in videos}
 
     # 3. Os JSONs, as capas e as legendas.
-    escritos, removidos = escrever(midia, entrega, por_capitulo, base, indice)
+    escritos, removidos = escrever(midia, entrega, por_capitulo, base, indice, sabor)
 
     # 4. Voz, manifesto e lint.
     if args.simular:
-        if args.sem_voz:
+        if sabor.voz_a_parte:
+            print('voz (simulado): não roda no espanhol — a voz dos capítulos é gravada à parte '
+                  '(o resumo lista a que falta)')
+        elif args.sem_voz:
             print('voz (simulado): pulada (--sem-voz)')
         else:
             print('voz (simulado): rodaria — na forma geral; a rodada real gera só a narração cujo '
@@ -2284,7 +2492,7 @@ def _publicar(args, midia, app, prefixo):
             for cmd, cwd in comandos_da_voz('dart', midia, app, ids, args.motor):
                 print(_mostrar(cmd, cwd))
         print('manifesto e lint (simulado): rodaria')
-        for cmd, cwd in comandos_do_manifesto('dart', midia, app):
+        for cmd, cwd in comandos_do_manifesto('dart', midia, app, sabor):
             print(_mostrar(cmd, cwd))
     else:
         # Daqui em diante a raiz de mídia já tem o que esta rodada escreveu:
@@ -2305,16 +2513,22 @@ def _publicar(args, midia, app, prefixo):
 
         voz = Voz()
         try:
-            (manifesto, cwd_manifesto), (lint, cwd_lint) = comandos_do_manifesto(dart, midia, app)
+            (manifesto, cwd_manifesto), (lint, cwd_lint) = comandos_do_manifesto(dart, midia, app,
+                                                                                  sabor)
 
             def manifesto_e_lint(com_voz):
                 """None se passou; senão o código da parada (com o bloco)."""
                 # Começou a ser refeito: conta como tocado, mesmo que falhe no meio.
-                if 'manifesto.json' not in tocados:
-                    tocados.append('manifesto.json')
+                if sabor.manifesto not in tocados:
+                    tocados.append(sabor.manifesto)
                 if rodar(manifesto, cwd=cwd_manifesto) != 0:
                     return parar('manifesto: o gerar_manifesto.dart falhou (a saída está acima)')
-                faltam = fora_do_manifesto(midia, entrega, com_voz=com_voz)
+                faltam = fora_do_manifesto(midia, entrega, com_voz=com_voz, sabor=sabor)
+                if faltam and sabor != PORTUGUES:
+                    return parar(f'manifesto: o {sabor.manifesto} não lista {", ".join(faltam)} — o '
+                                 'gerar_manifesto.dart do app apontado (com --sabor=es) conhece a '
+                                 'pasta es/novela/ (Task 18)? Sem isso o app em espanhol não baixa '
+                                 'a temporada')
                 if faltam:
                     return parar(f'manifesto: não lista {", ".join(faltam)} — o gerar_manifesto.dart '
                                  'do app apontado conhece a pasta novela/ (Task 7)? Sem isso o app '
@@ -2353,7 +2567,10 @@ def _publicar(args, midia, app, prefixo):
     print(f'== resumo{" (SIMULADO)" if args.simular else ""} ==')
     print(f'temporada {entrega.id} ("{entrega.titulo}"): {len(ids)} capítulo(s), de '
           f'{entrega.inicio} a {entrega.fim}')
-    if len(entrega.versoes) == 1:
+    if sabor.so_catolico:
+        print(f'  versões: só {entrega.versoes[0]} — o app em espanhol é só católico: um vídeo por '
+              'capítulo; o JSON aponta o mesmo arquivo nas duas tradições')
+    elif len(entrega.versoes) == 1:
         print(f'  versões: só {entrega.versoes[0]} — um vídeo por capítulo serve às duas tradições '
               '(Ruling 23); o JSON aponta o mesmo arquivo nas duas')
     for c in entrega.capitulos:
@@ -2365,17 +2582,17 @@ def _publicar(args, midia, app, prefixo):
         print(f'  aviso: {aviso}')
     contagem = ', '.join(f'{estado}: {sum(1 for v in videos if v.estado == estado)}'
                          for estado in (NOVO, JA_ESTAVA, TROCADO))
-    nota = ('; simulado: o R2 não foi consultado — o estado vem do novela/<t>.json publicado'
-            if args.simular else '')
+    nota = (f'; simulado: o R2 não foi consultado — o estado vem do {sabor.pasta}novela/<t>.json '
+            'publicado' if args.simular else '')
     print(f'R2 (balde {BALDE}{nota}): {contagem}')
     for v in videos:
         if args.simular:
             acao = 'subiria' if v.sobe else 'não subiria'
         else:
             acao = 'subiu' if v.sobe else 'não subiu'
-        velha = (f' — {prefixo}{v.velha} fica intocado (o JSON velho ainda aponta para ele)'
+        velha = (f' — {no_r2}{v.velha} fica intocado (o JSON velho ainda aponta para ele)'
                  if v.estado == TROCADO else '')
-        print(f'  {prefixo}{v.chave}  {_milhar(v.bytes)} bytes  {v.estado}: {acao}{velha}')
+        print(f'  {no_r2}{v.chave}  {_milhar(v.bytes)} bytes  {v.estado}: {acao}{velha}')
     if args.simular:
         print('URL pública: não conferida (simulado)')
     else:
@@ -2395,16 +2612,49 @@ def _publicar(args, midia, app, prefixo):
         print(f'removido (sobra da versão anterior): {", ".join(removidos)}')
     if args.simular:
         print('voz, manifesto e lint: não rodaram (simulado)')
+    elif sabor.voz_a_parte:
+        print(f'voz: não roda aqui (a do espanhol é gravada à parte); {sabor.manifesto} refeito; '
+              'lint sem erro')
     else:
         da_voz = ('pulada (--sem-voz)' if args.sem_voz
                   else f'{args.motor}: {len(voz.geradas)} narração(ões) gerada(s), {voz.puladas} já '
                        f'estava(m) (registro .origem); STT: {len(voz.conferidas)} conferida(s), ok')
         print(f'voz: {da_voz}; manifesto refeito; lint sem erro')
+    if sabor.voz_a_parte:
+        for linha in voz_que_falta_no_espanhol(midia, app, ids, sabor):
+            print(linha)
+        print('lembrete: commit por caminho (git add -- <novos>; git commit -- <caminhos>) + push SÓ '
+              'com OK do Gregory. Depois do push e dos ~10 min do CDN: python '
+              f'ferramentas/conferir_servidor.py --midia . --manifesto {sabor.manifesto} (ou com '
+              '--so-novela; --paralelo 4 se o Pages limitar)')
+        return 0
     print('lembrete: commit por caminho (git add -- <novos>; git commit -- <caminhos>), com cada '
           '.origem junto do .m4a dele + push SÓ com OK do Gregory. Depois do push e dos ~10 min do '
           'CDN: python ferramentas/conferir_servidor.py --midia . (ou --so-novela; --paralelo 4 se '
           'o Pages limitar)')
     return 0
+
+
+def voz_que_falta_no_espanhol(midia, app, ids, sabor=ESPANHOL):
+    """As linhas do resumo sobre a voz dos capítulos do espanhol, que esta
+    ferramenta não gera: cada <pasta>narracao/catolico/<id>.m4a que ainda
+    não está na raiz de mídia e o comando do texto dela (o passo 8 da Task
+    18, no app: narracao_es.py --temporadas, que lê o es/novela/ e dá os
+    trechos de cada capítulo com as pausas dos cartões)."""
+    caminhos = [f'{sabor.pasta}narracao/catolico/{id_}.m4a' for id_ in ids]
+    faltam = [c for c in caminhos if not (Path(midia) / c).exists()]
+    if not faltam:
+        return [f'voz dos capítulos: as {len(caminhos)} narrações já estão em {midia}']
+    linhas = [f'voz dos capítulos: {len(faltam)} de {len(caminhos)} ainda sem o arquivo em {midia} '
+              '(o lint as dá como pendência da regra 2; o app toca o capítulo sem a voz):']
+    linhas += [f'    {c}' for c in faltam]
+    comando = ['python', '-I', 'espanhol/ferramentas/narracao_es.py', '--temporadas',
+               str(Path(midia) / f'{sabor.pasta}novela'), '<saida.json>']
+    linhas += ['  o texto de cada uma (os trechos e as pausas dos cartões) sai do app:',
+               _mostrar(comando, app),
+               '  grave com a voz do espanhol e leve ao clone com o preparar_midia_es.dart (que '
+               'copia a voz dos capítulos citados no es/novela/temporadas.json)']
+    return linhas
 
 
 if __name__ == '__main__':
