@@ -92,8 +92,11 @@ espanhol. **Não editar à mão.** Tudo a partir do repositório do app:
    pela metade em `es/` (rode de novo). Copia só o que mudou, escreve
    `es/terco/marcas.json` e `es/oracoes/marcas.json` (chaves com `es/`), e
    no fim gera o `manifesto-es.json` e roda o lint espanhol `--estrito`.
-   Nunca apaga nada, nunca toca em `es/novela/` nem em `es/imagens/`, nunca
-   faz commit nem push.
+   Da Task 18, leva também a voz dos capítulos da novela espanhola (os
+   citados em `es/novela/temporadas.json`) para `es/narracao/catolico/`.
+   Nunca apaga nada, nunca toca em `es/novela/` nem em `es/imagens/` (são
+   do `publicar_temporada.py --sabor es`, abaixo), nunca faz commit nem
+   push.
 
 2. Os dois passos do fim, à mão, quando for preciso refazer:
 
@@ -109,9 +112,10 @@ espanhol. **Não editar à mão.** Tudo a partir do repositório do app:
    ```
 
    (o `manifesto-es.json` publicado é o deste repositório? cada entrada dele
-   responde 200 com o tamanho certo?). `--so-novela` com o
-   `manifesto-es.json` sai com 2: a novela espanhola é conferida a partir
-   da Task 18.
+   responde 200 com o tamanho certo? cada vídeo da novela espanhola, pela
+   base `videos` do `es/novela/temporadas.json`?). Com `--so-novela`, só a
+   novela espanhola (`es/novela/`, as capas de `es/imagens/`, a voz dos
+   capítulos e os vídeos).
 
 ## Publicar uma temporada da novela (o dia da publicação)
 
@@ -130,6 +134,62 @@ espanhol. **Não editar à mão.** Tudo a partir do repositório do app:
 3. ~10 min depois: `python ferramentas/conferir_servidor.py --midia .` (ou
    `--so-novela`; `--paralelo 4` se o Pages limitar os HEADs — o padrão é
    8). Só com "tudo no ar" a temporada está publicada.
+
+## Publicar uma temporada da novela em espanhol (Task 18)
+
+A novela do app em espanhol (**Mañana de Fe**, só católico) mora em
+`es/`: a temporada e o índice em `es/novela/` (`es/novela/<t>.json`,
+`es/novela/temporadas.json`, a legenda `es/novela/<t>c<n>.srt`), a capa em
+`es/imagens/<t>c<n>.webp`, a voz do cartão do dia em
+`es/narracao/catolico/<t>c<n>.m4a` e os vídeos no R2 em
+`es/video/<t>/<NN>-catolico.mp4`, servidos pela base `videos` do índice
+espanhol (`https://video.manhadefe.com.br/es/`). Tudo listado no
+`manifesto-es.json`; o português (`novela/`, `imagens/`, `manifesto.json`)
+não muda.
+
+A entrega é a do português com `"versoes": ["catolico"]` (um vídeo por
+capítulo, só os `NN-catolico.mp4`), os textos em espanhol (a oração termina
+em «Amén.»; versículo até 173 caracteres; reflexão de 40 a 110 palavras; a
+pergunta e a exclamação abertas com «¿» e «¡»).
+
+1. Primeiro só olhando, numa pasta temporária:
+
+   ```
+   python ferramentas/publicar_temporada.py "<pasta da entrega>" --sabor es --simular --midia <pasta temporária>
+   ```
+
+   e depois de verdade (`--inicio AAAA-MM-DD` refaz as datas dos capítulos
+   a partir dessa, sem mexer na pasta da entrega):
+
+   ```
+   python ferramentas/publicar_temporada.py "<pasta da entrega>" --sabor es [--inicio AAAA-MM-DD]
+   ```
+
+   Confere a entrega, sobe os vídeos para `es/video/` no R2 sem
+   sobrescrever (as regras de sempre: `--substituir-videos`, a trava, o
+   HEAD pela URL pública), escreve `es/novela/` e `es/imagens/`, refaz o
+   `manifesto-es.json` (`gerar_manifesto.dart --sabor=es`) e roda o lint
+   espanhol. A base `videos` sai de `--videos-base`, senão do índice
+   espanhol, senão da do português + `es/`; termina em `es/`. NÃO gera voz
+   (`--motor` e `--refazer` são erro): o resumo lista a
+   `es/narracao/catolico/<t>c<n>.m4a` que falta e dá o comando do texto
+   dela, no app:
+
+   ```
+   python -I espanhol/ferramentas/narracao_es.py --temporadas <este repositório>/es/novela <saida.json>
+   ```
+
+   Gravada a voz, o `preparar_midia_es.dart` a traz para
+   `es/narracao/catolico/` (ver «O app em espanhol», acima).
+2. Commit por caminho (`git add -- <novos>`; `git commit -- <caminhos>`).
+   Push só com o OK do Gregory.
+3. ~10 min depois:
+   `python ferramentas/conferir_servidor.py --midia . --manifesto manifesto-es.json`
+   (ou com `--so-novela`). Só com "tudo no ar" a temporada está publicada.
+
+A temporada de teste em espanhol (a `t0` de 2 capítulos de 10 s, com os
+textos de dois cartões do app em espanhol), para um ensaio:
+`python ferramentas/temporada_de_teste.py <pasta> --inicio AAAA-MM-DD --sabor es`.
 
 ## Higiene
 

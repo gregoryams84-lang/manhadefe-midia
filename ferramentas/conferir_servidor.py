@@ -13,9 +13,12 @@ Entra no roteiro do DIA DA PUBLICAÇÃO da temporada, depois do push e dos
 Com --manifesto manifesto-es.json, confere o app em espanhol (plano de
 30/11, Task 14): o manifesto-es.json publicado (e não o manifesto.json),
 um HEAD em cada entrada DELE (a mídia de es/ e as imagens divididas com o
-português) e, com --midia, a comparação com o manifesto-es.json local.
-Com --so-novela, sai com 2: a novela espanhola é conferida a partir da
-Task 18 (Ruling 47).
+português) e, com --midia, a comparação com o manifesto-es.json local. A
+novela espanhola (Task 18) é conferida como a do português, a partir do
+es/novela/temporadas.json publicado: cada vídeo por um HEAD pela base
+`videos` DELE (a que termina em es/); com --so-novela, só as entradas da
+novela espanhola (es/novela/, as capas de es/imagens/ e as vozes de
+es/narracao/catolico/ dos capítulos) e os vídeos dela.
 
 Nunca escreve nada: só HEAD e GET nas URLs públicas.
 
@@ -23,6 +26,7 @@ Uso:
   python ferramentas/conferir_servidor.py --midia .               # tudo, e o manifesto local
   python ferramentas/conferir_servidor.py --midia . --so-novela   # só o que é da novela
   python ferramentas/conferir_servidor.py --midia . --manifesto manifesto-es.json   # o espanhol
+  python ferramentas/conferir_servidor.py --midia . --manifesto manifesto-es.json --so-novela
   python ferramentas/conferir_servidor.py --base https://midia.manhadefe.com.br/
 """
 import argparse
@@ -39,13 +43,32 @@ BASE_PADRAO = 'https://midia.manhadefe.com.br/'
 # Os manifestos publicados: o do app em português (o padrão) e o do app em
 # espanhol (Task 14), gerado por `gerar_manifesto.dart --sabor=es`.
 MANIFESTOS = ('manifesto.json', 'manifesto-es.json')
+# A pasta da mídia do app que cada manifesto serve: o espanhol mora em es/
+# (Task 14), e a novela dele em es/novela/ e es/imagens/ (Task 18).
+PASTA_DO_MANIFESTO = {'manifesto.json': '', 'manifesto-es.json': 'es/'}
 AGENTE = 'manhadefe-conferir-servidor'
 TRADICOES = ('catolico', 'evangelico')
-INDICE_DA_NOVELA = 'novela/temporadas.json'
-# O que é da novela no manifesto: o índice, as temporadas e as legendas
-# (novela/), e a capa e as vozes dos capítulos.
-_DA_NOVELA = re.compile(r'novela/.+|imagens/t\d+c\d+\.webp|narracao/(?:catolico|evangelico)/t\d+c\d+\.m4a',
-                        re.ASCII)
+
+
+def indice_da_novela(nome='manifesto.json'):
+    """O índice da novela do app do manifesto `nome`: novela/temporadas.json,
+    ou es/novela/temporadas.json no espanhol."""
+    return f'{PASTA_DO_MANIFESTO[nome]}novela/temporadas.json'
+
+
+def da_novela(nome='manifesto.json'):
+    """O que é da novela no manifesto `nome`: o índice, as temporadas e as
+    legendas (<pasta>novela/), e a capa e as vozes dos capítulos — no
+    espanhol, só em es/ (a capa do português que ele divide não é dele) e
+    só a voz católica."""
+    pasta = re.escape(PASTA_DO_MANIFESTO[nome])
+    tradicoes = 'catolico' if pasta else 'catolico|evangelico'
+    return re.compile(rf'{pasta}novela/.+|{pasta}imagens/t\d+c\d+\.webp|'
+                      rf'{pasta}narracao/(?:{tradicoes})/t\d+c\d+\.m4a', re.ASCII)
+
+
+INDICE_DA_NOVELA = indice_da_novela()
+_DA_NOVELA = da_novela()
 
 
 # ---------------------------------------------------------------------------
@@ -167,12 +190,14 @@ def conferir_todos(alvos, paralelo):
     return [f'{rotulo}: {motivo}' for (rotulo, _, _), motivo in zip(alvos, motivos) if motivo]
 
 
-def alvos_do_manifesto(base, manifesto, so_novela):
-    """[(chave, url, bytes)] das entradas do manifesto (só as da novela com
-    `so_novela`); a entrada sem bytes inteiros vira falha."""
+def alvos_do_manifesto(base, manifesto, so_novela, nome='manifesto.json'):
+    """[(chave, url, bytes)] das entradas do manifesto `nome` (só as da
+    novela do app dele com `so_novela`); a entrada sem bytes inteiros vira
+    falha."""
     alvos, falhas = [], []
+    da_novela_do_app = da_novela(nome)
     for chave, dados in sorted(manifesto['arquivos'].items()):
-        if so_novela and not _DA_NOVELA.fullmatch(chave):
+        if so_novela and not da_novela_do_app.fullmatch(chave):
             continue
         tamanho = dados.get('bytes') if isinstance(dados, dict) else None
         if not isinstance(tamanho, int) or isinstance(tamanho, bool):
@@ -182,25 +207,28 @@ def alvos_do_manifesto(base, manifesto, so_novela):
     return alvos, falhas
 
 
-def alvos_dos_videos(base, manifesto):
-    """([(rótulo, url, bytes)] dos vídeos pela base `videos` do índice —
-    o compartilhado pelas duas tradições uma vez só —, [falhas], a nota
-    quando não há novela publicada, e a base)."""
-    if INDICE_DA_NOVELA not in manifesto['arquivos']:
-        return [], [], f'sem novela publicada (o manifesto não cita {INDICE_DA_NOVELA})', None
-    indice, erro = _json_publicado(base + INDICE_DA_NOVELA)
+def alvos_dos_videos(base, manifesto, nome='manifesto.json'):
+    """([(rótulo, url, bytes)] dos vídeos pela base `videos` do índice da
+    novela do app do manifesto `nome` (no espanhol, o
+    es/novela/temporadas.json) — o compartilhado pelas duas tradições uma
+    vez só —, [falhas], a nota quando não há novela publicada, e a base)."""
+    indice_da_novela_do_app = indice_da_novela(nome)
+    if indice_da_novela_do_app not in manifesto['arquivos']:
+        qual = 'o manifesto' if nome == 'manifesto.json' else f'o {nome}'
+        return [], [], f'sem novela publicada ({qual} não cita {indice_da_novela_do_app})', None
+    indice, erro = _json_publicado(base + indice_da_novela_do_app)
     if erro:
-        return [], [f'{INDICE_DA_NOVELA}: {erro}'], None, None
+        return [], [f'{indice_da_novela_do_app}: {erro}'], None, None
     videos = indice.get('videos') if isinstance(indice, dict) else None
     if (not isinstance(videos, str) or not videos.endswith('/')
             or urlparse(videos).scheme not in ('http', 'https') or not urlparse(videos).netloc):
-        return [], [f'{INDICE_DA_NOVELA}: a base "videos" ({videos}) não é uma URL terminada em /'], \
-            None, None
+        return [], [f'{indice_da_novela_do_app}: a base "videos" ({videos}) não é uma URL terminada '
+                    'em /'], None, None
     falhas, vistos = [], {}
     for resumo in (indice.get('temporadas') if isinstance(indice.get('temporadas'), list) else []):
         arquivo = resumo.get('arquivo') if isinstance(resumo, dict) else None
         if not isinstance(arquivo, str):
-            falhas.append(f'{INDICE_DA_NOVELA}: uma temporada sem "arquivo"')
+            falhas.append(f'{indice_da_novela_do_app}: uma temporada sem "arquivo"')
             continue
         temporada, erro = _json_publicado(base + arquivo)
         if erro:
@@ -233,18 +261,13 @@ def main(argv=None):
     ap.add_argument('--midia', help='raiz de mídia local: confere que o manifesto publicado é o '
                                     'manifesto.json dela (o push chegou?). Sem ela, não compara')
     ap.add_argument('--so-novela', action='store_true',
-                    help='só o que é da novela: novela/, as capas e as vozes dos capítulos, e os vídeos')
+                    help='só o que é da novela: novela/ (no espanhol, es/novela/), as capas e as '
+                         'vozes dos capítulos, e os vídeos')
     ap.add_argument('--paralelo', type=int, default=8, help='HEADs ao mesmo tempo (padrão: 8)')
     ap.add_argument('--manifesto', choices=MANIFESTOS, default=MANIFESTOS[0],
                     help='qual manifesto conferir: o do app em português (padrão) ou o do app em '
                          'espanhol, manifesto-es.json')
     args = ap.parse_args(argv)
-    if args.so_novela and args.manifesto == 'manifesto-es.json':
-        # Ruling 47: sem isto, a combinação passaria com "0 entrada(s)" e
-        # pareceria conferida.
-        ap.error('--so-novela com --manifesto manifesto-es.json: a novela espanhola é conferida '
-                 'a partir da Task 18 (o plano de 30/11); por ora, confira o manifesto-es.json '
-                 'inteiro, sem --so-novela')
     base = args.base.rstrip('/') + '/'
     nome = args.manifesto
     manifesto, bruto, erro = ler_manifesto_publicado(base, nome)
@@ -260,9 +283,9 @@ def main(argv=None):
             print(f'manifesto local: {nota}')
     else:
         print('manifesto local: não comparado (passe --midia . para conferir que o push chegou)')
-    entradas, falhas_das_entradas = alvos_do_manifesto(base, manifesto, args.so_novela)
+    entradas, falhas_das_entradas = alvos_do_manifesto(base, manifesto, args.so_novela, nome)
     falhas += falhas_das_entradas + conferir_todos(entradas, args.paralelo)
-    videos, falhas_dos_videos, nota, base_dos_videos = alvos_dos_videos(base, manifesto)
+    videos, falhas_dos_videos, nota, base_dos_videos = alvos_dos_videos(base, manifesto, nome)
     falhas += falhas_dos_videos + conferir_todos(videos, args.paralelo)
     dos_videos = (f'{len(videos)} vídeo(s) conferido(s) em {base_dos_videos}' if base_dos_videos
                   else nota or 'os vídeos não puderam ser listados')

@@ -282,7 +282,7 @@ def teste_manifesto_es_confere_o_manifesto_espanhol_e_so_as_entradas_dele():
     assert cabecas == sorted(BASE + chave for chave in conteudos), cabecas
     assert '4 entrada(s) do manifesto-es.json' in saida, saida
     assert 'manifesto-es.json publicado é o deste repositório' in saida, saida
-    # A novela espanhola é da Task 18: por ora, nenhuma.
+    # Sem a novela espanhola publicada (o manifesto-es.json não cita o índice dela).
     assert 'sem novela publicada' in saida, saida
     assert 'tudo no ar' in saida, saida
 
@@ -332,28 +332,114 @@ def teste_manifesto_so_aceita_os_dois_nomes_e_o_padrao_e_o_do_portugues():
             raise AssertionError(f'--manifesto {ruim!r} foi aceito')
 
 
-def teste_so_novela_com_o_manifesto_es_sai_com_2_dizendo_que_e_da_task_18():
-    """Ruling 47: a novela espanhola ainda não é conferida (Task 18); a
-    combinação sai com 2, dizendo isso, sem pedir nada ao servidor."""
-    s, _ = servidor_com_o_espanhol()
-    erro = io.StringIO()
-    with s.instalado():
-        try:
-            with contextlib.redirect_stderr(erro):
-                rodar('--base', BASE, '--manifesto', 'manifesto-es.json', '--so-novela')
-        except SystemExit as e:
-            assert e.code == 2, e.code
-        else:
-            raise AssertionError('--so-novela com manifesto-es.json foi aceito')
-    assert 'Task 18' in erro.getvalue() and 'novela espanhola' in erro.getvalue(), erro.getvalue()
-    assert s.pedidos == [], s.pedidos
-    # Cada um sozinho continua valendo.
+VIDEOS_ES = 'https://video.exemplo.invalid/es/'
+
+
+def servidor_com_a_novela_espanhola():
+    """O servidor com as duas novelas (Task 18): o manifesto-es.json cita a
+    novela espanhola (es/novela/, es/imagens/, a voz em
+    es/narracao/catolico/), a mídia de es/ de antes e as imagens divididas
+    com o português — também a capa de um capítulo do PORTUGUÊS
+    (imagens/t1c1.webp), que não é da novela espanhola. O índice espanhol
+    cita es/novela/t1.json, com a base VIDEOS_ES, e cada capítulo aponta o
+    MESMO video/t1/<NN>-catolico.mp4 nas duas tradições; o índice do
+    português, com outra base, nunca é lido pelo espanhol."""
+    s = servidor_completo()
+    t1 = temporada('t1', '2026-12-20', 2, compartilhado=True)
+    indice = {'versao': 1, 'videos': VIDEOS_ES, 'temporadas': [
+        {'id': 't1', 'titulo': 't1', 'inicio': '2026-12-20', 'fim': '2026-12-21', 'capitulos': 2,
+         'arquivo': 'es/novela/t1.json'}]}
+    conteudos = {'es/novela/temporadas.json': indice, 'es/novela/t1.json': t1,
+                 'es/novela/t1c1.srt': b'1\n00:00:00,000 --> 00:00:01,500\nUno.\n',
+                 'es/imagens/t1c1.webp': b'portada' * 10, 'es/narracao/catolico/t1c1.m4a': b'voz' * 9,
+                 'es/santos/12-12.m4a': b's' * 6}
+    for chave, conteudo in conteudos.items():
+        s.publicar(BASE, chave, conteudo)
+    tamanhos = {chave: len(s.arquivos[BASE + chave]) for chave in conteudos}
+    for dividida in ('imagens/comum-001.webp', 'imagens/t1c1.webp'):
+        tamanhos[dividida] = len(s.arquivos[BASE + dividida])
+    s.publicar(BASE, 'manifesto-es.json', manifesto(tamanhos))
+    for c in t1['capitulos']:
+        v = c['video']['catolico']
+        s.arquivos[VIDEOS_ES + v['arquivo']] = b'y' * v['bytes']
+    return s
+
+
+def teste_manifesto_es_confere_os_videos_da_novela_espanhola_pela_base_do_indice_es():
+    """Task 18: com --manifesto manifesto-es.json, além das entradas dele,
+    o es/novela/temporadas.json publicado é lido e cada vídeo leva um HEAD
+    pela base "videos" DELE (a URL que o app em espanhol pede) — o vídeo
+    das duas tradições, uma vez. O índice do português não é pedido."""
+    s = servidor_com_a_novela_espanhola()
     with s.instalado():
         codigo, saida = rodar('--base', BASE, '--manifesto', 'manifesto-es.json')
     assert codigo == 0, saida
+    gets = [url for metodo, url in s.pedidos if metodo == 'GET']
+    assert gets == [BASE + 'manifesto-es.json', BASE + 'es/novela/temporadas.json',
+                    BASE + 'es/novela/t1.json'], gets
+    cabecas = [url for metodo, url in s.pedidos if metodo == 'HEAD']
+    assert len([u for u in cabecas if u.startswith(BASE)]) == 8, cabecas
+    videos = sorted(u for u in cabecas if u.startswith(VIDEOS))
+    assert videos == [VIDEOS_ES + 'video/t1/01-catolico.mp4',
+                      VIDEOS_ES + 'video/t1/02-catolico.mp4'], videos
+    assert '8 entrada(s) do manifesto-es.json' in saida and \
+        f'2 vídeo(s) conferido(s) em {VIDEOS_ES}' in saida, saida
+    assert 'tudo no ar' in saida, saida
+    # O vídeo fora do ar: falha, pela URL que o app pede, com o capítulo.
+    del s.arquivos[VIDEOS_ES + 'video/t1/02-catolico.mp4']
     with s.instalado():
-        codigo, saida = rodar('--base', BASE, '--so-novela')
+        codigo, saida = rodar('--base', BASE, '--manifesto', 'manifesto-es.json')
+    assert codigo == 1, saida
+    assert f'{VIDEOS_ES}video/t1/02-catolico.mp4 (t1c2, catolico e evangelico): HTTP 404' in saida, \
+        saida
+    assert '1 falha(s)' in saida, saida
+    # O índice espanhol fora do ar: falha, dizendo qual.
+    s = servidor_com_a_novela_espanhola()
+    del s.arquivos[BASE + 'es/novela/temporadas.json']
+    with s.instalado():
+        codigo, saida = rodar('--base', BASE, '--manifesto', 'manifesto-es.json')
+    assert codigo == 1 and 'es/novela/temporadas.json: HTTP 404' in saida, saida
+    assert not any(url.startswith(VIDEOS) for _, url in s.pedidos), 'sem índice, nenhum vídeo'
+    # Sem o português, o de sempre: o índice e os vídeos do português.
+    s = servidor_com_a_novela_espanhola()
+    with s.instalado():
+        codigo, saida = rodar('--base', BASE)
+    assert codigo == 0 and '5 vídeo(s)' in saida, saida
+    assert BASE + 'es/novela/temporadas.json' not in [u for _, u in s.pedidos]
+
+
+def teste_so_novela_com_o_manifesto_es_confere_a_novela_espanhola():
+    """Task 18 (no lugar da recusa com 2 do Ruling 47): --so-novela com
+    --manifesto manifesto-es.json confere só a novela espanhola — as
+    entradas de es/novela/, as capas de es/imagens/ e as vozes de
+    es/narracao/catolico/ dos capítulos (nem a capa do português que o
+    espanhol divide, nem o resto de es/) — e os vídeos dela."""
+    s = servidor_com_a_novela_espanhola()
+    with s.instalado():
+        codigo, saida = rodar('--base', BASE, '--manifesto', 'manifesto-es.json', '--so-novela')
     assert codigo == 0, saida
+    cabecas = [url for metodo, url in s.pedidos if metodo == 'HEAD' and url.startswith(BASE)]
+    assert sorted(cabecas) == sorted(BASE + c for c in (
+        'es/novela/temporadas.json', 'es/novela/t1.json', 'es/novela/t1c1.srt',
+        'es/imagens/t1c1.webp', 'es/narracao/catolico/t1c1.m4a')), cabecas
+    assert '5 entrada(s) do manifesto-es.json' in saida and '2 vídeo(s)' in saida, saida
+    # Sem novela espanhola publicada: só as entradas (nenhuma da novela), e diz por quê.
+    s, _ = servidor_com_o_espanhol()
+    with s.instalado():
+        codigo, saida = rodar('--base', BASE, '--manifesto', 'manifesto-es.json', '--so-novela')
+    assert codigo == 0, saida
+    assert '0 entrada(s) do manifesto-es.json' in saida, saida
+    assert 'sem novela publicada (o manifesto-es.json não cita es/novela/temporadas.json)' in saida, \
+        saida
+    # As funções, com o manifesto.
+    assert cs.indice_da_novela() == cs.INDICE_DA_NOVELA == 'novela/temporadas.json'
+    assert cs.indice_da_novela('manifesto-es.json') == 'es/novela/temporadas.json'
+    assert cs.da_novela().pattern == cs._DA_NOVELA.pattern
+    for chave, do_es in (('es/novela/t1.json', True), ('es/imagens/t1c1.webp', True),
+                         ('es/narracao/catolico/t1c1.m4a', True), ('imagens/t1c1.webp', False),
+                         ('es/narracao/evangelico/t1c1.m4a', False), ('es/santos/12-12.m4a', False),
+                         ('novela/t1.json', False)):
+        assert bool(cs.da_novela('manifesto-es.json').fullmatch(chave)) == do_es, chave
 
 
 def teste_base_sem_barra_e_arrumada_e_a_padrao_e_o_servidor_de_midia():
