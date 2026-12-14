@@ -1,0 +1,189 @@
+{
+  "id": "t1",
+  "titulo": "José de Egipto",
+  "inicio": "2027-01-07",
+  "capitulos": [
+    {
+      "id": "t1c1",
+      "n": 1,
+      "data": "2027-01-07",
+      "titulo": "El soñador",
+      "gancho": "Un padre, doce hijos y una túnica que lo cambió todo.",
+      "referenciaBiblica": "Génesis 37,3",
+      "versiculo": "Israel amaba a José más que a sus otros hijos, porque lo había tenido en su vejez, y le hizo una túnica de muchos colores.",
+      "reflexao": "Jacob amaba a José y no lo escondía. Los hermanos miraban la túnica y sentían el peso de la preferencia. Toda familia conoce ese nudo: los celos que nadie dice en voz alta y que crecen en silencio. Hoy, mira a quien vive contigo. ¿Hay alguien que se siente menos amado? Una palabra tuya, un gesto sencillo, puede deshacer un nudo antiguo antes de que se vuelva herida.",
+      "oracao": "Señor, cuida de mi familia. Quita de en medio de nosotros los celos y la comparación, y enséñanos a amar sin dejar a nadie afuera. Amén.",
+      "duracaoS": 79,
+      "capa": "assets/images/es/cartoes/t1c1.webp",
+      "legenda": "es/novela/t1c1.srt",
+      "video": {
+        "catolico": {
+          "arquivo": "video/t1/01-catolico.mp4",
+          "bytes": 18385681,
+          "sha256": "dbae2e7139fb18ac6e64f9eb1ae0301246155e8e7146b826917f99305ee546ba"
+        },
+        "evangelico": {
+          "arquivo": "video/t1/01-catolico.mp4",
+          "bytes": 18385681,
+          "sha256": "dbae2e7139fb18ac6e64f9eb1ae0301246155e8e7146b826917f99305ee546ba"
+        }
+      }
+    },
+    {
+      "id": "t1c2",
+      "n": 2,
+      "data": "2027-01-08",
+      "titulo": "La casa de Potifar",
+      "gancho": "Acusado sin culpa, José terminó en la cárcel.",
+      "referenciaBiblica": "Génesis 39,2",
+      "versiculo": "El Señor estaba con José, y él llegó a ser un hombre muy próspero, y vivía en la casa de su amo el egipcio.",
+      "reflexao": "Lejos de casa, vendido como esclavo, José pudo haberse rendido. La Biblia dice otra cosa: el Señor estaba con él. Y cuando llegó la acusación falsa, perdió su lugar, pero no la conciencia limpia. Hacer lo correcto a veces cuesta caro y nadie aplaude. Pero la fidelidad guardada en lo escondido es la que sostiene toda la vida.",
+      "oracao": "Señor, quédate conmigo dondequiera que esté hoy. Dame firmeza para decir no a lo que está mal, aunque nadie me esté mirando. Amén.",
+      "duracaoS": 39,
+      "capa": "assets/images/es/cartoes/t1c2.webp",
+      "legenda": "es/novela/t1c2.srt",
+      "video": {
+        "catolico": {
+          "arquivo": "video/t1/02-catolico.mp4",
+          "bytes": 9084132,
+          "sha256": "502dce22e9e97364d64d67ccd73ca3b09677c73103a18ca3d06339b2baa494e4"
+        },
+        "evangelico": {
+          "arquivo": "video/t1/02-catolico.mp4",
+          "bytes": 9084132,
+          "sha256": "502dce22e9e97364d64d67ccd73ca3b09677c73103a18ca3d06339b2baa494e4"
+        }
+      }
+    },
+    {
+      "id": "t1c3",
+      "n": 3,
+      "data": "2027-01-09",
+      "titulo": "La prisión",
+      "gancho": "Preso sin culpa, José descubrió que Dios también entra en la celda.",
+      "referenciaBiblica": "Génesis 39,21",
+      "versiculo": "El Señor estaba con José y le mostró su bondad, haciendo que se ganara la simpatía del jefe de la cárcel.",
+      "reflexao": "José estaba preso por un crimen que no cometió. Habría sido fácil llenarse de amargura. Pero incluso allí, en el lugar más bajo, el Señor estaba con él, y José siguió trabajando con honestidad. Hay etapas de la vida que parecen una cárcel: una enfermedad, una deuda, una soledad. Dios no espera a que se abra la puerta para estar cerca. Él ya está en la celda contigo.",
+      "oracao": "Señor, en los días en que me siento preso, recuérdame que no estoy solo. Dame paciencia y esperanza mientras la puerta no se abre. Amén.",
+      "duracaoS": 69,
+      "capa": "assets/images/es/cartoes/t1c3.webp",
+      "legenda": "es/novela/t1c3.srt",
+      "video": {
+        "catolico": {
+          "arquivo": "video/t1/03-catolico.mp4",
+          "bytes": 15911286,
+          "sha256": "80ef6d3b3f126c409017beb0bf217b14a067b9f3c61727c04e677023c3bdc52e"
+        },
+        "evangelico": {
+          "arquivo": "video/t1/03-catolico.mp4",
+          "bytes": 15911286,
+          "sha256": "80ef6d3b3f126c409017beb0bf217b14a067b9f3c61727c04e677023c3bdc52e"
+        }
+      }
+    },
+    {
+      "id": "t1c4",
+      "n": 4,
+      "data": "2027-01-10",
+      "titulo": "Los dos sueños",
+      "gancho": "Solo pidió que lo recordaran, y lo olvidaron.",
+      "referenciaBiblica": "Génesis 40,23",
+      "versiculo": "El jefe de los coperos no volvió a acordarse de José, sino que se olvidó de él por completo.",
+      "reflexao": "José ayudó al copero y le pidió una sola cosa: acuérdate de mí. El copero salió libre y lo olvidó. ¿Quién no se ha sentido así? Uno ayuda, espera algo a cambio, y el silencio duele. Las personas olvidan; Dios no. El tiempo de espera de José no fue tiempo perdido. Si hoy te sientes olvidado, entrega ese dolor a quien guarda tu nombre para siempre.",
+      "oracao": "Señor, cuando me sienta olvidado, hazme recordar que tú nunca te olvidas de mí. Y enséñame a no olvidar a quien me necesita. Amén.",
+      "duracaoS": 67,
+      "capa": "assets/images/es/cartoes/t1c4.webp",
+      "legenda": "es/novela/t1c4.srt",
+      "video": {
+        "catolico": {
+          "arquivo": "video/t1/04-catolico.mp4",
+          "bytes": 15639828,
+          "sha256": "a5eb13ee0b8b25e7e3f02a6bfcbc08d495e50957a26ebd7194ada20974024457"
+        },
+        "evangelico": {
+          "arquivo": "video/t1/04-catolico.mp4",
+          "bytes": 15639828,
+          "sha256": "a5eb13ee0b8b25e7e3f02a6bfcbc08d495e50957a26ebd7194ada20974024457"
+        }
+      }
+    },
+    {
+      "id": "t1c5",
+      "n": 5,
+      "data": "2027-01-11",
+      "titulo": "El faraón",
+      "gancho": "De la cárcel al palacio en un solo día.",
+      "referenciaBiblica": "Génesis 41,16",
+      "versiculo": "Yo no puedo hacerlo, pero Dios le dará al faraón una respuesta favorable.",
+      "reflexao": "Después de años de espera, José quedó frente al hombre más poderoso de Egipto. Era su oportunidad de lucirse. Y lo primero que dijo fue: no soy yo, es Dios. Quien atraviesa el sufrimiento con fe aprende que sus dones no son trofeos, son regalos para servir. Cuando la victoria llegue a tu vida, recuerda de dónde vino.",
+      "oracao": "Señor, todo lo que tengo viene de ti. Guárdame del orgullo en los días buenos y de la desesperanza en los días difíciles. Amén.",
+      "duracaoS": 78,
+      "capa": "assets/images/es/cartoes/t1c5.webp",
+      "legenda": "es/novela/t1c5.srt",
+      "video": {
+        "catolico": {
+          "arquivo": "video/t1/05-catolico.mp4",
+          "bytes": 18346445,
+          "sha256": "aef361af58f2db4df4e9e2fb8ec0d5569223f0916193612b5d7f38accbd5c4bd"
+        },
+        "evangelico": {
+          "arquivo": "video/t1/05-catolico.mp4",
+          "bytes": 18346445,
+          "sha256": "aef361af58f2db4df4e9e2fb8ec0d5569223f0916193612b5d7f38accbd5c4bd"
+        }
+      }
+    },
+    {
+      "id": "t1c6",
+      "n": 6,
+      "data": "2027-01-12",
+      "titulo": "Los hermanos regresan",
+      "gancho": "Los hermanos que lo vendieron estaban frente a él y no lo sabían.",
+      "referenciaBiblica": "Génesis 43,30",
+      "versiculo": "José tuvo que salir rápidamente de allí, porque se conmovió profundamente al ver a su hermano y sintió ganas de llorar. Entró a su cuarto y allí se puso a llorar.",
+      "reflexao": "José tenía poder para vengarse de los hermanos que lo vendieron. Pero cuando vio a su hermano menor, salió de prisa y lloró a escondidas. Su corazón no se había endurecido. A veces cargamos una herida durante años y creemos que ya se volvió piedra. Basta un encuentro para descubrir que todavía duele. Llorar no es debilidad. Es el primer paso para sanar.",
+      "oracao": "Señor, tú conoces las heridas que guardo. Ablanda lo que se endureció en mí y prepara mi corazón para el reencuentro. Amén.",
+      "duracaoS": 69,
+      "capa": "assets/images/es/cartoes/t1c6.webp",
+      "legenda": "es/novela/t1c6.srt",
+      "video": {
+        "catolico": {
+          "arquivo": "video/t1/06-catolico.mp4",
+          "bytes": 16082641,
+          "sha256": "16e08f5bb939c4457ecd4a214802bc3cbf36e9c4852584c98c4355050d0cff0c"
+        },
+        "evangelico": {
+          "arquivo": "video/t1/06-catolico.mp4",
+          "bytes": 16082641,
+          "sha256": "16e08f5bb939c4457ecd4a214802bc3cbf36e9c4852584c98c4355050d0cff0c"
+        }
+      }
+    },
+    {
+      "id": "t1c7",
+      "n": 7,
+      "data": "2027-01-13",
+      "titulo": "Yo soy José",
+      "gancho": "Vendido por sus hermanos, José eligió perdonar.",
+      "referenciaBiblica": "Génesis 50,20",
+      "versiculo": "Ustedes pensaron hacerme mal, pero Dios lo cambió en bien para que se cumpliera lo que hoy estamos viendo: salvar la vida de mucha gente.",
+      "reflexao": "Fueron años de dolor, y José podía cobrarles cada uno. En cambio, miró a sus hermanos y les dijo: ustedes quisieron el mal, pero Dios sacó de ahí un bien. El perdón no borra lo que pasó. Impide que el pasado siga mandando sobre el futuro. Tal vez hay alguien a quien todavía no has podido perdonar. Hoy puede ser el día del primer paso.",
+      "oracao": "Señor, dame el valor de perdonar a quien me hirió. Quita de mi corazón el deseo de venganza y haz nacer la paz. Amén.",
+      "duracaoS": 73,
+      "capa": "assets/images/es/cartoes/t1c7.webp",
+      "legenda": "es/novela/t1c7.srt",
+      "video": {
+        "catolico": {
+          "arquivo": "video/t1/07-catolico.mp4",
+          "bytes": 16799082,
+          "sha256": "bd2c990b9feb671fc035794dd4ab659ac970a92a40f1abe35499303e695e4f45"
+        },
+        "evangelico": {
+          "arquivo": "video/t1/07-catolico.mp4",
+          "bytes": 16799082,
+          "sha256": "bd2c990b9feb671fc035794dd4ab659ac970a92a40f1abe35499303e695e4f45"
+        }
+      }
+    }
+  ]
+}

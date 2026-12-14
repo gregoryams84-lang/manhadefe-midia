@@ -1,0 +1,22 @@
+{
+  "versao": 1,
+  "videos": "https://video.manhadefe.com.br/es/",
+  "temporadas": [
+    {
+      "id": "t2",
+      "titulo": "Belén",
+      "inicio": "2026-12-17",
+      "fim": "2026-12-23",
+      "capitulos": 7,
+      "arquivo": "es/novela/t2.json"
+    },
+    {
+      "id": "t1",
+      "titulo": "José de Egipto",
+      "inicio": "2027-01-07",
+      "fim": "2027-01-13",
+      "capitulos": 7,
+      "arquivo": "es/novela/t1.json"
+    }
+  ]
+}

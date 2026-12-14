@@ -1,7 +1,63 @@
 {
   "versao": 1,
-  "geradoEm": "2026-12-11T14:42:11.000Z",
+  "geradoEm": "2026-12-14T13:54:50.000Z",
   "arquivos": {
+    "es/imagens/t1c1.webp": {
+      "bytes": 312600,
+      "sha256": "4ad9b7f007e1f3cf849e1393a18ace60ce42e5c326ba6538e7118f4eefffdc56"
+    },
+    "es/imagens/t1c2.webp": {
+      "bytes": 184712,
+      "sha256": "d8fe6f43662ebda0dfd6f8b0548c0cfc355d371efb9297feaaac503e3e73f86e"
+    },
+    "es/imagens/t1c3.webp": {
+      "bytes": 196068,
+      "sha256": "c6bb66a13552f3a774c3684f70569aaaf2e379b8dc290294cb9de038b95674d6"
+    },
+    "es/imagens/t1c4.webp": {
+      "bytes": 191100,
+      "sha256": "fab687c5149167867ab5b7fb68b7020849e395f4a58dd47b9c0b7e1e182e2708"
+    },
+    "es/imagens/t1c5.webp": {
+      "bytes": 270644,
+      "sha256": "9bbc07d35612c5e1ab17a702c367a1df1cc777768e1ce30a5bf82db9d2142699"
+    },
+    "es/imagens/t1c6.webp": {
+      "bytes": 263394,
+      "sha256": "2888c90e7f5bc1e843d69b42fb26db6b3189e7081404ab8e3e0ad84828e08b50"
+    },
+    "es/imagens/t1c7.webp": {
+      "bytes": 210200,
+      "sha256": "8a2f80f03ae0af69bd71f512ec7c2e8347d1c79955d16843424ca35188bbb0a9"
+    },
+    "es/imagens/t2c1.webp": {
+      "bytes": 249370,
+      "sha256": "3d0ebe7e3c6eb7871f4373186a206f1cac62e1c6511a7f3daf6ef42b1f755dac"
+    },
+    "es/imagens/t2c2.webp": {
+      "bytes": 246820,
+      "sha256": "15f20a4a8a558102289d65204b3451a3c52d6ea2606561226285ce33874d8475"
+    },
+    "es/imagens/t2c3.webp": {
+      "bytes": 251824,
+      "sha256": "6c2ae615203847b297768674f028a6b31866f33c58b08d03cf9d51757e3938b7"
+    },
+    "es/imagens/t2c4.webp": {
+      "bytes": 175054,
+      "sha256": "035d75a458384c5860393da044e8af4673eec77f1179f7dca28e5007fc22e19b"
+    },
+    "es/imagens/t2c5.webp": {
+      "bytes": 237802,
+      "sha256": "dc88cb491fd9dae267841376bff7ae8ed4d0e386bb03733c777d20b9c9942677"
+    },
+    "es/imagens/t2c6.webp": {
+      "bytes": 233624,
+      "sha256": "2a7d36d3343cd2a2bff19cd86cab8c956a90af0f844fdef408659141e46b60ee"
+    },
+    "es/imagens/t2c7.webp": {
+      "bytes": 186300,
+      "sha256": "20e09e2418ff03b2a901255b6d1a8a76c5f4d0908dc700b6655aab674d6d0c3a"
+    },
     "es/narracao/catolico/01-01.m4a": {
       "bytes": 262018,
       "sha256": "1878e004974b58d9928579973d5f6ff8cf5f02123c06b9ec2275f15d40b3f1a9"
@@ -1569,6 +1625,130 @@
     "es/narracao/catolico/quaresma-046.m4a": {
       "bytes": 223510,
       "sha256": "25aeefbe5199baa02777a68cfcde10217b38a571b374e0729a43755284804f29"
+    },
+    "es/narracao/catolico/t1c1.m4a": {
+      "bytes": 223615,
+      "sha256": "446eea859087311d28455b4f6281e77bf70f1fd2bcc1e9ac035e294d3609418f"
+    },
+    "es/narracao/catolico/t1c2.m4a": {
+      "bytes": 204073,
+      "sha256": "0781c9926d96afc8f7148ca795da47e6502f0c12c89f9b5c3079fbecd2248b6d"
+    },
+    "es/narracao/catolico/t1c3.m4a": {
+      "bytes": 223938,
+      "sha256": "d282071635e61a35a3145afb5ca302ac967af5d13b26f3248734d54c92fbe5db"
+    },
+    "es/narracao/catolico/t1c4.m4a": {
+      "bytes": 207011,
+      "sha256": "34ca93c0c038bed59168433e28c85351981d48c232718f254921fe0fcdba12d5"
+    },
+    "es/narracao/catolico/t1c5.m4a": {
+      "bytes": 184350,
+      "sha256": "1c778c40fa4abc70832105413bb97a57bb7c38318d467b2aabedd556c95e1b3f"
+    },
+    "es/narracao/catolico/t1c6.m4a": {
+      "bytes": 220116,
+      "sha256": "a61a5252791d700c301580e323a597cc17b03c445989e49a49b397fbce90035c"
+    },
+    "es/narracao/catolico/t1c7.m4a": {
+      "bytes": 203573,
+      "sha256": "e4eaca9263abcc10ea05ee0d0680f7ea0ef5909f3932ee6852cb5ee9a2d56d8b"
+    },
+    "es/narracao/catolico/t2c1.m4a": {
+      "bytes": 188114,
+      "sha256": "beba9a3efb5df53db88866cb44aff0dcefa6d983b7fbc239f0d19e388d525a92"
+    },
+    "es/narracao/catolico/t2c2.m4a": {
+      "bytes": 228742,
+      "sha256": "ea3a8558e68f8732cc1e55285f9e20a078d152d2108cce67956dfb7ab2d9573b"
+    },
+    "es/narracao/catolico/t2c3.m4a": {
+      "bytes": 237852,
+      "sha256": "8c12425ecd9cf8a49131a6c2fc9cd422b82361989d35ce703a7d00a5d16616d0"
+    },
+    "es/narracao/catolico/t2c4.m4a": {
+      "bytes": 200561,
+      "sha256": "d58923845aca0f6913b625863d4640c560354e11198034dceb83ddc7b87b14be"
+    },
+    "es/narracao/catolico/t2c5.m4a": {
+      "bytes": 214979,
+      "sha256": "7f648e1b768d9aa7b44dd14dc0862310a34ae337b5c0e7251279a804f59188ef"
+    },
+    "es/narracao/catolico/t2c6.m4a": {
+      "bytes": 225039,
+      "sha256": "d0c6577cbf6cb31f427ff197587da930e44c8c0c205953503b1b5eabe59c425f"
+    },
+    "es/narracao/catolico/t2c7.m4a": {
+      "bytes": 223712,
+      "sha256": "426eb306c65121eaf5aa45d074e673f7433116cf5184210f3435561d0bc03856"
+    },
+    "es/novela/t1.json": {
+      "bytes": 10127,
+      "sha256": "22e574421b686f2545e765b0ed6b5ebba73b7a6d6fc43246ce4f8a8241b97ec7"
+    },
+    "es/novela/t1c1.srt": {
+      "bytes": 2196,
+      "sha256": "e40f3d2686aa37ff279008a37b8e0aa5efe5dbae3fc50c337602ea6c96e2d865"
+    },
+    "es/novela/t1c2.srt": {
+      "bytes": 1085,
+      "sha256": "a58c88be79de3f0978399dfafe4f4a24f90e1f6e9e144ad59247524554a7bd70"
+    },
+    "es/novela/t1c3.srt": {
+      "bytes": 1981,
+      "sha256": "420fd88a4dc08b9d79d9aa8043ff863d914fce86704ab61f4ae30ffdfd92b1b9"
+    },
+    "es/novela/t1c4.srt": {
+      "bytes": 1999,
+      "sha256": "ca129b377fd64742b07239577bd36be626081c17534252117228f8e0d3d0b314"
+    },
+    "es/novela/t1c5.srt": {
+      "bytes": 2080,
+      "sha256": "586e8edd4ec00b805913786fcc193350a92ea4c422f9dc00fb633a6f3e21de2a"
+    },
+    "es/novela/t1c6.srt": {
+      "bytes": 2002,
+      "sha256": "25cae79ac969391cd28766ebb54ecddf93b40eda6e0f5f1e54c8a054fa41f4e4"
+    },
+    "es/novela/t1c7.srt": {
+      "bytes": 2034,
+      "sha256": "29ac44d10e364128e62dbb22e7ac99fca8cfcffe088f608a47d234b1ad7d1514"
+    },
+    "es/novela/t2.json": {
+      "bytes": 10366,
+      "sha256": "02ca73c0d039cf734d1cd35cf4275b0986bd7ef95c385b70d7de66dc92622a87"
+    },
+    "es/novela/t2c1.srt": {
+      "bytes": 2234,
+      "sha256": "8780f494050f96eb7192d587724976091be15b4ad07bbeab1f05d47faeee5a2a"
+    },
+    "es/novela/t2c2.srt": {
+      "bytes": 2184,
+      "sha256": "a49a513447625b6320f48b5d38c07eb3fa6424159cc4357a6982a222235fb28c"
+    },
+    "es/novela/t2c3.srt": {
+      "bytes": 2287,
+      "sha256": "9a8883e70442f18324f714b9ee35a14e2075eff91cf7e425aa259b277105eabb"
+    },
+    "es/novela/t2c4.srt": {
+      "bytes": 1918,
+      "sha256": "9ec9ebbd576c08b9ab60aa3be964f7e66a6af0ce30e2b6ea4b2cfac96925b1c3"
+    },
+    "es/novela/t2c5.srt": {
+      "bytes": 2109,
+      "sha256": "28df1d8977abf6a647f1d4c44ff265c5f580fe7160879401d80023f44d599c8c"
+    },
+    "es/novela/t2c6.srt": {
+      "bytes": 2080,
+      "sha256": "c105e211f484a3f2661795b74f193b67b975d8b29223c94e0b1bdbde66111996"
+    },
+    "es/novela/t2c7.srt": {
+      "bytes": 2201,
+      "sha256": "71158966b93805c9a57563c98834216d2bf3e3ca4313f935c8a66878addd5946"
+    },
+    "es/novela/temporadas.json": {
+      "bytes": 445,
+      "sha256": "d3496474cecdc874deb8bb28ba452660ce4e09f5828a6c82dbb1afbfa5a1b6f3"
     },
     "es/oracoes/ave-maria.m4a": {
       "bytes": 86510,

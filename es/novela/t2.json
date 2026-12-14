@@ -1,0 +1,189 @@
+{
+  "id": "t2",
+  "titulo": "Belén",
+  "inicio": "2026-12-17",
+  "capitulos": [
+    {
+      "id": "t2c1",
+      "n": 1,
+      "data": "2026-12-17",
+      "titulo": "El anuncio",
+      "gancho": "Una casa pobre en Nazaret y una visita que cambió la historia.",
+      "referenciaBiblica": "Lucas 1,37",
+      "versiculo": "Nada de lo dicho por Dios es imposible.",
+      "reflexao": "Hay cosas que ya dimos por cerradas: la oración que parece no tener respuesta, la situación que todos dicen que no tiene arreglo. La palabra de hoy no promete que todo saldrá a nuestra manera. Nos recuerda quién está actuando. Nada es demasiado grande para Dios, y nada es demasiado pequeño para que él lo cuide. Entrégale hoy lo que ya no puedes cargar.",
+      "oracao": "Señor, hoy te entrego lo que me parece imposible. Dame fe para esperar y valor para decir sí a lo que viene de ti. Amén.",
+      "duracaoS": 84,
+      "capa": "assets/images/es/cartoes/t2c1.webp",
+      "legenda": "es/novela/t2c1.srt",
+      "video": {
+        "catolico": {
+          "arquivo": "video/t2/01-catolico.mp4",
+          "bytes": 20750916,
+          "sha256": "2a474d123ef1be28427bf1a7739cd84eb92141c057cc155d336f304ea7f9751a"
+        },
+        "evangelico": {
+          "arquivo": "video/t2/01-catolico.mp4",
+          "bytes": 20750916,
+          "sha256": "2a474d123ef1be28427bf1a7739cd84eb92141c057cc155d336f304ea7f9751a"
+        }
+      }
+    },
+    {
+      "id": "t2c2",
+      "n": 2,
+      "data": "2026-12-18",
+      "titulo": "La visita",
+      "gancho": "Un encuentro en una casa de las montañas y una misericordia que atraviesa generaciones.",
+      "referenciaBiblica": "Lucas 1,50",
+      "versiculo": "Su misericordia es por generaciones y generaciones sobre los que le temen.",
+      "reflexao": "Mucha gente llegó a la fe porque alguien oró antes: una abuela, un padre, una vecina que pedía a Dios por su nombre. La misericordia que sostuvo a esas personas no se quedó en ellas. Fue pasando de mano en mano, de generación en generación, hasta llegar a tu casa. Ahora pasa por ti. ¿A quién llevas hoy en tus oraciones? Tal vez alguien, más adelante, reciba de Dios lo que pediste hoy.",
+      "oracao": "Señor, te doy gracias por quienes pidieron por mí antes de que yo supiera pedir. Que tu misericordia siga de generación en generación en mi casa, y que yo lleve adelante lo que recibí. Amén.",
+      "duracaoS": 81,
+      "capa": "assets/images/es/cartoes/t2c2.webp",
+      "legenda": "es/novela/t2c2.srt",
+      "video": {
+        "catolico": {
+          "arquivo": "video/t2/02-catolico.mp4",
+          "bytes": 19457429,
+          "sha256": "09cabac5dbdbde80616a20fa97e70d6a694de45a8f9c94cf5e78354a55a16b8f"
+        },
+        "evangelico": {
+          "arquivo": "video/t2/02-catolico.mp4",
+          "bytes": 19457429,
+          "sha256": "09cabac5dbdbde80616a20fa97e70d6a694de45a8f9c94cf5e78354a55a16b8f"
+        }
+      }
+    },
+    {
+      "id": "t2c3",
+      "n": 3,
+      "data": "2026-12-19",
+      "titulo": "El sueño de José",
+      "gancho": "Una noche de duda, un sueño y una puerta abierta al amanecer.",
+      "referenciaBiblica": "Mateo 1,21",
+      "versiculo": "Le pondrás el nombre de Jesús, porque es él quien salvará a su pueblo de sus pecados.",
+      "reflexao": "Hay decisiones que solo aparecen de noche, cuando la casa duerme y la cabeza no. Uno da vueltas al mismo asunto, hace cuentas, ensaya conversaciones, tiene miedo de equivocarse y de herir a quien ama. La palabra de hoy no decide por ti, pero recuerda quién sostiene la historia: es Dios quien salva, no nuestro control. No necesitas tener todas las respuestas antes de dormir. Entrégale lo que te quita el sueño y deja que llegue la mañana.",
+      "oracao": "Señor, te entrego la decisión que pesa en mi pecho. Quítame el miedo a equivocarme, dame tu paz para descansar de noche y tu luz para elegir a su tiempo. Amén.",
+      "duracaoS": 78,
+      "capa": "assets/images/es/cartoes/t2c3.webp",
+      "legenda": "es/novela/t2c3.srt",
+      "video": {
+        "catolico": {
+          "arquivo": "video/t2/03-catolico.mp4",
+          "bytes": 19457127,
+          "sha256": "41f68f4a509423db2ef9819fa2132bb946111a23025b6c7a0a000ceb2e87d202"
+        },
+        "evangelico": {
+          "arquivo": "video/t2/03-catolico.mp4",
+          "bytes": 19457127,
+          "sha256": "41f68f4a509423db2ef9819fa2132bb946111a23025b6c7a0a000ceb2e87d202"
+        }
+      }
+    },
+    {
+      "id": "t2c4",
+      "n": 4,
+      "data": "2026-12-20",
+      "titulo": "No había lugar",
+      "gancho": "No había lugar para ellos, y fue justo allí donde Dios llegó.",
+      "referenciaBiblica": "Lucas 2,7",
+      "versiculo": "Lo envolvió en pañales y lo puso en un pesebre, porque no había sitio para ellos en la posada.",
+      "reflexao": "Solemos pensar que Dios solo llega cuando la vida está en orden: la casa arreglada, las cuentas al día, la cabeza tranquila. En Belén no había lugar para ellos en la posada, y fue en un pesebre donde acostaron al Niño. Tal vez hoy tampoco te sobre lugar en el día. Dios no espera a que se desocupe un cuarto. Ábrele el rincón que quedó.",
+      "oracao": "Señor, tú viniste donde no había lugar. Entra hoy en mi día lleno, en el rincón que quedó, y quédate conmigo. Amén.",
+      "duracaoS": 65,
+      "capa": "assets/images/es/cartoes/t2c4.webp",
+      "legenda": "es/novela/t2c4.srt",
+      "video": {
+        "catolico": {
+          "arquivo": "video/t2/04-catolico.mp4",
+          "bytes": 15966204,
+          "sha256": "627ce80210e8a94ee863edfb47d807f74308fe5ea9b6ea0d4385ddf4fb14f988"
+        },
+        "evangelico": {
+          "arquivo": "video/t2/04-catolico.mp4",
+          "bytes": 15966204,
+          "sha256": "627ce80210e8a94ee863edfb47d807f74308fe5ea9b6ea0d4385ddf4fb14f988"
+        }
+      }
+    },
+    {
+      "id": "t2c5",
+      "n": 5,
+      "data": "2026-12-21",
+      "titulo": "Los pastores",
+      "gancho": "Hombres que cuidaban ovejas en la oscuridad fueron los primeros en saberlo.",
+      "referenciaBiblica": "Lucas 2,10",
+      "versiculo": "No teman, porque he aquí que les traigo una buena noticia de gran alegría que será para todo el pueblo.",
+      "reflexao": "La primera noticia de aquella noche no se llevó a un palacio. Se entregó a hombres en pleno turno, en la oscuridad del campo, con olor a fogata y a oveja, gente a la que nadie invitaría a nada. Y llegó con una orden antes de la novedad: no teman. Tal vez ahora estés en medio de un turno largo, cuidando lo tuyo sin que nadie lo note. Es justo ahí donde la buena noticia suele encontrarnos.",
+      "oracao": "Señor, tú conoces mi trabajo de cada día, hasta lo que nadie ve. Quítame el miedo y dame prisa para ir a tu encuentro y contar lo que recibí de ti. Amén.",
+      "duracaoS": 77,
+      "capa": "assets/images/es/cartoes/t2c5.webp",
+      "legenda": "es/novela/t2c5.srt",
+      "video": {
+        "catolico": {
+          "arquivo": "video/t2/05-catolico.mp4",
+          "bytes": 18883619,
+          "sha256": "59a583f85d7e0a5742ba9cd0bc41aac86ea87a3cb2526b537456eac0e2e0e818"
+        },
+        "evangelico": {
+          "arquivo": "video/t2/05-catolico.mp4",
+          "bytes": 18883619,
+          "sha256": "59a583f85d7e0a5742ba9cd0bc41aac86ea87a3cb2526b537456eac0e2e0e818"
+        }
+      }
+    },
+    {
+      "id": "t2c6",
+      "n": 6,
+      "data": "2026-12-22",
+      "titulo": "El Niño en el Templo",
+      "gancho": "Una promesa que, un día, cupo en los brazos.",
+      "referenciaBiblica": "Lucas 2,29-30",
+      "versiculo": "Ahora, Señor, liberas a tu siervo, en paz, según tu palabra; porque mis ojos han visto tu salvación.",
+      "reflexao": "Hay esperas que atraviesan años: la respuesta que no llega, la paz que no entra en casa, el hijo que todavía no volvió. Uno se cansa y, a veces, deja de mirar. En el Templo, la promesa de Dios llegó y cupo entera en los brazos de quien no había dejado de esperar. Dios no nos da una hora, pero no olvida lo que prometió. Si esperas hace mucho tiempo, no cierres los ojos ahora.",
+      "oracao": "Señor, tú sabes cuánto tiempo llevo esperando. Cuando me canse, guarda mi esperanza y dame ojos para reconocer tu salvación cuando llegue. Amén.",
+      "duracaoS": 73,
+      "capa": "assets/images/es/cartoes/t2c6.webp",
+      "legenda": "es/novela/t2c6.srt",
+      "video": {
+        "catolico": {
+          "arquivo": "video/t2/06-catolico.mp4",
+          "bytes": 17801894,
+          "sha256": "8ce3a4359df6da31a9af30d0a2524f87ba02575cc2396c8f91a500f3d773980f"
+        },
+        "evangelico": {
+          "arquivo": "video/t2/06-catolico.mp4",
+          "bytes": 17801894,
+          "sha256": "8ce3a4359df6da31a9af30d0a2524f87ba02575cc2396c8f91a500f3d773980f"
+        }
+      }
+    },
+    {
+      "id": "t2c7",
+      "n": 7,
+      "data": "2026-12-23",
+      "titulo": "La estrella, la huida",
+      "gancho": "Extranjeros siguieron una luz en el cielo y encontraron lo que buscaban en una casa sencilla.",
+      "referenciaBiblica": "Mateo 2,10",
+      "versiculo": "Al ver la estrella, se alegraron mucho.",
+      "reflexao": "Los magos no tenían mapa, tenían una luz. Salieron de lejos sin saber dónde terminaría el viaje, preguntaron en el lugar equivocado y oyeron promesas de quien no les quería bien. Aun así, la luz no se apagó: fue delante y se detuvo justo donde hacía falta. Hay caminos que solo se entienden al llegar. Si hoy no ves el final del camino, no necesitas verlo. Sigue la luz que Dios ya encendió delante de ti y da solo el próximo paso.",
+      "oracao": "Señor, cuando no sepa por dónde ir, enciende tu luz en mi camino. Dame valor para seguir sin ver el final, y alegría cuando llegue adonde tú me esperas. Amén.",
+      "duracaoS": 77,
+      "capa": "assets/images/es/cartoes/t2c7.webp",
+      "legenda": "es/novela/t2c7.srt",
+      "video": {
+        "catolico": {
+          "arquivo": "video/t2/07-catolico.mp4",
+          "bytes": 18712235,
+          "sha256": "8b7b048813c5804855c5007b99a56f8bd913c92e930c1dd135403caa3a1ace4f"
+        },
+        "evangelico": {
+          "arquivo": "video/t2/07-catolico.mp4",
+          "bytes": 18712235,
+          "sha256": "8b7b048813c5804855c5007b99a56f8bd913c92e930c1dd135403caa3a1ace4f"
+        }
+      }
+    }
+  ]
+}
