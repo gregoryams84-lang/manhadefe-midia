@@ -3,6 +3,30 @@
   "audios": "https://video.manhadefe.com.br/",
   "historias": [
     {
+      "id": "h05",
+      "n": 5,
+      "titulo": "As aves do céu e os lírios do campo",
+      "duracaoS": 1575,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "historias/h05-49f842db.m4a",
+      "bytes": 9790494,
+      "sha256": "49f842db11fbceaf59b8b2b92f2eebcfa853af622d75190a2f242e5ebe2019be"
+    },
+    {
+      "id": "h04",
+      "n": 4,
+      "titulo": "Jacó e a escada do céu",
+      "duracaoS": 1653,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "historias/h04-96cbd7ca.m4a",
+      "bytes": 10253670,
+      "sha256": "96cbd7caa53eb64f9a2c8775595c2459bb80b3530e30d8f905b8a1e4a665f216"
+    },
+    {
       "id": "h03",
       "n": 3,
       "titulo": "A semente que cresce de noite",
