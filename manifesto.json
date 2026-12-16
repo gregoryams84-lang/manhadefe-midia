@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "geradoEm": "2026-11-20T10:17:04.000Z",
+  "geradoEm": "2026-12-16T14:59:23.000Z",
   "arquivos": {
     "hinos/a-linda-historia.m4a": {
       "bytes": 399269,
@@ -4763,24 +4763,24 @@
       "sha256": "74ed83a952555d944acfd6174fc3f17d7137cc96a398e801bd6955ccb90ac541"
     },
     "narracao/catolico/movel-pascoa.m4a": {
-      "bytes": 259173,
-      "sha256": "93613c1ba0c93c201dd54b9d8517cc736d3563f106ff5233e3451c3440991629"
+      "bytes": 400462,
+      "sha256": "d070e4fe193ec9261d88e0d7a0ac467dcb4eb00f1fe36813b6a8195c9bea7d20"
     },
     "narracao/catolico/movel-pentecostes.m4a": {
       "bytes": 255617,
       "sha256": "299dd817931949ffd73730a62e8c515ad8eeed99e399bb79362495921c4b5373"
     },
     "narracao/catolico/movel-quinta-santa.m4a": {
-      "bytes": 269711,
-      "sha256": "417f10f1eb56c10d76b75823e438b36cc1de0604d2acc8fee071d542d27221cd"
+      "bytes": 411992,
+      "sha256": "f6e448c0492f176558e7fa2999e23dd2da2247372cd16783149cbf85068dae31"
     },
     "narracao/catolico/movel-ramos.m4a": {
-      "bytes": 274975,
-      "sha256": "3e4261311970facaef371b9dfed5fa5b9ee0bd48811f62a09a0308d48b4848d7"
+      "bytes": 442624,
+      "sha256": "99f10a55020c65f40484cc9b275e3ddf4055953baedb5244eaddb767c597fdf5"
     },
     "narracao/catolico/movel-sexta-santa.m4a": {
-      "bytes": 273025,
-      "sha256": "74fb285363520eaa2162cfcafbb18d4decf0ced4951bf54806fc591a06d87264"
+      "bytes": 398299,
+      "sha256": "cf5030245b95fd4588fe83f20489e5f27a412c4a9b270f769fc6642159430b76"
     },
     "narracao/catolico/natal-001.m4a": {
       "bytes": 272352,
@@ -7003,244 +7003,244 @@
       "sha256": "b557eec1a1ac3fde077c2f64f9883c910742d39355a127311a754369780c44db"
     },
     "santos/01-01.m4a": {
-      "bytes": 133020,
-      "sha256": "0c472b5039f0ef39689b85be42aa41324f673a0007263772425dd541855513fa"
+      "bytes": 197759,
+      "sha256": "82e59ba76eb0804096fcaa4704e08d8efb7823a36aad3b3272791ecd5872d092"
     },
     "santos/01-02.m4a": {
-      "bytes": 173181,
-      "sha256": "6fb6b216815c37d915632bf143f08cfccb728ce06979ac88b1ce42de49031156"
+      "bytes": 306828,
+      "sha256": "233354aedccfe66f53feae080b9b8e5632976e42899339c94789056e81d934a1"
     },
     "santos/01-03.m4a": {
-      "bytes": 162117,
-      "sha256": "2da06cbe85238de52ea09e29b3c3d2e5c2bf18d6e846e8716dd6baa5f1fb5d49"
+      "bytes": 254382,
+      "sha256": "ab4654b22aaa9cb24320b9246ac544cd80e6b3265b1b993e1a5a91ccc1ae66a3"
     },
     "santos/01-04.m4a": {
-      "bytes": 148035,
-      "sha256": "cd019f6255b6aea8586245f546a76ac41a6cc6b248a7dc716ea55587d927a169"
+      "bytes": 253757,
+      "sha256": "7d5ad2ef7078849228042ebd2f32c9a9a410bb83fd6a99b03079fc1511d954b1"
     },
     "santos/01-05.m4a": {
-      "bytes": 171898,
-      "sha256": "265c7a82293c24f31a0841910a25e2be4111efffe3e6879143d073c3102ed84e"
+      "bytes": 254610,
+      "sha256": "0f82961172ff3e35b3c3df205e4d42fb552a9d37ee1291c85e87634f9591dc44"
     },
     "santos/01-06.m4a": {
-      "bytes": 154812,
-      "sha256": "86448df689b11ba0a63afe23acb33386eb40c17f80d8f2af1c0ac1a1fb7841bb"
+      "bytes": 234878,
+      "sha256": "0151b171791699843210685b551433f91b34216b0b354571276376543473b447"
     },
     "santos/01-07.m4a": {
-      "bytes": 163760,
-      "sha256": "fa025ab680dada08e30e86212fade453998ff26d33310e6d5cafa2de2df080e2"
+      "bytes": 278452,
+      "sha256": "05225271973536ca2b5296caa24784ab00fd4eda9106c9504707c65f8fb6ce8e"
     },
     "santos/01-08.m4a": {
-      "bytes": 168619,
-      "sha256": "5c2d1511467706759d88ee46dcd4068e59eb89f35c93806f0a470f64a500feaf"
+      "bytes": 283676,
+      "sha256": "1419da132a511a0210d6cd6a477ea3b5cfa8ad6b507420629d2d999abe2aa8fd"
     },
     "santos/01-09.m4a": {
-      "bytes": 175222,
-      "sha256": "29778ca4a7dc76b7e639bea7aa6c8899420e293312bf45087d2a550bef0633c7"
+      "bytes": 257746,
+      "sha256": "f2297361df39c194a87f11e846b24d7b63e05fca55b56fda20fe79095a670739"
     },
     "santos/01-10.m4a": {
-      "bytes": 165657,
-      "sha256": "079cef8854c6ed0b52ee92a91cd985e45981fb1e388326705b1d50779dbb0a29"
+      "bytes": 256027,
+      "sha256": "ffab10a8d3fdb2affdd4c99a3b0d6e40a4d2db2e7b109c8be8cdbb65b828b90e"
     },
     "santos/01-11.m4a": {
-      "bytes": 154298,
-      "sha256": "f2c943df47485fd23d9c795f973408cbc8e961130fcb8171fe8818b03698e542"
+      "bytes": 256485,
+      "sha256": "13b21d6d84033fc7377b7932a4b9001b4321cba04b2b65055c6ee12c82ea009e"
     },
     "santos/01-12.m4a": {
-      "bytes": 162379,
-      "sha256": "dbf154b328a1711b996e0e0a550865832f79e0f3229d0fdbc7afab05d2ea2bd0"
+      "bytes": 270898,
+      "sha256": "fa2e7027a665891de7f4b6ccf22d546d5a1121b05470c663ef22eba43a9099fc"
     },
     "santos/01-13.m4a": {
-      "bytes": 146990,
-      "sha256": "23b9ae819f151fb6c4e1c04f15d9f2ded52fe68d03bbf37590b568b7d5d820c9"
+      "bytes": 241132,
+      "sha256": "6aa28cea8446c2a6e458610401dce878b3e2d242f64d1be203fe867122ef2b5f"
     },
     "santos/01-14.m4a": {
-      "bytes": 161590,
-      "sha256": "91ac064d62266fb75f093a580b7ad7c27309f8a5d81a8d7269c1a2e547bdb3e3"
+      "bytes": 249610,
+      "sha256": "c421c5c3e02376aa89966724d5aa784b7ef01e7738fab933e66328be0cfcc516"
     },
     "santos/01-15.m4a": {
-      "bytes": 174467,
-      "sha256": "670ec851edde3e66d77d25c9bbeeca52631196a5d0edc02e15a79f5ddcad7f01"
+      "bytes": 284616,
+      "sha256": "2918dd6ee261d8ebb256b6bd933b6b9ff80e3ec764a96ee3cb3411168c63e057"
     },
     "santos/01-16.m4a": {
-      "bytes": 188220,
-      "sha256": "55361822b50fed734dab10df90ce19ce81d4ccb298da90d94571cd2e0e9e241d"
+      "bytes": 306661,
+      "sha256": "9566be598f1400ab69e3793bf36b3da5c440e1214fefaa81bd1e16687a7870bc"
     },
     "santos/01-17.m4a": {
-      "bytes": 141459,
-      "sha256": "c4b8833f2d93069f8e85537445af3e9997d2c4fc296382ee51ee2edae691924b"
+      "bytes": 243292,
+      "sha256": "50366e9c741a4a59bbe10ce226838ffab31beec09f8484a5c1b6198b0ae638ff"
     },
     "santos/01-18.m4a": {
-      "bytes": 174871,
-      "sha256": "e6ef11ffe317be14f8e253315412344e5d9d4d19fdcfda1d6b61e900ab0f6063"
+      "bytes": 283162,
+      "sha256": "a55a2a0548af53d64dab02999e987a819c15b7e515c6420294a5174f499df9e1"
     },
     "santos/01-19.m4a": {
-      "bytes": 160011,
-      "sha256": "a0a6a0e68293564bb74644c5049803b6f4d4fc7c2ee685aaff6b9bfe42b2c648"
+      "bytes": 221326,
+      "sha256": "d6abaa2d5d8b9922f546d22bdd02a5043e0b91140f348e2b55acb17cb9f5ad82"
     },
     "santos/01-20.m4a": {
-      "bytes": 147451,
-      "sha256": "30e65b3dae6bdc70dabfde6cdeba7a604651c5fb1546474b5db024dcbea3749a"
+      "bytes": 262650,
+      "sha256": "0a436b17e6acd3036b0c91ea4e2e11f231976230743d7748a0e069530a04beae"
     },
     "santos/01-21.m4a": {
-      "bytes": 143134,
-      "sha256": "962dc66be9dd8fec83cd959bd16338f3fdde7af0cfb8d931020afbdf571d3cb8"
+      "bytes": 226280,
+      "sha256": "e8aec40dd959d2ddd27ed091ee2e1ca50e5a3588718ef0dfeecdb512c95e27dc"
     },
     "santos/01-22.m4a": {
-      "bytes": 159717,
-      "sha256": "9a0e9f88412fc6f601c477898b310c91b80112a1da081261148536a8b550f30f"
+      "bytes": 253828,
+      "sha256": "72ae80242574f91842740e32d4a103bb758310b2a181699459f9a37a7437db94"
     },
     "santos/01-23.m4a": {
-      "bytes": 160541,
-      "sha256": "c153b1f73083cffe900b6850cc199ada3ec765713a67466fb66d03acf1e339b0"
+      "bytes": 274250,
+      "sha256": "ce1c3697ebe302f76751bbf9cf2723e89319e07b262528e9486c60b39c0597f8"
     },
     "santos/01-24.m4a": {
-      "bytes": 162861,
-      "sha256": "094c51fc209702aaea85780b0eab0c20ee45bca120b65ba5c31b1aef028f17c9"
+      "bytes": 281642,
+      "sha256": "154cfc5f06b61d4591b326786cc389be426679856bd6b899d3f94a7acc6a081b"
     },
     "santos/01-25.m4a": {
-      "bytes": 145916,
-      "sha256": "bb9f48e8c797f44bbc9abf587c4e7c64e94df358bcf56a6760a8994dd30b5552"
+      "bytes": 228332,
+      "sha256": "91e9e6d6f53c085e05b73868b191c780736a5935036ab625e26e4bcf37e86fd8"
     },
     "santos/01-26.m4a": {
-      "bytes": 147183,
-      "sha256": "909482959e77b0c4b91b1dec412f1da42cdc94f3cf156d001a79192e16ada1be"
+      "bytes": 209697,
+      "sha256": "40dca132fde5174dfa466e4b8c7c59e236afc2c424a5bd60214b563799375ede"
     },
     "santos/01-27.m4a": {
-      "bytes": 186998,
-      "sha256": "2c598f1cbafecfd6eaf956ea858c93cbb5227b007d1af88f4125f64091345073"
+      "bytes": 296782,
+      "sha256": "cfac64e59e21b9eae9089ac2bd09b455b22ce8d4d087f7428c30003026dabc1a"
     },
     "santos/01-28.m4a": {
-      "bytes": 143551,
-      "sha256": "73f17af778e4917eb4a559ddfbb7231c80585dc50befd1a3ac0cf02fe4eb1147"
+      "bytes": 223508,
+      "sha256": "9edf9bb8d81c26239d3fa8ecef1f3b94839012bee2329dc189ebf87bc1399987"
     },
     "santos/01-29.m4a": {
-      "bytes": 159443,
-      "sha256": "d22f6fa9048e5a86878f957870f3959339f6c972eb0ba9eace1945e71f21c4e3"
+      "bytes": 280095,
+      "sha256": "e8da68313bd97e4cc0ddd6f6ba34c7d8118f2eac10670a70de13160cccf047b8"
     },
     "santos/01-30.m4a": {
-      "bytes": 162647,
-      "sha256": "5449c4364aaf976f2c1a0bd849950318148d177c503d93f85c5a61cfeae59017"
+      "bytes": 258261,
+      "sha256": "4816507af0ca78e5752d3dd9b2882a5a0cfadaa76f0f9ee48aaf98b27bc1eb95"
     },
     "santos/01-31.m4a": {
-      "bytes": 168720,
-      "sha256": "b6f31893642cc5727b6fe6a3572f243ac197b326c2dd99d4a6cbaa619255d171"
+      "bytes": 284487,
+      "sha256": "46a461713e0e558355d16179e1f19153a760cd1f0c16fd28227c0b890e787723"
     },
     "santos/02-01.m4a": {
-      "bytes": 137068,
-      "sha256": "7bea6df32802b99c83c667411191eb5d6d773e669684aaf41c9abefa5a7bead3"
+      "bytes": 230614,
+      "sha256": "0e86febf22c2b88e702e0b3d88f478d4e58302bfd7e71014585e555a21564cea"
     },
     "santos/02-02.m4a": {
-      "bytes": 156235,
-      "sha256": "f955b0d90925564d7f0ea7c8b14a687988e047378ccf4e9d0e84f7db07e4a1d7"
+      "bytes": 237794,
+      "sha256": "1b79597ea8d65ffe8496da6ce2c474ae6155821cdf0f5f71ca077daabe20194a"
     },
     "santos/02-03.m4a": {
-      "bytes": 153437,
-      "sha256": "7d7181077c6a435546a13e014e2719bde5c21cee13a648480c284eb595981a3b"
+      "bytes": 220101,
+      "sha256": "87cb31934744227895dc713d6397f05baa477861199b8c5c3bec0d4815f15aaa"
     },
     "santos/02-04.m4a": {
-      "bytes": 146140,
-      "sha256": "3aa4712fc9d9dca0e050be2aa382e8ccdeb2b00c654d18f163d41c4ed1dc81db"
+      "bytes": 240387,
+      "sha256": "5a8beb6be143ea0481daa1a7ba85e13c2985eff297d627cc83736420565ab894"
     },
     "santos/02-05.m4a": {
-      "bytes": 156732,
-      "sha256": "e2b338cc7dea64e8dfe0e45fcd7bdd80cc5462c60d417fd0119dc743d5e4057b"
+      "bytes": 241447,
+      "sha256": "5d08adac75d10c6b5c30e7a707239bb377917beeaa6b87214833f928136d26a9"
     },
     "santos/02-06.m4a": {
-      "bytes": 182503,
-      "sha256": "b7af1b078ba88d1f898eeb0a548d0b14c2cd710c8b3cd9fa9fde9d549c0f8529"
+      "bytes": 289452,
+      "sha256": "9fbe83db6b1ad519f5f4050f9134c5e5fa78a2ec1e29d90277508f1bdd50cbbb"
     },
     "santos/02-07.m4a": {
-      "bytes": 169625,
-      "sha256": "fd38d93612b19e0903009baf94ba8ee95125ec07d84acfde3f33ddd775535a35"
+      "bytes": 296518,
+      "sha256": "79ab662e925913c19ec8e3a2ce37da179b87fd428d20ae31aeb040104d15548b"
     },
     "santos/02-08.m4a": {
-      "bytes": 159299,
-      "sha256": "a3abe2539dd7b211fc4f28f7086a92b0237da1a66600bb2ee9718a0542465f11"
+      "bytes": 266490,
+      "sha256": "4c1fdacf48fc4695d90f0ea6262b372b4b1be74f76ba1c58b4e30700b9f78d50"
     },
     "santos/02-09.m4a": {
-      "bytes": 143598,
-      "sha256": "6ac633107cd5268b725385aa0b64df39c30afce4a026a61025f0c1297e4e01cb"
+      "bytes": 226669,
+      "sha256": "aed959bf8000c495e6223011eebdb5b713534405e868c54c2aab25ceab3e2bd0"
     },
     "santos/02-10.m4a": {
-      "bytes": 162371,
-      "sha256": "c218d3e164f90cd3a89a912688d826c0768b43ac21cc7e1616a9a85c0cfd7b43"
+      "bytes": 240859,
+      "sha256": "ba047bd3cb95427da3d7eb5830901117daf85f6e56fa086861cb3d528b9cefe1"
     },
     "santos/02-11.m4a": {
-      "bytes": 158405,
-      "sha256": "f268cd2cb991a3a4f328ee1ab85869f2f6ae060cbca3464943b3b54b3a050b20"
+      "bytes": 256342,
+      "sha256": "c21581fe91ceb6f7413ea5ce0b736521e5a2b195011f02c40a70e532ddfbf3dd"
     },
     "santos/02-12.m4a": {
-      "bytes": 154624,
-      "sha256": "2c97feb700bb5859d54ee4da8794c91adcf383ef30838b71380f2bc8b1bed44a"
+      "bytes": 231064,
+      "sha256": "492e34c8538082a0efd73c3442fbed88864344cd53f0c26b76ddab8641d29d4d"
     },
     "santos/02-13.m4a": {
-      "bytes": 152778,
-      "sha256": "ca18ac07e6e187ced8f273c5772ca8e46eb6ad62079e3510d9bfda5d07179fc8"
+      "bytes": 221379,
+      "sha256": "2587220049c0660c564e94ca40a8e71a33557565cf27af1c996024fc3536fda3"
     },
     "santos/02-14.m4a": {
-      "bytes": 196246,
-      "sha256": "65a74b653019fb9fdf43faf51d69a5739e7797c43fde30bb5c2c0e4224c245ec"
+      "bytes": 301449,
+      "sha256": "e554e6b0e201cd3cf7ff275e764072ecce70b78e72aa43feedf70ad81f1bee3a"
     },
     "santos/02-15.m4a": {
-      "bytes": 178035,
-      "sha256": "6aed4bfe6aab3faa424aab9b9b49041dfedaeb07e44e80738b9ece9020743279"
+      "bytes": 326237,
+      "sha256": "db886ca30dd31fc93b61c1160885b804af9f0e0c75370155b83894e83fa98fe7"
     },
     "santos/02-16.m4a": {
-      "bytes": 173522,
-      "sha256": "4ea22a1d6c43909bfce723aae0ebaf3d93018373d9d8665c749f09e0057a1a09"
+      "bytes": 281293,
+      "sha256": "a01bb6ccbf4af4136b305707c6edbc77367b76ca1e792abbabfb936b54927842"
     },
     "santos/02-17.m4a": {
-      "bytes": 172877,
-      "sha256": "01bd7dc53b3f5d3e83433f867c0cb2e7a2cd11df89d76b00e719f96a445266c6"
+      "bytes": 281270,
+      "sha256": "1c2be2101e8ecddddf15735e519958c093fad5de9bd3ccdd90f8a1bbfa7d154b"
     },
     "santos/02-18.m4a": {
-      "bytes": 178071,
-      "sha256": "feb791503f8f3e657d80f11c83bf0ff1377b23d7ef238016c580cf3823a9d241"
+      "bytes": 310267,
+      "sha256": "4f53907c2fef6046bc07e5a17aa850dba3b21d7cdb44042d994bbc43f83d5499"
     },
     "santos/02-19.m4a": {
-      "bytes": 172229,
-      "sha256": "d85314194a77b4ac9c7afe40f7ea0183826b316a0c013522074081888a57e9e7"
+      "bytes": 268025,
+      "sha256": "c20b0d7a8d90a59bc2c5beec5bbffcc5722650b5db53d2063e7ed673a0110aa3"
     },
     "santos/02-20.m4a": {
-      "bytes": 180879,
-      "sha256": "5718149b828f8e8306dc9aebcaf5c198782447a99d9f48e9e044023e63a64159"
+      "bytes": 284258,
+      "sha256": "a5a412067cfad3ec99efaf12c0dc26229353bcb57619a0729902a63470876c2e"
     },
     "santos/02-21.m4a": {
-      "bytes": 165744,
-      "sha256": "b787d46b9bd8e655e5083e66f85666f2b72026a69205bd7c2fa00d786904d914"
+      "bytes": 295915,
+      "sha256": "29333b4daea8e47e9df52a69c66f77bf73d4b81f51df97046482037657bcaeca"
     },
     "santos/02-22.m4a": {
-      "bytes": 131415,
-      "sha256": "f6aeb9228d2e6574d89707347712e8ee78bebe2d6c0665418067cb30d2f9a8ec"
+      "bytes": 206954,
+      "sha256": "440492d350674d9ebb6dfee5d892476f23d4e77a0455857547257550d5b90b60"
     },
     "santos/02-23.m4a": {
-      "bytes": 153083,
-      "sha256": "e6c30db5de0296fdd6e0b0cce905106cf3d22cefae89cbeaface42b662a30f3b"
+      "bytes": 227743,
+      "sha256": "cefa83aa6d3b5996583441d1fb76143fc7d899628f2c2f74d47afcd0d8e84f54"
     },
     "santos/02-24.m4a": {
-      "bytes": 177413,
-      "sha256": "bea413d702aa6aa6238505f8a6ef9dfd7c28c210486929ea510b93ef609236e1"
+      "bytes": 287548,
+      "sha256": "f5c57fbadfd0b8e1f98df7ddcde8bb1f43a9e9f40024d2d5612fb629bb59636a"
     },
     "santos/02-25.m4a": {
-      "bytes": 181656,
-      "sha256": "9acf59b2211d991dae2dedf1f5475ac43f86e4c329c5645341534cd646cf3f3b"
+      "bytes": 318749,
+      "sha256": "ee302549ae5a82721119e7ae48196f1b7067b2f394c9d3f68b1219c8199a9f87"
     },
     "santos/02-26.m4a": {
-      "bytes": 155354,
-      "sha256": "e77dc7da730004945a811fca9aa93c0f37d5dcbb75f18918218679d29f5f6d5a"
+      "bytes": 291201,
+      "sha256": "129f8c199652dfdf0b4522f95e85abb41fe397baa87fa1cc453034a9f097129d"
     },
     "santos/02-27.m4a": {
-      "bytes": 171566,
-      "sha256": "87b3c986706330f35e9e390f86954e0bb51f923493df2942c62f942e14e77ac8"
+      "bytes": 300680,
+      "sha256": "1917d4bcb26a5ec5a6ebbd5522617628802a699f76b4904df643e058528e67c0"
     },
     "santos/02-28.m4a": {
-      "bytes": 167944,
-      "sha256": "85f0b03dfdff7924726b3ddc477dff8caccfc65871afcd488dc29cf1b7fd79f8"
+      "bytes": 259259,
+      "sha256": "dd7b22b7c0598a1dfe75b0cdee4bf3247a0893fa2ca1db94721a56a944d79e5a"
     },
     "santos/02-29.m4a": {
-      "bytes": 163777,
-      "sha256": "dd68a8c938dfcb7392e2d3c127483d196dc45243d74cea90d7f8413142a8ed5a"
+      "bytes": 260509,
+      "sha256": "bb382e41ab6af2912564ded2cf14ac9551e7d368a8adbd524a0bd4590beed4a8"
     },
     "santos/03-01.m4a": {
       "bytes": 168656,
