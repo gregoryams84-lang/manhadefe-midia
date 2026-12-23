@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "geradoEm": "2026-12-16T14:59:23.000Z",
+  "geradoEm": "2026-12-23T10:04:32.000Z",
   "arquivos": {
     "hinos/a-linda-historia.m4a": {
       "bytes": 399269,
@@ -5031,188 +5031,188 @@
       "sha256": "2c785533adb61f12c60ec953afd367cd814f7f8e3fee85237c6e34ae6fb4871f"
     },
     "narracao/catolico/quaresma-001.m4a": {
-      "bytes": 213009,
-      "sha256": "2bee04b467118b25da41ef9f6363998878a8435a8afb7e48d8dee5b8f024d21a"
+      "bytes": 360995,
+      "sha256": "a9d9c2a4d19e7ea43857c35875033640023283d5ecf30d5b7678880bec0ae91f"
     },
     "narracao/catolico/quaresma-002.m4a": {
-      "bytes": 216076,
-      "sha256": "d151babf02fd832259ea993f1e9fed0d4236db1881a4009e5e5353d6fc897839"
+      "bytes": 332469,
+      "sha256": "0cd933b573074126cf237681f94f1a38be093da712d1417b6523581141b0c6de"
     },
     "narracao/catolico/quaresma-003.m4a": {
-      "bytes": 259689,
-      "sha256": "cd1dfc505d748bf4f38900ceece828f7fea3aaa612692ce73ce7a336938b7a92"
+      "bytes": 411168,
+      "sha256": "7ac92567828d6747a658f5aac4d3976ce61c7d240d2df9d7c0f2fb9d385730dd"
     },
     "narracao/catolico/quaresma-004.m4a": {
-      "bytes": 236253,
-      "sha256": "320058af47c609c017e5743bf3db0abfdeeaca356183f7bf06a85b7c4a3d07f3"
+      "bytes": 394362,
+      "sha256": "a2e203d1d0733377d2dd2a45e9c76b118a2946556e9dde0b0b60b75f445cd136"
     },
     "narracao/catolico/quaresma-005.m4a": {
-      "bytes": 225558,
-      "sha256": "490600c75d74d424bd2e9a934576289461f8e37141ffd152208508a3334b35e2"
+      "bytes": 335604,
+      "sha256": "4fbd429e5979483e0c4b18065c0cecb2e7a9bdbfb5ff0569045114b2175c5148"
     },
     "narracao/catolico/quaresma-006.m4a": {
-      "bytes": 238966,
-      "sha256": "d7a89a97e1c306c343d400343ebe56f09eb0c8cdd7da4b9c4b38f4ed4ddaac51"
+      "bytes": 399396,
+      "sha256": "0582d6807534146b9a7f77a58c76ef712e30e61e1df3eabe545e71bafda36c10"
     },
     "narracao/catolico/quaresma-007.m4a": {
-      "bytes": 245394,
-      "sha256": "7978272658a19be59b588ddd138ea6e5322242b1063f32339b4e72df7aab05f4"
+      "bytes": 377873,
+      "sha256": "dbaf7cdbb44f63df4a7abb3758559e5f19f23ac28832b7ea499e8fb0f77bd499"
     },
     "narracao/catolico/quaresma-008.m4a": {
-      "bytes": 240334,
-      "sha256": "32aca4b33906aa66b5288113c7f2c259f621455f3042d07d0541db0c5f6750c5"
+      "bytes": 376224,
+      "sha256": "fa30fefb5c5878fbdea306c63e9d8a5a4624c5ba433e43eef98d067cc8d994bf"
     },
     "narracao/catolico/quaresma-009.m4a": {
-      "bytes": 259185,
-      "sha256": "39a8c96c9377ec6f38cebb7fc6c4d5a4409f05ea085f8d0908e007a6ec1f76a1"
+      "bytes": 419875,
+      "sha256": "8bdeaf01bd430fcd657d2d554ddbc1f83c9d6990645a57455bcbaf2c3b5fde35"
     },
     "narracao/catolico/quaresma-010.m4a": {
-      "bytes": 210446,
-      "sha256": "09c495a88cf7d69a741cf8e272a81b8f0f59729a504e2a93c17f1e4fe66993e8"
+      "bytes": 335813,
+      "sha256": "d543ed176e7c07532acd8af01c9611b7c67c0dff729c828bdaf2eeac20b19406"
     },
     "narracao/catolico/quaresma-011.m4a": {
-      "bytes": 254201,
-      "sha256": "edabb2647bfcdaca871bc3f74ee0ca92ae39126fc320683ee03ced4493b532b1"
+      "bytes": 381962,
+      "sha256": "009915c4f1ebe422fc38ef23ce0746d62d77909c9e672040050460ba097d8248"
     },
     "narracao/catolico/quaresma-012.m4a": {
-      "bytes": 230443,
-      "sha256": "668b8afac8bb3866c677ba5d5b5cefc816dce6839c728ab0c7c1b9a482b845f3"
+      "bytes": 369951,
+      "sha256": "a3cf366276ff8d0f7d20bd09613b09f9502ee7605b164a193f813a25f3a44f31"
     },
     "narracao/catolico/quaresma-013.m4a": {
-      "bytes": 222099,
-      "sha256": "64fc1d6bda94fb88f8e2ce8b83e86a32c2470e6b8297434e829687ec4fe93def"
+      "bytes": 364203,
+      "sha256": "3e040d87c87dd5522be7a6e3bf1bd4124719ccbb9dd053e317764bdbcde7f2d1"
     },
     "narracao/catolico/quaresma-014.m4a": {
-      "bytes": 258254,
-      "sha256": "c46dbd0e20b2bbfa4190e2a2af7fb0d076f89ea02ff52d36a72e7b5e3764ddbf"
+      "bytes": 408398,
+      "sha256": "0576a613920dfa17e6c98b9a6a3854074c91d39139a8d208d01ea54befd0ccf1"
     },
     "narracao/catolico/quaresma-015.m4a": {
-      "bytes": 233393,
-      "sha256": "3eae8e5854a19cbcc571b66d8083ce1ec470f585a5e7691fbc7bdc8fb0dfe266"
+      "bytes": 373099,
+      "sha256": "82aadb60d3c62d3eccced3568793f066a059d8251a719c5e8bafa6dad5a4916b"
     },
     "narracao/catolico/quaresma-016.m4a": {
-      "bytes": 224301,
-      "sha256": "e25ade97681623d341e709456178b38ecf40258afb1aca095f36ac578b6d181a"
+      "bytes": 344613,
+      "sha256": "fe92f96cc3a4e2c6a7e912e6337b5193a42ea9d8c2f5558d2163c1cc5df26f1f"
     },
     "narracao/catolico/quaresma-017.m4a": {
-      "bytes": 242499,
-      "sha256": "785e17dc7638314db0acca337c79a7f4a5dd9bba684da282fbaaf974998d4e74"
+      "bytes": 341987,
+      "sha256": "6b7b8a8d055e27fb0e1d1334f5ad6cbdf2880717ea712e5526c8a88603a690f2"
     },
     "narracao/catolico/quaresma-018.m4a": {
-      "bytes": 242806,
-      "sha256": "efcc7e4399ac13f8ffc86a8aeec64820b4783eeab2e0078724c28e901e51b9a7"
+      "bytes": 396156,
+      "sha256": "4c43b1856d1871d521c9e11f374b239a1907853ee3e2f62913888c46452ccf46"
     },
     "narracao/catolico/quaresma-019.m4a": {
-      "bytes": 221734,
-      "sha256": "017612a4cb5c25a5b00d7b87bde9060cfb6a4411c8ca0bf2c607970adec5e05d"
+      "bytes": 355593,
+      "sha256": "34c6e0c2902f104557bdbb9186c8b3f10c72cfde045623b3e4fea6a41ff482a0"
     },
     "narracao/catolico/quaresma-020.m4a": {
-      "bytes": 233840,
-      "sha256": "5997b6b6ba74b0c9d9cdaf5a439272fdb51b8d9fccc49d66addfae5d847655ac"
+      "bytes": 396218,
+      "sha256": "20e099cb381758816751f631acaa4411c666715abaaf21a90816752500abf12a"
     },
     "narracao/catolico/quaresma-021.m4a": {
-      "bytes": 231297,
-      "sha256": "38796ba34ffc0b76477cafab4ef67cddeaa8e474583a7efab36c422bf3037452"
+      "bytes": 346898,
+      "sha256": "cb7d4208851f5312c60ee5f786ac834f6b610fc52ae42e79887242af46eda4e0"
     },
     "narracao/catolico/quaresma-022.m4a": {
-      "bytes": 221971,
-      "sha256": "a53565dda99f93aea1bfbc3018bc86ad73821983da242c3f803ae76a42070c66"
+      "bytes": 368751,
+      "sha256": "ba49b15f9a997ac9c2247e48760ed9d49565b541cd4734db0081eb9914714f08"
     },
     "narracao/catolico/quaresma-023.m4a": {
-      "bytes": 221667,
-      "sha256": "35781594bdab169d45ac7dc381eadb09a3f2323c656c3b9aa9a4cf9a6e265939"
+      "bytes": 379195,
+      "sha256": "49c3637b35f5f82413925786979f292561ddc9a16575b47762fb098f7d2b549f"
     },
     "narracao/catolico/quaresma-024.m4a": {
-      "bytes": 217722,
-      "sha256": "fc603f44d70ce3269c0e8bdc93d5d5255421fd66e235a2d2048eb094b03023f2"
+      "bytes": 353838,
+      "sha256": "988b706555e54985dd8e3d70d36f21c02f89d4fb595ee7405f45285c95af9a63"
     },
     "narracao/catolico/quaresma-025.m4a": {
-      "bytes": 233271,
-      "sha256": "df7d54fed4538e3c9b6a1a9076ded01eb0abaec415dbee2391b02e64e02ae187"
+      "bytes": 362152,
+      "sha256": "9b147fb44a593125fbaad54c88c88e8767a2d1cee2fc6acb889e51abd52b0aa4"
     },
     "narracao/catolico/quaresma-026.m4a": {
-      "bytes": 242511,
-      "sha256": "2cd012c1b248657ce559c6e36ebfbfe202f1ab89fbd8be692148c564c36d44bf"
+      "bytes": 394279,
+      "sha256": "9aef37a1c0b02ae7e49d8a460460cf3c1144b77bea4ee9bc855dc0f7735d18aa"
     },
     "narracao/catolico/quaresma-027.m4a": {
-      "bytes": 224023,
-      "sha256": "06108a1ad5573be25d9ea7e613dec73e8260fe179a9ddd9c1d3d381e7a40ee02"
+      "bytes": 351367,
+      "sha256": "206bbe90d742140c2452a6e8f2c9c17a3d46bbcef833a5b9c9cf68fec1bbd10a"
     },
     "narracao/catolico/quaresma-028.m4a": {
-      "bytes": 249761,
-      "sha256": "c5c8c51975e53cf8e7e0d11c1952efd7bb0004adf617945074d4684efa1fa848"
+      "bytes": 361297,
+      "sha256": "0c5bc3a3cca2a69e5767aa6231ca481e2963816945dfb96d7a11cdf4bd6306eb"
     },
     "narracao/catolico/quaresma-029.m4a": {
-      "bytes": 239696,
-      "sha256": "6240ee27044932b4992eb0c44b2258f25ef6dfe3ff2a4d3208ac5770a64fc407"
+      "bytes": 401374,
+      "sha256": "b1efff42f38043d89ccf150725621845ea4639cfad2d1d1c752502c78f5208f6"
     },
     "narracao/catolico/quaresma-030.m4a": {
-      "bytes": 239313,
-      "sha256": "4444564defda6aee18e7bc8d77b8fbf9367fbec367951cf59f136aa0119bbd1c"
+      "bytes": 403613,
+      "sha256": "0e4eecf7cff8963b2916df3ad55a8efa5af015949e8cf96c82b46869a7e763a0"
     },
     "narracao/catolico/quaresma-031.m4a": {
-      "bytes": 244260,
-      "sha256": "579d7e120a3253e1431ebe5f7b78b6142e662624afed67d0ddef643ad26cddd1"
+      "bytes": 391072,
+      "sha256": "9eed199e00e2a1ccf93952d0a8f3f3bca52cf4dd3cb58f1f69628ea689c80501"
     },
     "narracao/catolico/quaresma-032.m4a": {
-      "bytes": 221822,
-      "sha256": "7bb0ffb872c240b9bae6c88e11f4abdb0e5b8d006100d211c897f0ea7fe17d58"
+      "bytes": 373024,
+      "sha256": "72d1bddc5963a0136e86aaa9ebbc5d8d1fdaecbe632966eac721d32ef9506469"
     },
     "narracao/catolico/quaresma-033.m4a": {
-      "bytes": 265900,
-      "sha256": "126a9cd684d74ab334d10843809b760d0359965963e2ceb28ee09e6c797467e3"
+      "bytes": 407606,
+      "sha256": "445ac5b1ca543d95fa5b79e37d22e6ee714b4dbf05759f08776e9d194b2798c6"
     },
     "narracao/catolico/quaresma-034.m4a": {
-      "bytes": 235922,
-      "sha256": "a0b7f1e11301bc5f4e232ff60165fbd60fb1ea2481e0a28eaeb4fe65e2b50ee8"
+      "bytes": 349009,
+      "sha256": "b13d20cddc76fb7b224fdb988f04ecd6ca4f89218894ae2db9c139ead168f59d"
     },
     "narracao/catolico/quaresma-035.m4a": {
-      "bytes": 257788,
-      "sha256": "1e805efaa2618485a2e41fe3924a263be99273207ea4f478e8b44193faf38baf"
+      "bytes": 387064,
+      "sha256": "5a4a778c3d4e126be7b52c7413a1bbfee54bee02854f5e22da82e555ce268d52"
     },
     "narracao/catolico/quaresma-036.m4a": {
-      "bytes": 260915,
-      "sha256": "0d575bf613bd2ef4d950e6ada3e64a20f3a0d03e3337c1de79615a5384f91b9e"
+      "bytes": 422700,
+      "sha256": "d2152c2c2471b1d30c29742f1d44cea47c21325e7dfa390424189fdb8721b68a"
     },
     "narracao/catolico/quaresma-037.m4a": {
-      "bytes": 242678,
-      "sha256": "395e0db7ed65c9be3c3c7ef462f87dcae5410a2b4de2138c7743b4dde54ca35d"
+      "bytes": 386787,
+      "sha256": "963d7a5a242e34c4a6f2c8a0f5026ced49a355e7b05f1c0cbb824acf58f97912"
     },
     "narracao/catolico/quaresma-038.m4a": {
-      "bytes": 233858,
-      "sha256": "f2c7884982412b18fb21e7d4f19240908fca84058c5821878135b40cd98dc23c"
+      "bytes": 338196,
+      "sha256": "88d2fd6b8aa280fe2e06374914ef5b5f6641ad1f3077c0e36a80a4a2926cc04d"
     },
     "narracao/catolico/quaresma-039.m4a": {
-      "bytes": 256837,
-      "sha256": "fba70e28504e0ba2ec29396f3a1b8ad958c61a3d167dd556054299edfd7c716e"
+      "bytes": 358352,
+      "sha256": "11d042615a3e2993508491f813708bda5630743d7c23b1752fc5a5659d782505"
     },
     "narracao/catolico/quaresma-040.m4a": {
-      "bytes": 250111,
-      "sha256": "e4589be3daa777711faf5957c70ceae0fd65745f381c07b41deee9f67bfb7d42"
+      "bytes": 417557,
+      "sha256": "1d1fd6b7e71bfbbea2819b3dc9e6b7f2aed071c9c4e3da9de65e02d430225baf"
     },
     "narracao/catolico/quaresma-041.m4a": {
-      "bytes": 263367,
-      "sha256": "2da11960c2315f2c6e06247e33b59f951aca263a265fabd5292ed1d44f57d706"
+      "bytes": 378670,
+      "sha256": "0772152f8615a508d812dea7c7d8c6f2c91b3cfee13c522a1a040c4d7211f578"
     },
     "narracao/catolico/quaresma-042.m4a": {
-      "bytes": 229425,
-      "sha256": "33f947d032eeb3b3c6d8ebbe9e0f00b841c976cfb2c22220f1fbc59c07825e66"
+      "bytes": 352453,
+      "sha256": "20369a010cb6918dbb3a4b437c28ca8a61d227218f5c0376b8e19932a86356c2"
     },
     "narracao/catolico/quaresma-043.m4a": {
-      "bytes": 254846,
-      "sha256": "4a07936913f152a666bd37ee690d5f1b12e3b33662798eb543f960dfcd0b8711"
+      "bytes": 407945,
+      "sha256": "dd751b7a2001176313dbb6752c92518d06c5bdd85e567248d8298380f44cbc86"
     },
     "narracao/catolico/quaresma-044.m4a": {
-      "bytes": 238215,
-      "sha256": "2d743009a9d803dd33574ab152264fa9a25a902394971d7b24e99ed8519dfd11"
+      "bytes": 378003,
+      "sha256": "04bc812ed2ba3223be294a0c2d37488c82dde3cf932b0fc250c445f1c001ef3b"
     },
     "narracao/catolico/quaresma-045.m4a": {
-      "bytes": 249384,
-      "sha256": "493db8a243bca711f459862b8174a401c47762781259dde3c0788d1b472c5fde"
+      "bytes": 405623,
+      "sha256": "5a2b56dd67ee025f59e3e67b6e4f6ed0ca62abdb85fd2d6a7cae15895cca44a4"
     },
     "narracao/catolico/quaresma-046.m4a": {
-      "bytes": 218995,
-      "sha256": "b23917c4c14df7bcaf49b57b931b7ff1034b9df8a914e09a59086464a8b07d7e"
+      "bytes": 352867,
+      "sha256": "06fb539ee61f5ed409f38e3a46e8780f8a86da6893fe5606cbef1a38afaeb602"
     },
     "narracao/catolico/t1c1.m4a": {
       "bytes": 256803,
