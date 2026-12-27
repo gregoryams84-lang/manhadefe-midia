@@ -77,6 +77,37 @@ Uso:
   python ferramentas/preparar_historia.py "<pasta do episódio>"
   python ferramentas/preparar_historia.py "<pasta>" --simular --midia <pasta temporária>
   python ferramentas/preparar_historia.py "<pasta>" --publicar          # só com o "pode"
+
+O MODO ES (--es <narração>, versão 10 do app, Task 5) — a história em
+espanhol na voz do senhor A, a do app em espanhol:
+  python ferramentas/preparar_historia.py "<pasta>" --es <kaggle/historias/h02.flac>
+A narração vem do Kaggle (no repositório do app:
+espanhol/ferramentas/kaggle/rodar_historias.py), só a voz, já com as pausas
+e terminando no «Amén» (a chamada do sábado nem é narrada: não há corte a
+achar). O `_audio_gratis_es.m4a` da pasta do episódio é a voz da Microsoft,
+SEM licença comercial: NUNCA entra — a narração que mora na pasta do
+episódio ou que tem "gratis" no nome é recusada antes de tudo.
+1. CONFERE: a narração existe e não é a voz gratuita; o número sai do nome
+   da pasta e o título em espanhol do `_titulos_es.json` ("episodio"), ou de
+   --titulo; a trilha é a MESMA do português — a lista
+   META["trilha_propria"] do `cenas.py`, só faixas `propria-*` (composição
+   própria, sem Content ID), que têm de existir na pasta das músicas
+   (--musicas; padrão: assets/musicas_catolicas do Padre).
+2. MIXA como o motor do vídeo mixou o português (motor/longo.py,
+   render_audio): as faixas em sequência (entrada de 2 s, saída de 3 s),
+   em laço, a META["volume_trilha"] (0,12 na série), entrando em 3 s; a voz
+   levada a -16,5 LUFS (o nível da voz do Bispo ao entrar na mixagem, medido
+   em 27/12 nos trechos dos eps 02 e 05) por ganho fixo; tudo a -14 LUFS
+   (loudnorm, como o motor). Depois do «Amén» a trilha segue 1,5 s, já
+   descendo (o fim do português). AAC-LC mono 48 kbps 44,1 kHz, +faststart.
+3. PROVA no arquivo pronto: o formato, a duração (voz + 1,5 s, a 0,1 s), o
+   nível (-14 LUFS, a 3 LU) e o fim — o Whisper ouve os últimos 60 s em
+   espanhol: termina em «Amén», sem
+   `sábado|otra historia|suscri|YouTube|canal|Mañana de Fe TV`.
+4. ESCREVE ferramentas/historias/preparadas/es/h<NN>-<sha8>.m4a e imprime a
+   linha do índice (arquivo: es/historias/h<NN>-<sha8>.m4a). --simular e
+   --publicar como no português, com o índice em es/historias/indice.json
+   (o do português não é tocado) e a chave do R2 em es/historias/.
 """
 import argparse
 import hashlib
@@ -99,6 +130,11 @@ import publicar_temporada as pt  # noqa: E402
 RAIZ = Path(__file__).resolve().parents[1]
 SAIDA_PADRAO = RAIZ / 'ferramentas' / 'historias' / 'preparadas'
 INDICE = Path('historias') / 'indice.json'
+# Por língua: onde fica o índice na raiz de mídia e a pasta dos áudios no
+# servidor (a que o app exige no começo de cada "arquivo": lib/historias/
+# historia.dart, Sabor.pastaDasHistorias).
+INDICES = {'pt': INDICE, 'es': Path('es') / 'historias' / 'indice.json'}
+PASTAS_NO_SERVIDOR = {'pt': 'historias/', 'es': 'es/historias/'}
 AUDIOS_PADRAO = 'https://video.manhadefe.com.br/'
 # O único host de onde o app aceita o áudio das histórias (Task 5, rodada 1):
 # um índice com outro (o r2.dev do mesmo balde, um --audios-base errado)
@@ -121,9 +157,25 @@ CONTRASTE_MINIMO = 10.0   # dB entre a voz e a trilha para haver silêncio
 FOLGA_DA_DURACAO = 0.1    # o pronto x o corte
 THREADS = 4               # de dia: leve
 
+# O modo ES.
+MUSICAS_PADRAO = Path('C:/Users/robot/OneDrive/Área de Trabalho/Padre e Conteúdo Diário/'
+                      'Padre - Conteudo Diario/assets/musicas_catolicas')
+TITULOS_ES = '_titulos_es.json'
+VOZ_GRATUITA = re.compile(r'gratis|edge|microsoft', re.IGNORECASE)
+VOLUME_DA_TRILHA = 0.11   # o padrão do motor; a série põe 0,12 no META
+VOZ_LUFS = -16.5          # a voz do Bispo ao entrar na mixagem (medido em 27/12)
+MIX_LUFS = -14.0          # o loudnorm do motor
+FOLGA_DO_NIVEL = 3.0      # LU entre o pronto e o MIX_LUFS
+# A trilha depois da voz: o mesmo fim do português, que é cortado ~1,5 s
+# depois do «Amém» já descendo. Mais que isso, o loudnorm do motor (que
+# levanta a trilha quando a voz se cala) faria a música crescer no fim.
+CAUDA_ES = 1.5
+ENTRADA_DA_TRILHA = 3.0
+
 CHAMADA = re.compile(r'sabado que vem|outra historia')
 PEDIDO_DO_CANAL = re.compile(r'inscrev|sininho|canal|youtube|curtir|like')
 PROIBIDAS_NO_FIM = re.compile(r'sabado|outra historia|inscrev|youtube|canal|manha de fe tv')
+PROIBIDAS_NO_FIM_ES = re.compile(r'sabado|otra historia|suscri|youtube|canal|manana de fe tv')
 # A marca de som do whisper.cpp ("[Música]", "(música)", ♪): não é fala.
 MARCA_DE_SOM = re.compile(r'\[[^\]]*\]|\([^)]*\)|[♪♫]')
 _NOME_DA_PASTA = re.compile(r'(\d+)\s*-\s*(.+?)\s*')
@@ -188,15 +240,28 @@ def sondar_audio(arquivo):
             int(fluxo.get('sample_rate') or 0))
 
 
-def ler_cenas(pasta):
-    """A lista CENAS do cenas.py, executado num dicionário à parte (sem
-    gravar .pyc, sem importar nada da pasta)."""
+def _executar_cenas(pasta):
+    """O cenas.py executado num dicionário à parte (sem gravar .pyc, sem
+    importar nada da pasta)."""
     caminho = Path(pasta) / 'cenas.py'
     codigo = compile(caminho.read_text(encoding='utf-8'), str(caminho), 'exec',
                      dont_inherit=True)
     espaco = {'__name__': 'cenas_do_episodio', '__file__': str(caminho)}
     exec(codigo, espaco)  # noqa: S102 — o cenas.py da série é só dados
-    cenas = espaco.get('CENAS')
+    return espaco
+
+
+def ler_meta(pasta):
+    """O dicionário META do cenas.py (a trilha própria e o volume dela)."""
+    meta = _executar_cenas(pasta).get('META')
+    if not isinstance(meta, dict):
+        raise ValueError('não tem o dicionário META')
+    return meta
+
+
+def ler_cenas(pasta):
+    """A lista CENAS do cenas.py."""
+    cenas = _executar_cenas(pasta).get('CENAS')
     if not isinstance(cenas, list) or not cenas:
         raise ValueError('não tem a lista CENAS')
     for i, cena in enumerate(cenas, 1):
@@ -278,6 +343,94 @@ def conferir_episodio(pasta, n=None, titulo=None, tradicoes=('catolico',)):
     if problemas:
         return None, problemas
     return Episodio(pasta, fonte, duracao, n, titulo.strip(), tuple(tradicoes)), []
+
+
+@dataclass
+class EpisodioEs:
+    """O episódio em espanhol: a `fonte` é a narração do Kaggle (só a voz)."""
+    pasta: Path
+    fonte: Path
+    duracao: float
+    n: int
+    titulo: str
+    tradicoes: tuple
+    faixas: tuple
+    volume: float
+
+    @property
+    def id(self):
+        return f'h{self.n:02d}'
+
+
+def conferir_episodio_es(pasta, narracao, musicas, n=None, titulo=None, tradicoes=('catolico',)):
+    """(EpisodioEs ou None, [problemas]). A pasta do episódio é só lida."""
+    pasta, narracao, musicas = Path(pasta), Path(narracao), Path(musicas)
+    if not pasta.is_dir():
+        return None, [f'a pasta do episódio não existe: {pasta}']
+    problemas = []
+    # A voz gratuita da Microsoft (edge-tts) não tem licença comercial: o
+    # que mora na pasta do episódio, ou tem a marca no nome, não é a narração.
+    if not narracao.is_file():
+        problemas.append(f'a narração não existe: {narracao} (--es)')
+    elif pasta.resolve() in narracao.resolve().parents:
+        problemas.append(f'--es aponta para dentro da pasta do episódio ({narracao.name}): ali só há a '
+                         'voz gratuita da Microsoft, sem licença comercial, que NUNCA entra — a '
+                         'narração é a do Kaggle (rodar_historias.py), fora da pasta do episódio')
+    elif VOZ_GRATUITA.search(narracao.name):
+        problemas.append(f'--es {narracao.name}: pelo nome, é a voz gratuita da Microsoft, sem licença '
+                         'comercial, que NUNCA entra')
+    m = _NOME_DA_PASTA.fullmatch(pasta.name)
+    if n is None:
+        n = int(m.group(1)) if m else None
+    if n is None or n < 1:
+        problemas.append(f'o número do episódio não sai do nome da pasta ("{pasta.name}"): use --n')
+    if titulo is None:
+        try:
+            titulo = json.loads((pasta / TITULOS_ES).read_text(encoding='utf-8')).get('episodio')
+        except (OSError, ValueError, AttributeError):
+            titulo = None
+    if not isinstance(titulo, str) or not titulo.strip():
+        problemas.append(f'o título em espanhol não sai do {TITULOS_ES} ("episodio"): use --titulo')
+    if not tradicoes or any(t not in TRADICOES for t in tradicoes) or \
+            len(set(tradicoes)) != len(tradicoes):
+        problemas.append(f'--tradicoes: só {", ".join(TRADICOES)}, sem repetir (veio '
+                         f'{",".join(tradicoes) or "nada"})')
+    faixas, volume = (), VOLUME_DA_TRILHA
+    try:
+        meta = ler_meta(pasta)
+    except FileNotFoundError:
+        problemas.append('sem cenas.py na pasta do episódio (é dele que sai a trilha do português)')
+    except Exception as e:  # noqa: BLE001 — o cenas.py que não carrega, por qualquer motivo
+        problemas.append(f'o cenas.py não carrega: {type(e).__name__}: {e}')
+    else:
+        nomes = meta.get('trilha_propria')
+        volume = meta.get('volume_trilha', VOLUME_DA_TRILHA)
+        if not isinstance(nomes, (list, tuple)) or not nomes or \
+                any(not isinstance(f, str) for f in nomes):
+            problemas.append('o META do cenas.py não tem a lista trilha_propria: sem ela não se sabe '
+                             'qual é a trilha do português')
+        else:
+            alheias = [f for f in nomes if not f.startswith('propria-') or Path(f).name != f]
+            if alheias:
+                problemas.append(f'a trilha só leva faixa própria (propria-*, sem Content ID); o META '
+                                 f'cita: {", ".join(alheias)}')
+            faltam = [f for f in nomes if f not in alheias and not (musicas / f).is_file()]
+            if faltam:
+                problemas.append(f'faixa da trilha que não está em {musicas} (--musicas): '
+                                 f'{", ".join(faltam)}')
+            faixas = tuple(musicas / f for f in nomes)
+        if not isinstance(volume, (int, float)) or isinstance(volume, bool) or not 0 < volume <= 0.5:
+            problemas.append(f'volume_trilha do META fora de 0 a 0,5: {volume!r}')
+    duracao = None
+    if not problemas:
+        try:
+            duracao = sondar_duracao(narracao)
+        except RuntimeError as e:
+            problemas.append(str(e))
+    if problemas:
+        return None, problemas
+    return EpisodioEs(pasta, narracao, duracao, n, titulo.strip(), tuple(tradicoes), faixas,
+                      float(volume)), []
 
 
 # ---------------------------------------------------------------------------
@@ -432,21 +585,24 @@ def codificar(fonte, corte, destino):
         raise RuntimeError(f'o ffmpeg não codificou: {r.stderr.strip()[:300]}')
 
 
-def conferir_prova(texto):
+def conferir_prova(texto, lingua='pt'):
     """[problemas] do texto ouvido no fim do pronto. As palavras proibidas
     são procuradas no texto inteiro; o «Amém» no fim, só na FALA: a marca de
     som que o whisper.cpp escreve na música ("[Música]", "(música)", ♪) não
-    é palavra (ep 03, 04/12: «… Espírito Santo. Amém. [Música]»)."""
+    é palavra (ep 03, 04/12: «… Espírito Santo. Amém. [Música]»). Em
+    espanhol, «Amén» e as proibidas de lá."""
     problemas = []
     normal = normalizar(texto)
-    proibidas = sorted({m.group(0) for m in PROIBIDAS_NO_FIM.finditer(normal)})
+    amem, escrito, proibidas_da_lingua = (('amen', 'Amén', PROIBIDAS_NO_FIM_ES) if lingua == 'es'
+                                          else ('amem', 'Amém', PROIBIDAS_NO_FIM))
+    proibidas = sorted({m.group(0) for m in proibidas_da_lingua.finditer(normal)})
     if proibidas:
         problemas.append(f'o fim do arquivo pronto ainda tem: {", ".join(proibidas)}')
     palavras = re.findall(r'[a-z0-9]+', MARCA_DE_SOM.sub(' ', normal))
-    if 'amem' not in palavras:
-        problemas.append('o fim do arquivo pronto não tem «Amém»')
-    elif palavras[-1] != 'amem':
-        problemas.append(f'o arquivo pronto não termina no «Amém» (a última palavra ouvida é '
+    if amem not in palavras:
+        problemas.append(f'o fim do arquivo pronto não tem «{escrito}»')
+    elif palavras[-1] != amem:
+        problemas.append(f'o arquivo pronto não termina no «{escrito}» (a última palavra ouvida é '
                          f'«{palavras[-1]}»)')
     return problemas
 
@@ -455,9 +611,10 @@ def sha256_de(arquivo):
     return pt.sha256_de(arquivo)
 
 
-def entrada_do_indice(ep, arquivo, duracao, tamanho, sha):
+def entrada_do_indice(ep, arquivo, duracao, tamanho, sha, lingua='pt'):
     return {'id': ep.id, 'n': ep.n, 'titulo': ep.titulo, 'duracaoS': int(round(duracao)),
-            'tradicoes': list(ep.tradicoes), 'arquivo': f'historias/{Path(arquivo).name}',
+            'tradicoes': list(ep.tradicoes),
+            'arquivo': f'{PASTAS_NO_SERVIDOR[lingua]}{Path(arquivo).name}',
             'bytes': tamanho, 'sha256': sha}
 
 
@@ -536,20 +693,132 @@ def preparar(ep, saida, ouvido, janela=JANELA):
                      entrada_do_indice(ep, final, duracao, tamanho, sha))
 
 
+# ---------------------------------------------------------------------------
+# O modo ES: a voz do senhor A + a trilha própria do português
+# ---------------------------------------------------------------------------
+
+def _rodar_ffmpeg(args, o_que):
+    r = subprocess.run(['ffmpeg', '-y', '-v', 'error', '-nostdin', *args], capture_output=True,
+                       text=True, encoding='utf-8', errors='replace')
+    if r.returncode != 0:
+        raise RuntimeError(f'o ffmpeg não {o_que}: {r.stderr.strip()[:300]}')
+
+
+def medir_lufs(arquivo):
+    """O volume integrado (LUFS, EBU R128) do arquivo inteiro."""
+    r = subprocess.run(['ffmpeg', '-hide_banner', '-nostdin', '-i', str(arquivo), '-map', '0:a:0',
+                        '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True,
+                       encoding='utf-8', errors='replace')
+    medidas = re.findall(r'^\s*I:\s*(-?\d+(?:\.\d+)?) LUFS', r.stderr, re.MULTILINE)
+    if r.returncode != 0 or not medidas:
+        raise RuntimeError(f'o ffmpeg não mediu o volume de {Path(arquivo).name}: '
+                           f'{r.stderr.strip()[-200:]}')
+    return float(medidas[-1])
+
+
+def trilha_base(faixas, destino):
+    """As faixas em sequência, cada uma entrando em 2 s e saindo em 3 s, num
+    WAV 48 kHz estéreo (depois entra em laço) — como o motor do vídeo."""
+    entradas, filtro = [], ''
+    for i, faixa in enumerate(faixas):
+        entradas += ['-i', str(faixa)]
+        filtro += (f'[{i}:a]aresample=48000,aformat=channel_layouts=stereo,afade=t=in:d=2,'
+                   f'afade=t=out:st={max(0.0, sondar_duracao(faixa) - 3):.2f}:d=3[m{i}];')
+    filtro += ''.join(f'[m{i}]' for i in range(len(faixas))) + f'concat=n={len(faixas)}:v=0:a=1[t]'
+    _rodar_ffmpeg([*entradas, '-filter_complex', filtro, '-map', '[t]', '-c:a', 'pcm_s16le',
+                   str(destino)], 'montou a trilha')
+    return destino
+
+
+def mixar_es(ep, base, ganho_db, destino):
+    """A voz (com o ganho fixo que a leva a VOZ_LUFS) sobre a trilha em laço
+    a `ep.volume`, tudo a -14 LUFS como o motor; a trilha segue CAUDA_ES
+    depois da voz e a saída desce nos últimos DESCIDA segundos."""
+    total = ep.duracao + CAUDA_ES
+    filtro = (f'[0:a]aresample=48000,aformat=channel_layouts=stereo,volume={ganho_db:.2f}dB,'
+              f'apad=whole_dur={total:.3f}[v];'
+              f'[1:a]atrim=0:{total:.3f},volume={ep.volume},afade=t=in:d={ENTRADA_DA_TRILHA}[t];'
+              f'[v][t]amix=inputs=2:normalize=0:duration=first,atrim=0:{total:.3f},'
+              f'loudnorm=I={MIX_LUFS}:TP=-1.5:LRA=11,aresample=48000,'
+              f'afade=t=out:st={total - DESCIDA:.3f}:d={DESCIDA}[a]')
+    _rodar_ffmpeg(['-i', str(ep.fonte), '-stream_loop', '-1', '-i', str(base), '-filter_complex', filtro,
+                   '-map', '[a]', '-t', f'{total:.3f}', '-ac', '1', '-ar', '44100', '-c:a', 'aac',
+                   '-profile:a', 'aac_low', '-b:a', '48k', '-map_metadata', '-1', '-map_chapters', '-1',
+                   '-movflags', '+faststart', str(destino)], 'mixou')
+    return total
+
+
+def preparar_es(ep, saida, ouvido):
+    """Os passos 2 a 4 do modo ES; devolve a Preparada, ou None (já explicou
+    na tela)."""
+    saida = Path(saida)
+    saida.mkdir(parents=True, exist_ok=True)
+    _garantir_gitignore(saida)
+    with tempfile.TemporaryDirectory(prefix='preparar-historia-es-') as tmp:
+        voz = medir_lufs(ep.fonte)
+        ganho = VOZ_LUFS - voz
+        print(f'voz: {_s(ep.duracao)} s a {voz:.1f} LUFS; ganho de {ganho:+.1f} dB para os '
+              f'{VOZ_LUFS} LUFS da voz do português', flush=True)
+        print(f'trilha: {", ".join(f.name for f in ep.faixas)} em laço, a {ep.volume}', flush=True)
+        base = trilha_base(ep.faixas, Path(tmp) / 'trilha.wav')
+        provisorio = saida / f'{ep.id}-preparando.m4a'
+        try:
+            total = mixar_es(ep, base, ganho, provisorio)
+            duracao = sondar_duracao(provisorio)
+            formato = sondar_audio(provisorio)
+            nivel = medir_lufs(provisorio)
+            problemas = []
+            if formato != ('aac', 'LC', 1, 44100):
+                problemas.append(f'o arquivo pronto saiu {formato}, e não AAC-LC mono 44,1 kHz')
+            if abs(duracao - total) > FOLGA_DA_DURACAO:
+                problemas.append(f'o arquivo pronto tem {_s(duracao)} s, e a voz mais a cauda dão '
+                                 f'{_s(total)} s')
+            if abs(nivel - MIX_LUFS) > FOLGA_DO_NIVEL:
+                problemas.append(f'o arquivo pronto saiu a {nivel:.1f} LUFS, a mais de '
+                                 f'{FOLGA_DO_NIVEL:.0f} LU dos {MIX_LUFS:.0f} do português')
+            texto = ''
+            if not problemas:
+                inicio = max(0.0, duracao - PROVA)
+                fim = extrair_wav(provisorio, inicio, duracao - inicio, Path(tmp) / 'fim.wav')
+                print(f'prova: ouvindo os últimos {_s(duracao - inicio)} s do arquivo pronto...',
+                      flush=True)
+                texto = ouvido.texto(fim)
+                problemas = conferir_prova(texto, 'es')
+            if problemas:
+                print('prova do fim REPROVADA — o arquivo pronto foi apagado:')
+                for p in problemas:
+                    print(f'  - {p}')
+                if texto:
+                    print(f'  ouvido: «{texto}»')
+                provisorio.unlink(missing_ok=True)
+                return None
+            print(f'nível: {nivel:.1f} LUFS; prova do fim: ok — ouvido: «{texto}»')
+            sha = sha256_de(provisorio)
+            final = saida / f'{ep.id}-{sha[:8]}.m4a'
+            provisorio.replace(final)
+        except BaseException:
+            provisorio.unlink(missing_ok=True)
+            raise
+    tamanho = final.stat().st_size
+    return Preparada(final, duracao, tamanho, sha, None,
+                     entrada_do_indice(ep, final, duracao, tamanho, sha, 'es'))
+
+
 class OuvidoWhisper:
     """O Whisper local de conferir_stt.py (whisper.cpp, modelos ggml do cache
     do HyperFrames), um processo, poucas threads."""
 
-    def __init__(self, modelo=None, threads=THREADS):
+    def __init__(self, modelo=None, threads=THREADS, lingua='pt'):
         import conferir_stt  # noqa: PLC0415 — só no caminho real
         self._whisper = conferir_stt.Whisper()
         self.nome = modelo or conferir_stt.WHISPER_FINO
         self.threads = threads
+        self.lingua = lingua
 
     def _transcrever(self, wav, **params):
         # Os parâmetros do pywhispercpp ficam no modelo entre chamadas: os
         # dois usos dizem os seus, sempre.
-        return self._whisper.modelo(self.nome).transcribe(str(wav), language='pt',
+        return self._whisper.modelo(self.nome).transcribe(str(wav), language=self.lingua,
                                                           n_threads=self.threads, **params)
 
     def palavras(self, wav):
@@ -570,9 +839,10 @@ def _inteiro(valor):
     return isinstance(valor, int) and not isinstance(valor, bool)
 
 
-def conferir_indice(indice):
+def conferir_indice(indice, lingua='pt'):
     """[problemas] do índice inteiro pelas regras do app (Task 5) — e o id
-    que casa com o n (h<NN>)."""
+    que casa com o n (h<NN>). Cada língua tem a sua pasta de áudios."""
+    pasta = PASTAS_NO_SERVIDOR[lingua]
     if not isinstance(indice, dict):
         return ['o índice não é um objeto JSON']
     problemas = []
@@ -615,9 +885,9 @@ def conferir_indice(indice):
                 any(t not in TRADICOES for t in tradicoes):
             problemas.append(f'{rotulo}: tradicoes não vazia, só {" e ".join(TRADICOES)}')
         arquivo = h.get('arquivo')
-        if not isinstance(arquivo, str) or not arquivo.startswith('historias/') or \
+        if not isinstance(arquivo, str) or not arquivo.startswith(pasta) or \
                 not arquivo.endswith('.m4a') or '..' in arquivo:
-            problemas.append(f'{rotulo}: arquivo tem de começar por historias/, terminar em .m4a '
+            problemas.append(f'{rotulo}: arquivo tem de começar por {pasta}, terminar em .m4a '
                              f'e não ter .. (é {arquivo!r})')
         if not _inteiro(h.get('bytes')) or h['bytes'] <= 0:
             problemas.append(f'{rotulo}: bytes tem de ser inteiro > 0')
@@ -643,16 +913,16 @@ def indice_com(antes, entrada, audios=None):
     return {'versao': 1, 'audios': base, 'historias': sorted(outras + [entrada], key=chave)}
 
 
-def ler_indice_de_historias(midia):
+def ler_indice_de_historias(midia, lingua='pt'):
     """(o índice existente ou None, [problemas])."""
-    caminho = Path(midia) / INDICE
+    caminho = Path(midia) / INDICES[lingua]
     if not caminho.exists():
         return None, []
     try:
         return json.loads(caminho.read_text(encoding='utf-8')), []
     except (OSError, ValueError) as e:
-        return None, [f'{INDICE.as_posix()} não é um JSON legível ({type(e).__name__}): conserte à '
-                      'mão antes de publicar']
+        return None, [f'{INDICES[lingua].as_posix()} não é um JSON legível ({type(e).__name__}): '
+                      'conserte à mão antes de publicar']
 
 
 def subir(cliente, arquivo, chave, tamanho, sha):
@@ -673,13 +943,14 @@ def subir(cliente, arquivo, chave, tamanho, sha):
     return NOVO
 
 
-def publicar(midia, preparada, args, chaves, criar_cliente, consultar, simular):
+def publicar(midia, preparada, args, chaves, criar_cliente, consultar, simular, lingua='pt'):
     """O passo 6 (na rodada real, com a trava já tomada). Devolve o código."""
-    antes, problemas = ler_indice_de_historias(midia)
+    indice = INDICES[lingua]
+    antes, problemas = ler_indice_de_historias(midia, lingua)
     final = None
     if not problemas:
         final = indice_com(antes, preparada.entrada, args.audios_base)
-        problemas = conferir_indice(final)
+        problemas = conferir_indice(final, lingua)
     if problemas:
         print(f'índice: {len(problemas)} problema(s) — nada foi enviado nem escrito:')
         for p in problemas:
@@ -715,11 +986,11 @@ def publicar(midia, preparada, args, chaves, criar_cliente, consultar, simular):
                                      'não mudou', chaves))
             return 1
         print(f'URL pública: ok ({_milhar(tamanho)} bytes)')
-    pt.escrever_json(Path(midia) / INDICE, final)
-    print(f'índice escrito: {Path(midia) / INDICE} ({len(final["historias"])} história(s))')
+    pt.escrever_json(Path(midia) / indice, final)
+    print(f'índice escrito: {Path(midia) / indice} ({len(final["historias"])} história(s))')
     if not simular:
-        print('falta: o commit por caminho (git add -- historias/indice.json && git commit -- '
-              'historias/indice.json) e o push — só com o "pode" do Gregory')
+        print(f'falta: o commit por caminho (git add -- {indice.as_posix()} && git commit -- '
+              f'{indice.as_posix()}) e o push — só com o "pode" do Gregory')
     return 0
 
 
@@ -758,7 +1029,13 @@ def _argumentos(argv):
     ap.add_argument('--r2', default=str(pt.CHAVES_R2_PADRAO), help='o arquivo das chaves do R2')
     ap.add_argument('--audios-base', help=f'a base "audios" do índice (padrão: a do índice '
                                           f'existente, senão {AUDIOS_PADRAO}; só no host {HOST_DOS_AUDIOS})')
-    ap.add_argument('--saida', default=str(SAIDA_PADRAO), help='onde fica o .m4a preparado')
+    ap.add_argument('--es', metavar='NARRACAO',
+                    help='o modo ES: a narração do Kaggle (só a voz do senhor A, FLAC ou WAV); a '
+                         'trilha é a própria do português')
+    ap.add_argument('--musicas', default=str(MUSICAS_PADRAO),
+                    help='modo ES: a pasta das faixas próprias (propria-*.mp3)')
+    ap.add_argument('--saida', help='onde fica o .m4a preparado (padrão: ferramentas/historias/'
+                                    'preparadas; no modo ES, a pasta es/ dentro dela)')
     ap.add_argument('--janela', type=float, default=JANELA,
                     help='os últimos segundos ouvidos para achar o corte (padrão: 240)')
     ap.add_argument('--modelo', help='o modelo do Whisper (padrão: medium)')
@@ -797,13 +1074,19 @@ def main(argv=None, ouvido=None, ler_chaves=None, criar_cliente=None, consultar=
 
 def _rodar(args, midia, ouvido, trava, ler_chaves, criar_cliente, consultar):
     tradicoes = tuple(t.strip() for t in args.tradicoes.split(',') if t.strip())
-    ep, problemas = conferir_episodio(Path(args.episodio), args.n, args.titulo, tradicoes)
+    lingua = 'es' if args.es else 'pt'
+    saida = Path(args.saida) if args.saida else (SAIDA_PADRAO / 'es' if args.es else SAIDA_PADRAO)
+    if args.es:
+        ep, problemas = conferir_episodio_es(Path(args.episodio), args.es, args.musicas, args.n,
+                                             args.titulo, tradicoes)
+    else:
+        ep, problemas = conferir_episodio(Path(args.episodio), args.n, args.titulo, tradicoes)
     chaves = None
     if args.publicar:
         chaves, p = conferir_o_caminho_real(args, ler_chaves, criar_cliente)
         problemas += p
     if args.publicar or args.simular:
-        problemas += ler_indice_de_historias(midia)[1]
+        problemas += ler_indice_de_historias(midia, lingua)[1]
     if problemas:
         print(f'conferência: {len(problemas)} problema(s) — nada foi ouvido nem escrito:')
         for p in problemas:
@@ -811,8 +1094,11 @@ def _rodar(args, midia, ouvido, trava, ler_chaves, criar_cliente, consultar):
         return 1
     print(f'conferência ok: {ep.id} «{ep.titulo}», {_s(ep.duracao)} s, {", ".join(ep.tradicoes)}')
     if ouvido is None:
-        ouvido = OuvidoWhisper(args.modelo, args.threads)
-    preparada = preparar(ep, Path(args.saida), ouvido, args.janela)
+        ouvido = OuvidoWhisper(args.modelo, args.threads, lingua)
+    if args.es:
+        preparada = preparar_es(ep, saida, ouvido)
+    else:
+        preparada = preparar(ep, saida, ouvido, args.janela)
     if preparada is None:
         return 1
     print(f'pronto: {preparada.arquivo} ({_milhar(preparada.bytes)} bytes, '
@@ -823,7 +1109,7 @@ def _rodar(args, midia, ouvido, trava, ler_chaves, criar_cliente, consultar):
         print('sem --publicar: nada foi enviado ao R2 e o índice não mudou (publicar só com o '
               '"pode" do Gregory)')
         return 0
-    return publicar(midia, preparada, args, chaves, criar_cliente, consultar, args.simular)
+    return publicar(midia, preparada, args, chaves, criar_cliente, consultar, args.simular, lingua)
 
 
 if __name__ == '__main__':

@@ -739,6 +739,238 @@ def teste_simular_escreve_o_indice_na_pasta_temporaria_sem_chaves_nem_r2():
 
 
 # ---------------------------------------------------------------------------
+# O modo ES (versão 10 do app, Task 5): a voz do senhor A + a trilha própria
+# ---------------------------------------------------------------------------
+
+TITULO_ES = 'Samuel, la voz que llamaba de noche'
+TEXTO_DO_FIM_ES = ('Habla, Señor, que tu servidor escucha. En el nombre del Padre, y del Hijo, y '
+                   'del Espíritu Santo. Amén.')
+VOZ_S = 6.0             # a narração sintética
+
+
+class OuvidoEs:
+    """O ouvido em espanhol: só a prova do fim é pedida (não há corte a achar)."""
+
+    def __init__(self, texto=TEXTO_DO_FIM_ES):
+        self._texto, self.chamadas = texto, []
+
+    def palavras(self, wav):
+        raise AssertionError('o modo ES não procura corte: a narração já termina no Amén')
+
+    def texto(self, wav):
+        self.chamadas.append(('texto', duracao_de(wav)))
+        return self._texto
+
+
+def episodio_es(tmp, nome='02 - Samuel de teste', trilha=('propria-a.mp3', 'propria-b.mp3'),
+                titulos=True, faixas=('propria-a.mp3', 'propria-b.mp3')):
+    """(pasta do episódio, a narração, a pasta das músicas). A narração é um
+    tom de 440 Hz a 24 kHz mono em FLAC (como a do Kaggle); as faixas, tons
+    de 220 Hz de 4 s cada: juntas não cobrem a história, e a trilha tem de
+    dar a volta."""
+    raiz = Path(tmp)
+    pasta = raiz / 'serie' / nome
+    pasta.mkdir(parents=True)
+    escrever_cenas(pasta, CENAS_BOAS)
+    with open(pasta / 'cenas.py', 'a', encoding='utf-8') as f:
+        f.write(f'META = {{"arquivo": "x", "trilha_propria": {list(trilha)!r}, "volume_trilha": 0.12}}\n')
+    if titulos:
+        (pasta / '_titulos_es.json').write_text(json.dumps(
+            {'serie': 'Biblia para dormir', 'episodio': TITULO_ES}, ensure_ascii=False), encoding='utf-8')
+    # a voz gratuita da Microsoft mora na pasta do episódio e nunca entra
+    audio_final(pasta / '_audio_gratis_es.m4a', segundos=5.0, silencio=(1.0, 2.0))
+    musicas = raiz / 'musicas'
+    musicas.mkdir()
+    for faixa in faixas:
+        _ffmpeg('-f', 'lavfi', '-i', 'sine=frequency=220:sample_rate=44100:duration=4', '-af', 'volume=4',
+                '-ac', '2', '-c:a', 'libmp3lame', '-q:a', '5', str(musicas / faixa))
+    narracao = raiz / 'kaggle' / 'historias' / 'h02.flac'
+    narracao.parent.mkdir(parents=True)
+    _ffmpeg('-f', 'lavfi', '-i', f'sine=frequency=440:sample_rate=24000:duration={VOZ_S}', '-af', 'volume=2',
+            '-ac', '1', '-c:a', 'flac', str(narracao))
+    return pasta, narracao, musicas
+
+
+def preparar_es(pasta, narracao, musicas, saida, ouvido, *extra, **dubles):
+    argv = [str(pasta), '--es', str(narracao), '--musicas', str(musicas), '--saida', str(saida),
+            *map(str, extra)]
+    texto = io.StringIO()
+    with contextlib.redirect_stdout(texto):
+        codigo = ph.main(argv, ouvido=ouvido, **dubles)
+    return codigo, texto.getvalue()
+
+
+def potencia_em(arquivo, hz, inicio, duracao):
+    """A amplitude (0 a 1) de uma frequência num trecho (Goertzel simples)."""
+    r = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(inicio), '-t', str(duracao), '-i',
+                        str(arquivo), '-f', 's16le', '-ac', '1', '-ar', '8000', '-'],
+                       capture_output=True, check=True)
+    amostras = array.array('h', r.stdout)
+    s = sum(a * math.sin(2 * math.pi * hz * k / 8000) for k, a in enumerate(amostras))
+    c = sum(a * math.cos(2 * math.pi * hz * k / 8000) for k, a in enumerate(amostras))
+    return 2 * math.hypot(s, c) / len(amostras) / 32768
+
+
+def teste_es_mixa_a_voz_do_senhor_a_com_a_trilha_propria_e_desce_no_fim():
+    with tempfile.TemporaryDirectory() as tmp:
+        pasta, narracao, musicas = episodio_es(tmp)
+        antes = retrato(pasta)
+        ouvido = OuvidoEs()
+        saida = Path(tmp) / 'preparadas'
+        codigo, texto = preparar_es(pasta, narracao, musicas, saida, ouvido)
+        assert codigo == 0, texto
+        assert retrato(pasta) == antes                      # a pasta do episódio é só lida
+        [nome] = m4a_em(saida)
+        pronto = saida / nome
+        assert re.fullmatch(r'h02-[0-9a-f]{8}\.m4a', nome), nome
+        fluxo = fluxo_de_audio(pronto)
+        assert (fluxo['codec_name'], fluxo['profile'], fluxo['channels'], fluxo['sample_rate']) == \
+            ('aac', 'LC', 1, '44100'), fluxo
+        assert 40000 <= int(fluxo['bit_rate']) <= 56000, fluxo
+        assert caixas_do_mp4(pronto).index('moov') < caixas_do_mp4(pronto).index('mdat')
+        total = VOZ_S + ph.CAUDA_ES
+        assert abs(duracao_de(pronto) - total) <= 0.1, duracao_de(pronto)
+        # a voz (440 Hz) manda enquanto fala e some depois; a trilha (220 Hz) está por baixo o tempo
+        # todo — também depois dos 8 s das duas faixas (deu a volta) — e desce no fim
+        voz, trilha = potencia_em(pronto, 440, 3.5, 1.0), potencia_em(pronto, 220, 3.5, 1.0)
+        assert voz > 0.05 and 0.001 < trilha < voz / 3, (voz, trilha)
+        assert potencia_em(pronto, 440, VOZ_S + 0.3, 0.8) < voz / 20
+        depois = potencia_em(pronto, 220, VOZ_S + 0.3, 0.8)
+        assert depois > 0.001, depois
+        assert potencia_em(pronto, 220, total - 0.25, 0.2) < depois / 2
+        # a prova ouviu o fim do arquivo pronto, em espanhol
+        assert [c[0] for c in ouvido.chamadas] == ['texto'] and ouvido.chamadas[0][1] <= ph.PROVA + 0.1
+        linha = linha_impressa(texto)
+        assert linha == {'id': 'h02', 'n': 2, 'titulo': TITULO_ES, 'duracaoS': int(round(duracao_de(pronto))),
+                         'tradicoes': ['catolico'], 'arquivo': f'es/historias/{nome}',
+                         'bytes': pronto.stat().st_size, 'sha256': sha256_de(pronto)}, linha
+        assert nome == f'h02-{linha["sha256"][:8]}.m4a'
+        assert 'nada foi enviado' in texto
+
+
+def teste_es_o_nivel_da_voz_nao_depende_do_volume_que_veio_do_kaggle():
+    with tempfile.TemporaryDirectory() as tmp:
+        pasta, narracao, musicas = episodio_es(tmp)
+        baixa = narracao.with_name('baixa.flac')
+        _ffmpeg('-i', str(narracao), '-af', 'volume=0.1', '-c:a', 'flac', str(baixa))
+        medidas = []
+        for k, voz in enumerate((narracao, baixa)):
+            saida = Path(tmp) / f'p{k}'
+            codigo, texto = preparar_es(pasta, voz, musicas, saida, OuvidoEs())
+            assert codigo == 0, texto
+            [nome] = m4a_em(saida)
+            medidas.append(potencia_em(saida / nome, 440, 3.5, 1.0) / potencia_em(saida / nome, 220, 3.5, 1.0))
+        assert abs(medidas[0] / medidas[1] - 1) < 0.25, medidas     # a mesma distância entre a voz e a trilha
+
+
+def teste_es_a_voz_gratuita_da_microsoft_nunca_entra():
+    with tempfile.TemporaryDirectory() as tmp:
+        pasta, narracao, musicas = episodio_es(tmp)
+        copia = Path(tmp) / 'kaggle' / '_audio_gratis_es.m4a'
+        copia.write_bytes((pasta / '_audio_gratis_es.m4a').read_bytes())
+        dentro = pasta / 'h02.flac'
+        for voz, trecho in ((pasta / '_audio_gratis_es.m4a', 'pasta do episódio'), (copia, 'gratuita')):
+            ouvido = OuvidoEs()
+            codigo, texto = preparar_es(pasta, voz, musicas, Path(tmp) / 'preparadas', ouvido)
+            assert codigo == 1 and trecho in texto and 'nada foi ouvido nem escrito' in texto, texto
+            assert ouvido.chamadas == [] and m4a_em(Path(tmp) / 'preparadas') == []
+        assert not dentro.exists()
+
+
+def teste_es_trilha_que_nao_e_propria_ou_que_falta_recusa():
+    for trilha, faixas, trecho in ((('lovely.mp3',), ('lovely.mp3',), 'propria-'),
+                                   (('propria-a.mp3', 'propria-c.mp3'), ('propria-a.mp3',), 'propria-c.mp3'),
+                                   ((), ('propria-a.mp3',), 'trilha_propria')):
+        with tempfile.TemporaryDirectory() as tmp:
+            pasta, narracao, musicas = episodio_es(tmp, trilha=trilha, faixas=faixas)
+            codigo, texto = preparar_es(pasta, narracao, musicas, Path(tmp) / 'preparadas', OuvidoEs())
+            assert codigo == 1 and trecho in texto, texto
+            assert m4a_em(Path(tmp) / 'preparadas') == []
+
+
+def teste_es_sem_o_titulo_em_espanhol_pede_o_titulo():
+    with tempfile.TemporaryDirectory() as tmp:
+        pasta, narracao, musicas = episodio_es(tmp, titulos=False)
+        codigo, texto = preparar_es(pasta, narracao, musicas, Path(tmp) / 'preparadas', OuvidoEs())
+        assert codigo == 1 and '--titulo' in texto, texto
+        codigo, texto = preparar_es(pasta, narracao, musicas, Path(tmp) / 'preparadas', OuvidoEs(),
+                                    '--titulo', 'Samuel de prueba')
+        assert codigo == 0 and linha_impressa(texto)['titulo'] == 'Samuel de prueba', texto
+
+
+def teste_es_prova_do_fim_recusa_a_chamada_do_sabado_e_o_fim_sem_amen():
+    for ouvido_diz, trecho in ((TEXTO_DO_FIM_ES + ' El sábado que viene hay otra historia.', 'otra historia'),
+                               ('Habla, Señor, que tu servidor escucha.', 'Amén'),
+                               (TEXTO_DO_FIM_ES + ' Buenas noches.', 'noches')):
+        with tempfile.TemporaryDirectory() as tmp:
+            pasta, narracao, musicas = episodio_es(tmp)
+            codigo, texto = preparar_es(pasta, narracao, musicas, Path(tmp) / 'preparadas',
+                                        OuvidoEs(ouvido_diz))
+            assert codigo == 1 and 'REPROVADA' in texto and trecho in texto, texto
+            assert m4a_em(Path(tmp) / 'preparadas') == []
+    assert ph.conferir_prova(TEXTO_DO_FIM_ES + ' [Música]', 'es') == []
+
+
+def teste_es_o_indice_tem_a_pasta_das_historias_em_espanhol():
+    boa = dict(historia(2), arquivo='es/historias/h02-aaaaaaaa.m4a', titulo=TITULO_ES)
+    indice = {'versao': 1, 'audios': BASE, 'historias': [boa]}
+    assert ph.conferir_indice(indice, 'es') == []
+    # o índice de uma língua não aceita o áudio da outra
+    assert any('es/historias/' in p for p in ph.conferir_indice(
+        {'versao': 1, 'audios': BASE, 'historias': [historia(2)]}, 'es'))
+    assert any('historias/' in p for p in ph.conferir_indice(indice))
+
+
+def teste_es_simular_escreve_es_historias_indice_json_e_nao_toca_no_do_portugues():
+    with tempfile.TemporaryDirectory() as tmp:
+        pasta, narracao, musicas = episodio_es(tmp)
+        midia = Path(tmp) / 'midia-simulada'
+        pt.escrever_json(midia / 'historias' / 'indice.json',
+                         {'versao': 1, 'audios': BASE, 'historias': [historia(5)]})
+        antes = (midia / 'historias' / 'indice.json').read_bytes()
+
+        def nunca(*_):
+            raise AssertionError('a simulação não lê chaves nem fala com o R2')
+
+        codigo, texto = preparar_es(pasta, narracao, musicas, Path(tmp) / 'preparadas', OuvidoEs(),
+                                    '--simular', '--midia', midia, ler_chaves=nunca, criar_cliente=nunca,
+                                    consultar=nunca)
+        assert codigo == 0, texto
+        indice = json.loads((midia / 'es' / 'historias' / 'indice.json').read_text(encoding='utf-8'))
+        assert indice == {'versao': 1, 'audios': BASE, 'historias': [linha_impressa(texto)]}, indice
+        assert (midia / 'historias' / 'indice.json').read_bytes() == antes
+
+
+def teste_es_publicar_sobe_em_es_historias_e_junta_as_historias_em_ordem():
+    with tempfile.TemporaryDirectory() as tmp:
+        pasta, narracao, musicas = episodio_es(tmp)
+        midia = Path(tmp) / 'midia'
+        outra = dict(historia(5), arquivo='es/historias/h05-bbbbbbbb.m4a')
+        pt.escrever_json(midia / 'es' / 'historias' / 'indice.json',
+                         {'versao': 1, 'audios': BASE, 'historias': [outra]})
+        cliente, urls = ClienteFalso(), []
+
+        def consultar(url):
+            urls.append(url)
+            return cliente.objetos.get(url.removeprefix(BASE), (None, None))[0]
+
+        codigo, texto = preparar_es(pasta, narracao, musicas, Path(tmp) / 'preparadas', OuvidoEs(),
+                                    '--publicar', '--midia', midia, ler_chaves=lambda c: chaves_falsas(),
+                                    criar_cliente=lambda c: cliente, consultar=consultar)
+        assert codigo == 0, texto
+        [nome] = m4a_em(Path(tmp) / 'preparadas')
+        chave = f'es/historias/{nome}'
+        sha = sha256_de(Path(tmp) / 'preparadas' / nome)
+        assert cliente.envios == [(chave, {'ContentType': 'audio/mp4', 'Metadata': {'sha256': sha}})]
+        assert cliente.apagados == [] and urls == [BASE + chave], urls
+        indice = json.loads((midia / 'es' / 'historias' / 'indice.json').read_text(encoding='utf-8'))
+        assert [h['id'] for h in indice['historias']] == ['h05', 'h02'], indice
+        assert indice['historias'][1] == linha_impressa(texto)
+        assert not (midia / 'historias' / 'indice.json').exists()
+        assert 'es/historias/indice.json' in texto
+
+
+# ---------------------------------------------------------------------------
 
 def main():
     """Roda tudo sem pytest."""
