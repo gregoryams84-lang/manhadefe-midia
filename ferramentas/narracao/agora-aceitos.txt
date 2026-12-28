@@ -2,3 +2,4 @@
 # chave do trecho | sha256 do áudio ouvido | motivo
 # A ferramenta mostra a linha pronta quando reprova. O aceite vale só para aquele áudio e aquele texto, e dispensa
 # só o ouvido (Whisper), nunca a duração. No espanhol a chave é a do texto inteiro e o sha256 é o do FLAC.
+389f0acec2bb033b | 67264b09e6139862cf23473e54444d0a4e811105e3e53bdf5af8b606313fc9c8 | conferido frase a frase com o Whisper small em 28/12: "por onde voce andar" esta dito as duas vezes; no trecho inteiro ele pula a repeticao
