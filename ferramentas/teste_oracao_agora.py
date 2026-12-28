@@ -109,8 +109,15 @@ def proibido(nome):
     return _
 
 
+def finalizar_rapido(pcm, destino):
+    """No lugar do ffmpeg (5 processos por áudio) nos testes que não são do
+    arquivo: o de verdade roda com `ffmpeg=True`."""
+    Path(destino).write_bytes(pcm)
+    return vm.segundos_de(pcm)
+
+
 @contextlib.contextmanager
-def bancada(conta=None, edge=None):
+def bancada(conta=None, edge=None, ffmpeg=False):
     """Troca todas as portas para fora. Sem `conta` e sem `edge`, chamar a
     voz (ou o saldo, ou a chave) é erro."""
     with contextlib.ExitStack() as pilha:
@@ -119,6 +126,7 @@ def bancada(conta=None, edge=None):
                 (narrar, 'saldo', conta.saldo if conta else proibido('saldo')),
                 (narrar, 'sintetizar', conta.sintetizar if conta else proibido('narrar.sintetizar')),
                 (vm, 'sintetizar_pcm', edge or proibido('voz_microsoft.sintetizar_pcm')),
+                (oa, 'finalizar', oa.finalizar if ffmpeg else finalizar_rapido),
                 (pt, 'ler_chaves_r2', proibido('ler_chaves_r2')),
                 (pt, 'criar_cliente_r2', proibido('criar_cliente_r2')),
                 (pt, 'consultar_url_publica', proibido('consultar_url_publica'))):
@@ -413,7 +421,7 @@ def teste_id_que_nao_existe_recusa():
 # ---------- o arquivo pronto e o índice ----------
 
 def teste_arquivo_aac_mono_44100_em_menos_17_lufs_e_entrada_completa():
-    with pasta() as tmp, bancada(Conta()):
+    with pasta() as tmp, bancada(Conta(), ffmpeg=True):
         app_de_mentira(tmp)
         assert rodar(comando(tmp, 'pt-catolico', '--ids', 'madrugada-01'), ouvido=Ouvido())[0] == 0
         h, = previa(tmp)['historias']
@@ -563,7 +571,7 @@ def teste_publicar_nao_leva_audio_de_texto_que_mudou():
 
 def teste_es_so_normaliza_confere_e_indexa_os_flac_do_kaggle():
     horas = [oracao('hora-dificil-05', 5, True), oracao('hora-dificil-m1', 31)]
-    with pasta() as tmp, bancada():
+    with pasta() as tmp, bancada(ffmpeg=True):
         app_de_mentira(tmp, 'es', horas, MADRUGADAS[:1])
         kaggle = tmp / 'historias'
         kaggle.mkdir()
@@ -610,6 +618,12 @@ def teste_as_janelas_do_ouvido_cortam_no_silencio():
     assert all(10 <= f % 11 <= 11 for _, f in janelas[:-1]), janelas
     # sem silêncio nenhum, fica inteiro (nunca corta uma palavra)
     assert oa.janelas_do_ouvido([(0.0, -20.0)], 66.0) == [(0.0, 66.0)]
+
+
+def teste_numero_em_algarismo_no_ouvido_espanhol():
+    # 28/12, num áudio de verdade: «Salmo veintitrés» ouvido como «Salmo 23» reprovava
+    assert [oa.extenso_es(n) for n in (2, 23, 31, 90, 100, 121)] == \
+        ['dos', 'veintitrés', 'treinta y uno', 'noventa', 'cien', 'ciento veintiuno']
 
 
 def teste_o_ouvido_ouve_por_janelas_na_lingua_certa_e_com_os_dois_modelos():

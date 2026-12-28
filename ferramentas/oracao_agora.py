@@ -389,9 +389,21 @@ def janelas_do_ouvido(niveis, total, janela=JANELA_DO_OUVIDO):
     return [*janelas, (inicio, total)]
 
 
-# O Whisper pode escrever o número pequeno em algarismo; o conferir_stt.py só
-# sabe os do português.
-_NUMEROS_ES = dict(enumerate('cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce'.split()))
+# O Whisper escreve número em algarismo («Salmo 23»); o conferir_stt.py só sabe
+# os do português, e o texto em espanhol vem por extenso.
+_ATE_29_ES = ('cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis '
+              'diecisiete dieciocho diecinueve veinte veintiuno veintidós veintitrés veinticuatro veinticinco '
+              'veintiséis veintisiete veintiocho veintinueve').split()
+_DEZENAS_ES = 'treinta cuarenta cincuenta sesenta setenta ochenta noventa'.split()
+
+
+def extenso_es(n):
+    """0 a 199 por extenso em espanhol (capítulos, versículos, idades)."""
+    if n < 30:
+        return _ATE_29_ES[n]
+    if n < 100:
+        return _DEZENAS_ES[n // 10 - 3] + (f' y {_ATE_29_ES[n % 10]}' if n % 10 else '')
+    return 'cien' if n == 100 else f'ciento {extenso_es(n - 100)}'
 
 
 class OuvidoAgora(conferir_stt.Whisper):
@@ -423,7 +435,8 @@ class OuvidoAgora(conferir_stt.Whisper):
                 falas += [s.text.strip() for s in self.modelo(nome).transcribe(str(pedaco), language=self.lingua)]
         texto = ' '.join(f for f in falas if f)
         if self.lingua == 'es':
-            texto = re.sub(r'\b\d{1,2}\b', lambda m: _NUMEROS_ES.get(int(m.group(0)), m.group(0)), texto)
+            texto = re.sub(r'\b\d{1,3}\b', lambda m: extenso_es(int(m.group(0))) if int(m.group(0)) < 200
+                           else m.group(0), texto)
         return texto
 
 
