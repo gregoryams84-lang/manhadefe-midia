@@ -177,6 +177,9 @@ LUFS = -17.0
 # finalizar leva o conjunto a -17, e o hino fica em -19.
 LUFS_DA_MONTAGEM = -23.0
 HINO_ABAIXO_DA_VOZ = 2.0
+# Some 1 ao mudar a mistura (somar, nivelar, montar, ATRASO_DO_CORO, os níveis): o
+# culto e o terço são montados de novo, com as falas que já existem.
+VERSAO_DA_MONTAGEM = 1
 FOLGA_DO_NIVEL = 1.0
 FOLGA_DA_DURACAO = 0.1
 
@@ -848,8 +851,8 @@ def _gravar_firme(destino, dados):
 class Trabalho:
     """A pasta de trabalho de uma variante e o estado dela."""
 
-    def __init__(self, pasta, variante):
-        self.pasta, self.variante = Path(pasta), variante
+    def __init__(self, pasta, variante, hinos=RAIZ / 'hinos'):
+        self.pasta, self.variante, self.hinos = Path(pasta), variante, Path(hinos)
         self.arquivo = self.pasta / 'estado.json'
         self.estado = {'versao': 1, 'variante': variante.nome, 'trechos': {}, 'textos': {}}
         if self.arquivo.exists():
@@ -868,13 +871,15 @@ class Trabalho:
         _gravar_firme(self.arquivo, (json.dumps(self.estado, ensure_ascii=False, indent=2) + '\n').encode('utf-8'))
 
     def assinatura(self, t):
-        """Muda com o texto ou com a voz: o áudio guardado deixa de valer."""
+        """Muda com o texto ou com a voz (e, na montagem, com a versão dela ou o hino): o
+        áudio guardado deixa de valer."""
         motor = MOTORES.get(self.variante.nome)
         voz = motor.identidade(t.tipo) if motor else SENHOR_A
         if t.passos:
             outras = [motor_do_trecho(x, motor).identidade(x.get('ritmo', t.tipo)) for x in t.trechos
                       if x.get('voz') or x.get('ritmo')] if motor else []
-            return _hash('montagem', voz, t.passos, *outras)
+            hinos = [[h, ph.sha256_de(a) if (a := self.hinos / f'{h}.m4a').is_file() else None] for h in t.hinos]
+            return _hash('montagem', VERSAO_DA_MONTAGEM, hinos, voz, t.passos, *outras)
         return _hash(voz, [[x['texto'], x['pausa']] for x in t.trechos])
 
     def registro(self, t):
@@ -1055,10 +1060,9 @@ class Gravador:
     pedido (só na voz paga: o POST ia sair ou saiu; com o MP3 no disco, falta só
     decodificar), gerado (falta ouvir), aprovado e reprovado."""
 
-    def __init__(self, trabalho, motor, ouvido, aceites, refazer_reprovados, repetir_incertos,
-                 hinos=RAIZ / 'hinos'):
+    def __init__(self, trabalho, motor, ouvido, aceites, refazer_reprovados, repetir_incertos):
         self.trabalho, self.motor, self.ouvido, self.aceites = trabalho, motor, ouvido, aceites
-        self.hinos = Path(hinos)
+        self.hinos = trabalho.hinos
         self.refazer_reprovados, self.repetir_incertos = refazer_reprovados, repetir_incertos
         self.trechos = trabalho.pasta / 'trechos'
         self._pagos = set()        # as chaves pedidas nesta rodada
@@ -1481,7 +1485,7 @@ def avisar_textos_antigos(midia, pasta, variante, textos):
     try:
         indice = json.loads((Path(midia) / variante.indice).read_text(encoding='utf-8-sig'))
         no_ar = {h['id']: h['sha256'] for h in indice['historias']}
-        trabalho = Trabalho(pasta, variante)
+        trabalho = Trabalho(pasta, variante, Path(midia) / 'hinos')
     except (OSError, ValueError, KeyError, TypeError):
         return
     antigos, sem_registro = [], []
@@ -1590,10 +1594,10 @@ def contar(variante, textos, trabalho, com_saldo):
         if s is None:
             print('saldo: a ElevenLabs não informou')
             return 1
-        soma = cobre = 0
+        acumulado = cobre = 0
         for t in faltam:
-            soma += custos[t.id]
-            if soma > s['restam']:
+            acumulado += custos[t.id]
+            if acumulado > s['restam']:
                 break
             cobre += 1
         print(f'saldo: restam {s["restam"]}; o saldo cobre {cobre} de {len(faltam)} textos por fazer')
@@ -1690,7 +1694,7 @@ def _gravar(args, variante, trabalho, escolhidos, todos, ouvido):
     trava = Trava(trabalho.pasta)
     try:
         # Relido com a trava na mão: outra rodada pode ter acabado agora.
-        trabalho = Trabalho(trabalho.pasta, variante)
+        trabalho = Trabalho(trabalho.pasta, variante, trabalho.hinos)
         ouvido = ouvido or OuvidoAgora(variante.lingua)
         if variante.lingua == 'es':
             fonte = Kaggle(trabalho, ouvido, aceites, args.es_audios, args.refazer_reprovados)
@@ -1698,7 +1702,7 @@ def _gravar(args, variante, trabalho, escolhidos, todos, ouvido):
         else:
             fila = [t for t in escolhidos if not trabalho.entrada(t)]
             fonte = Gravador(trabalho, MOTORES[variante.nome](args.teto), ouvido, aceites, args.refazer_reprovados,
-                             args.repetir_incertos, Path(args.midia) / 'hinos') if fila else None
+                             args.repetir_incertos) if fila else None
         if args.amostra_do_terco:
             return _gravar_amostra(trabalho, fonte, escolhidos)
         print(f'{len(escolhidos)} textos, {len(escolhidos) - len(fila)} já prontos')
@@ -1727,7 +1731,7 @@ def main(argv=None, ouvido=None, ler_chaves=None, criar_cliente=None, consultar=
     variante = VARIANTES[args.variante]
     try:
         todos = ordem(ler_textos(args.app, args.variante))
-        trabalho = Trabalho(args.trabalho or TRABALHO_PADRAO / variante.nome, variante)
+        trabalho = Trabalho(args.trabalho or TRABALHO_PADRAO / variante.nome, variante, Path(args.midia) / 'hinos')
     except (OSError, ValueError, KeyError, TypeError) as e:
         print(f'textos: {type(e).__name__}: {e}')
         return 1

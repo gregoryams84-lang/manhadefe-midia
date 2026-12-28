@@ -443,6 +443,31 @@ def teste_o_culto_inteiro_na_voz_gratis_vai_ao_indice_e_o_hino_nao_vai_ao_ouvido
         assert rodar(so_o_culto, ouvido=ouvido)[0] == 0 and pedidos == []
 
 
+def teste_hino_trocado_ou_versao_nova_da_montagem_monta_de_novo_sem_pedir_nenhuma_fala():
+    pedidos, ouvido = [], Ouvido()
+
+    def edge(texto, voz, velocidade):
+        pedidos.append(texto)
+        return fala_de(texto)
+
+    with pasta() as tmp, bancada(edge=edge):
+        app_de_mentira(tmp, 'pt-evangelico', culto=CULTO)
+        so_o_culto = comando(tmp, 'pt-evangelico', '--tipos', 'culto')
+        hino_de_mentira(tmp)
+        assert rodar(so_o_culto, ouvido=ouvido)[0] == 0 and len(pedidos) == len(ouvido.ouvidas) == 4
+        antes = previa(tmp)['historias'][0]
+        assert '1 já prontos' in rodar(so_o_culto, ouvido=ouvido)[1]
+        hino_de_mentira(tmp, segundos=3.0)
+        codigo, tela = rodar(so_o_culto, ouvido=ouvido)
+        depois = previa(tmp)['historias'][0]
+        assert codigo == 0 and '0 já prontos' in tela and 'cu-e-02: pronto' in tela, tela
+        assert depois['duracaoS'] == antes['duracaoS'] + 2 and depois['sha256'] != antes['sha256']
+        with mock.patch.object(oa, 'VERSAO_DA_MONTAGEM', 'outra'):
+            codigo, tela = rodar(so_o_culto, ouvido=ouvido)
+            assert codigo == 0 and 'cu-e-02: pronto' in tela, tela
+        assert len(pedidos) == len(ouvido.ouvidas) == 4          # nem a voz nem o ouvido outra vez
+
+
 def teste_fala_torta_no_json_recusa():
     for ruim in ({'voz': 'padre', 'texto': 'Oi.'}, {'texto': 'Oi.'}, {'voz': 'guia', 'texto': ' '}, {'pausaS': -1},
                  {'pausaS': True}, {'hino': '../x', 'vezes': 1}, {'hino': 'domingo', 'vezes': 0}, 'Oi.', {}):
