@@ -25,15 +25,31 @@ confere melhor um áudio curto.
 
 A RODADA, na ordem: Hora Difícil grátis (5, 17, 20), o resto dela, Madrugada
 1 a 16. Para cada trecho:
-  1. (voz paga) consulta o saldo; antes de começar um texto, ele tem de caber
-     inteiro; não coube: para limpo, com 3;
+  1. (voz paga) consulta o saldo e o teto da rodada (--teto); antes de começar
+     um texto, ele tem de caber inteiro; não coube: para limpo, com 3;
   2. gera, guarda o áudio no disco e só então confere — o que foi pago não se
-     perde se a máquina cair;
+     perde se a máquina cair (na voz paga, o MP3 bruto, antes de decodificar);
   3. confere a duração (o fim cortado sem aviso, a voz que travou) e as palavras
      (os dois ouvidos do Whisper local de conferir_stt.py, por janelas cortadas
      no silêncio: no áudio longo o Whisper pula e repete pedaços);
   4. reprovado: refaz até 2 vezes, cada uma passando pelo saldo. Sobrou: o texto
-     fica FORA do índice e não gasta de novo sozinho (só --refazer-reprovados).
+     fica FORA do índice e não gasta de novo sozinho (só --refazer-reprovados,
+     que nunca grava por cima das tentativas anteriores). Na voz paga, reprovar
+     de novo na MESMA palavra para o texto: é caso de ouvido humano, não de
+     pagar a terceira.
+
+A VOZ PAGA NUNCA É PEDIDA DUAS VEZES ÀS CEGAS: um só POST por tentativa. Só se
+repete o que com certeza não foi cobrado (HTTP 429, conexão que não abriu). Com a
+resposta incerta (tempo esgotado, queda no meio, HTTP 5xx) a rodada PARA e diz
+«pode ter sido cobrado». O trecho fica «pedido» no estado, gravado ANTES do POST,
+e só --repetir-incertos o pede de novo (confira antes o histórico da ElevenLabs).
+
+O ACEITE À MÃO (--aceites, padrão ferramentas/narracao/agora-aceitos.txt), para o
+trecho que o Whisper insiste em ouvir errado: uma linha
+  chave do trecho | sha256 do áudio ouvido | motivo
+A ferramenta mostra a linha pronta ao reprovar. Vale só para aquele áudio e aquele
+texto, dispensa só o Whisper, nunca a duração, e serve também ao espanhol (lá, a
+chave é a do texto e o sha é o do FLAC).
 Com todos os trechos aprovados, junta, leva a -17 LUFS e codifica em AAC mono
 32 kbps 44,1 kHz. O estado fica em <trabalho>/estado.json (escrita atômica):
 rodar de novo continua de onde parou; o texto ou a voz que mudou é refeito.
@@ -43,11 +59,15 @@ Em <trabalho> (padrão: ferramentas/agora/<variante>, com um .gitignore "*"):
   do índice, só com o que está pronto. Os áudios vão ao R2, nunca ao git.
 
 --simular (o padrão): mostra o que subiria; não sobe nada nem toca no índice do
-repositório. ATENÇÃO: simular é sobre publicar; com --gastar, a voz paga gasta.
+repositório. ATENÇÃO: simular é sobre publicar; com --gastar, a voz paga gasta
+(até --teto N caracteres por rodada, contando as refações).
 --publicar (SÓ com o "pode" do Gregory): não gera nada; mostra a lista, sobe ao
 R2 o que está pronto (nunca sobrescreve), confere cada um pela URL pública e só
 então escreve agora/indice.json (es/agora/indice.json no espanhol), mantendo as
-entradas das outras vozes. Nunca faz commit nem push.
+entradas das outras vozes. Antes, baixa o índice que está no ar e recusa se o
+local perderia alguma entrada dele. Nunca faz commit nem push.
+
+O texto que mudou depois de publicado sai no aviso «no ar com o texto antigo».
 
 O índice tem o formato do das histórias (chave "historias"; id, n, titulo,
 duracaoS, tradicoes, arquivo, bytes, sha256), com id `hd-c-05`, `md-e-01`,
@@ -55,21 +75,25 @@ duracaoS, tradicoes, arquivo, bytes, sha256), com id `hd-c-05`, `md-e-01`,
 
 Uso:
   python ferramentas/oracao_agora.py --app <repo> --variante pt-catolico --so-contar [--sem-saldo]
-  python ferramentas/oracao_agora.py --app <repo> --variante pt-catolico --ids hora-dificil-05 --gastar
+  python ferramentas/oracao_agora.py --app <repo> --variante pt-catolico --ids hora-dificil-05 --gastar --teto 5000
   python ferramentas/oracao_agora.py --app <repo> --variante pt-evangelico
   python ferramentas/oracao_agora.py --app <repo> --variante es --es-audios <saida>/kaggle/historias
   python ferramentas/oracao_agora.py --app <repo> --variante pt-evangelico --publicar    # só com o "pode"
 
-Sai com 0 (tudo feito), 3 (parou limpo por saldo, sobrou reprovado ou falta
-áudio) ou 1 (erro).
+Sai com 0 (tudo feito), 3 (parou limpo por saldo ou teto, sobrou reprovado ou
+falta áudio) ou 1 (erro).
 """
 import argparse
 import hashlib
+import http.client
 import json
+import os
 import re
 import subprocess
 import sys
 import tempfile
+import time
+import urllib.error
 import wave
 from dataclasses import dataclass
 from functools import cached_property
@@ -77,6 +101,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import conferir_servidor  # noqa: E402
 import conferir_stt  # noqa: E402
 import narrar  # noqa: E402
 import preparar_historia as ph  # noqa: E402
@@ -85,6 +110,7 @@ import voz_microsoft as vm  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parents[1]
 TRABALHO_PADRAO = RAIZ / 'ferramentas' / 'agora'
+ACEITES_PADRAO = RAIZ / 'ferramentas' / 'narracao' / 'agora-aceitos.txt'
 
 HORA_DIFICIL, MADRUGADA = 'hora-dificil', 'madrugada'
 TIPOS = {HORA_DIFICIL: 'hd', MADRUGADA: 'md'}
@@ -101,6 +127,10 @@ VELOCIDADE_MICROSOFT = {HORA_DIFICIL: vm.VELOCIDADE, MADRUGADA: '-20%'}
 REFAZER = 2                    # novas tentativas de um trecho reprovado
 CARACTERES_POR_SEGUNDO = (6.0, 24.0)   # da fala, sem as pausas
 ERROS_SEGUIDOS = 2             # da voz: depois disso, a rodada para
+TENTATIVAS_SEM_CUSTO = 5       # HTTP 429 ou conexão que não abriu
+TEMPO_DA_RESPOSTA = 300        # segundos
+# As recusas da ElevenLabs que não geram áudio nenhum (nem cobrança).
+RECUSADO_SEM_COBRAR = {400, 401, 402, 403, 404, 405, 413, 415, 422, 429}
 LUFS = -17.0
 FOLGA_DO_NIVEL = 1.0
 FOLGA_DA_DURACAO = 0.1
@@ -289,17 +319,32 @@ class SemSaldo(Exception):
     """O que falta não cabe no saldo: a parada limpa."""
 
 
+class TetoDaRodada(SemSaldo):
+    """O que falta não cabe no --teto da rodada: também é uma parada limpa."""
+
+
+class NaoCobrado(RuntimeError):
+    """O pedido com certeza não foi atendido: nada foi cobrado."""
+
+
+class RespostaIncerta(Exception):
+    """O pedido saiu e não se sabe se foi cobrado: a rodada para na hora."""
+
+
 class SaldoDesconhecido(RuntimeError):
     """A ElevenLabs não disse o saldo: sem ele, nada se gera."""
 
 
 class MotorEleven:
-    """A voz do Bispo (narrar.py), com o saldo conferido antes de cada pedido."""
-    _NA_TABELA = 'agora'       # a chave provisória em narrar.VOZES
+    """A voz do Bispo (a de narrar.py), com o saldo e o teto conferidos antes de
+    cada pedido. Não usa narrar.sintetizar, que repete sozinho o pedido sem
+    resposta: aqui isso poderia pagar o mesmo trecho até cinco vezes."""
+    paga = True
 
-    def __init__(self):
+    def __init__(self, teto):
         self._chave = narrar.chave_api()
         self._restam = None
+        self._teto, self.gastos = teto, 0
 
     @staticmethod
     def voz(tipo):
@@ -316,27 +361,88 @@ class MotorEleven:
         """O saldo de agora: o da conta ou o da última consulta menos o que esta
         rodada gastou desde então, o que for menor (a conta pode demorar a
         registrar)."""
-        s = narrar.saldo(self._chave)
+        try:
+            s = narrar.saldo(self._chave)
+        except (OSError, http.client.HTTPException, ValueError) as e:
+            raise SaldoDesconhecido(f'não deu para consultar o saldo ({type(e).__name__})') from None
         if s is None:
             raise SaldoDesconhecido('a ElevenLabs não informou o saldo (chave recusada?)')
         self._restam = s['restam'] if self._restam is None else min(s['restam'], self._restam)
         return self._restam
 
+    def _exigir_teto(self, texto):
+        if self.gastos + len(texto) > self._teto:
+            raise TetoDaRodada(f'pede {len(texto)} caracteres, e a rodada já usou {self.gastos} do teto '
+                               f'de {self._teto}')
+
     def exigir(self, texto):
+        self._exigir_teto(texto)
         restam = self.restam()
         if not cabe_no_saldo(texto, restam):
             raise SemSaldo(f'pede {len(texto)} caracteres e restam {restam}')
 
-    def gerar(self, texto, tipo):
-        # narrar.sintetizar acha a voz em narrar.VOZES pela tradição: a voz desta
-        # leitura entra na tabela só durante o pedido.
-        narrar.VOZES[self._NA_TABELA] = self.voz(tipo)
-        try:
-            audio, _ = narrar.sintetizar(self._chave, {'texto': texto, 'tradicao': self._NA_TABELA}, 'auto')
-        finally:
-            del narrar.VOZES[self._NA_TABELA]
+    def pedir(self, texto, tipo):
+        """O MP3 bruto. NaoCobrado: nada foi gerado. RespostaIncerta: pode ter sido
+        cobrado, e quem chama não repete."""
+        self._exigir_teto(texto)
+        voz, api = self.voz(tipo), urlsplit(narrar.API)
+        caminho = f'{api.path}/text-to-speech/{voz["voice_id"]}?output_format=mp3_44100_128'
+        corpo = json.dumps({'text': texto, 'model_id': narrar.MODELO, 'voice_settings': voz['voice_settings'],
+                            'apply_text_normalization': 'auto'}).encode('utf-8')
+        cabecalhos = {'xi-api-key': self._chave, 'Content-Type': 'application/json', 'Accept': 'audio/mpeg'}
+        motivo = ''
+        for tentativa in range(1, TENTATIVAS_SEM_CUSTO + 1):
+            conexao = http.client.HTTPSConnection(api.netloc, timeout=TEMPO_DA_RESPOSTA)
+            try:
+                try:
+                    conexao.connect()
+                except OSError as e:           # nada saiu daqui: pode repetir
+                    motivo = f'a conexão não abriu ({type(e).__name__}: {e})'
+                else:
+                    codigo, resposta = self._post(conexao, caminho, corpo, cabecalhos, len(texto))
+                    if codigo == 200:
+                        self._contar(texto)
+                        return resposta
+                    motivo = f'HTTP {codigo}: {resposta[:300].decode("utf-8", "replace")}'
+                    if codigo != 429:
+                        raise NaoCobrado(f'{motivo} (não foi cobrado)')
+            finally:
+                conexao.close()
+            if tentativa < TENTATIVAS_SEM_CUSTO:
+                time.sleep(15 * tentativa)
+        raise NaoCobrado(f'{motivo} (não foi cobrado)')
+
+    def _contar(self, texto):
+        self.gastos += len(texto)
         if self._restam is not None:
             self._restam -= len(texto)
+
+    @staticmethod
+    def _post(conexao, caminho, corpo, cabecalhos, caracteres):
+        """(código, corpo) de UM pedido. Tudo o que der errado depois que ele começa a
+        sair é incerto."""
+        try:
+            conexao.request('POST', caminho, body=corpo, headers=cabecalhos)
+            r = conexao.getresponse()
+            codigo = r.status
+            if codigo in RECUSADO_SEM_COBRAR:
+                try:
+                    return codigo, r.read()
+                except (OSError, http.client.HTTPException):
+                    return codigo, b''
+            dados = r.read()
+            if codigo == 200 and dados:
+                return codigo, dados
+            motivo = f'HTTP {codigo}' if codigo != 200 else 'resposta vazia'
+        except (OSError, http.client.HTTPException) as e:
+            motivo = f'{type(e).__name__}: {e}'
+        except Exception as e:  # noqa: BLE001 — só o tipo: a mensagem poderia levar o cabeçalho com a chave
+            motivo = type(e).__name__
+        raise RespostaIncerta(f'resposta incerta da ElevenLabs ({motivo}): o pedido de {caracteres} caracteres '
+                              'pode ter sido cobrado')
+
+    @staticmethod
+    def decodificar(audio):
         pcm = vm.aparar(vm.pcm_de_audio(audio))
         if not pcm:
             raise RuntimeError('a voz voltou só silêncio')
@@ -344,7 +450,11 @@ class MotorEleven:
 
 
 class MotorMicrosoft:
-    """O Antonio (voz_microsoft.py): grátis, sem chave e sem saldo."""
+    """O Antonio (voz_microsoft.py): grátis, sem chave, sem saldo e sem teto."""
+    paga = False
+
+    def __init__(self, teto=None):
+        pass
 
     @staticmethod
     def identidade(tipo):
@@ -440,15 +550,58 @@ class OuvidoAgora(conferir_stt.Whisper):
         return texto
 
 
-def conferir_audio(ouvido, arquivo, texto, segundos):
-    """[motivos] para reprovar; vazio = aprovado. A duração primeiro: é de graça."""
+DURACAO_IMPLAUSIVEL = 'duração implausível'
+
+
+def conferir_audio(ouvido, arquivo, texto, segundos, aceito=None):
+    """([motivos] para reprovar — vazio = aprovado —, {palavras em que o ouvido
+    reprovou}). A duração primeiro: é de graça, e o aceite à mão (`aceito`, o motivo
+    dele) não a dispensa; dispensa só o ouvido."""
     if not duracao_plausivel(texto, segundos):
-        return [f'duração implausível: {segundos:.1f} s para {len(vm.texto_sem_tags(texto))} caracteres']
+        return [f'{DURACAO_IMPLAUSIVEL}: {segundos:.1f} s para {len(vm.texto_sem_tags(texto))} caracteres'
+                + (' (o aceite à mão não dispensa a duração)' if aceito else '')], set()
+    if aceito:
+        print(f'  aceito à mão: {aceito}', flush=True)
+        return [], set()
     r = ouvido.avaliar(arquivo, vm.texto_sem_tags(texto))
     if r['aprovado']:
-        return []
-    return [f'esperado «{d.get("esperado")}», ouvido «{d.get("ouvido")}»' for d in r.get('diferencas') or []] \
-        or [f'semelhança de {r.get("semelhanca")}']
+        return [], set()
+    diferencas = r.get('diferencas') or []
+    palavras = {p for d in diferencas for p in (d.get('esperado') or d.get('ouvido') or '').split()}
+    return ([f'esperado «{d.get("esperado")}», ouvido «{d.get("ouvido")}»' for d in diferencas]
+            or [f'semelhança de {r.get("semelhanca")}']), palavras
+
+
+_ACEITE = re.compile(r'([0-9a-f]{16}) \| ([0-9a-f]{64}) \| (.+)', re.ASCII)
+MOTIVO_POR_ESCREVER = '<motivo>'
+
+
+class Aceites:
+    """Os áudios que alguém ouviu e aceitou: {(chave do trecho, sha): motivo}."""
+
+    def __init__(self, arquivo):
+        self.arquivo, self._motivos = Path(arquivo), {}
+        linhas = self.arquivo.read_text(encoding='utf-8-sig').splitlines() if self.arquivo.exists() else []
+        for n, linha in enumerate(map(str.strip, linhas), 1):
+            if not linha or linha.startswith('#'):
+                continue
+            m = _ACEITE.fullmatch(linha)
+            if not m or m.group(3).strip() == MOTIVO_POR_ESCREVER:
+                raise ph.Recusa(f'{self.arquivo}:{n}: esperado "chave do trecho | sha256 do áudio ouvido | motivo"')
+            self._motivos[m.group(1), m.group(2)] = m.group(3).strip()
+
+    def motivo(self, chave, arquivo):
+        """O motivo do aceite deste áudio para este trecho, ou None."""
+        if not any(c == chave for c, _ in self._motivos):
+            return None
+        return self._motivos.get((chave, ph.sha256_de(arquivo)))
+
+    def como_aceitar(self, chave, arquivo, motivos):
+        """O que dizer do reprovado; vazio se o aceite não resolve."""
+        if any(m.startswith(DURACAO_IMPLAUSIVEL) for m in motivos):
+            return ''
+        return (f'\n  se, ouvindo, o áudio está certo, acrescente a {self.arquivo} (com o motivo):\n'
+                f'  {chave} | {ph.sha256_de(arquivo)} | {MOTIVO_POR_ESCREVER}')
 
 
 # ---------------------------------------------------------------------------
@@ -457,6 +610,23 @@ def conferir_audio(ouvido, arquivo, texto, segundos):
 
 def _hash(*partes):
     return hashlib.sha256(json.dumps(partes, ensure_ascii=False, sort_keys=True).encode('utf-8')).hexdigest()
+
+
+def chave_do_trecho(identidade, texto):
+    """Muda com a voz ou com o texto (as tags de pausa incluídas): mudar esta conta
+    regravaria, e pagaria, tudo o que já existe."""
+    return _hash(identidade, texto)[:16]
+
+
+def _gravar_firme(destino, dados):
+    """Atômico e no disco de verdade (fsync): o que diz «pedido» ou o que foi pago
+    não pode sumir numa queda de energia."""
+    parcial = destino.with_name(destino.name + '.parte')
+    with open(parcial, 'wb') as f:
+        f.write(dados)
+        f.flush()
+        os.fsync(f.fileno())
+    parcial.replace(destino)
 
 
 class Trabalho:
@@ -477,7 +647,9 @@ class Trabalho:
         ph._garantir_gitignore(self.pasta)
 
     def salvar(self):
-        pt.escrever_json(self.arquivo, self.estado)
+        """O formato de pt.escrever_json, com fsync."""
+        self.arquivo.parent.mkdir(parents=True, exist_ok=True)
+        _gravar_firme(self.arquivo, (json.dumps(self.estado, ensure_ascii=False, indent=2) + '\n').encode('utf-8'))
 
     def assinatura(self, t):
         """Muda com o texto ou com a voz: o áudio guardado deixa de valer."""
@@ -504,8 +676,20 @@ class Trabalho:
         return dict(r['entrada'], titulo=t.titulo, n=t.n)     # o título pode mudar sem mudar o áudio
 
     def marcar(self, t, estado, **mais):
-        self.estado['textos'][t.id] = {'assinatura': self.assinatura(t), 'estado': estado, **mais}
+        novo = {'assinatura': self.assinatura(t), 'estado': estado, **mais}
+        audios = self.audios_de(t.id)
+        if 'entrada' in mais:
+            audios[mais['entrada']['sha256']] = novo['assinatura']
+        self.estado['textos'][t.id] = {**novo, **({'audios': audios} if audios else {})}
         self.salvar()
+
+    def audios_de(self, id_):
+        """{sha256 do áudio que já ficou pronto: a assinatura do texto dele}."""
+        r = self.estado['textos'].get(id_) or {}
+        audios = dict(r.get('audios') or {})
+        if r.get('entrada'):
+            audios.setdefault(r['entrada']['sha256'], r['assinatura'])
+        return audios
 
 
 class Trava:
@@ -528,12 +712,6 @@ class Trava:
 
     def soltar(self):
         self._f.close()
-
-
-def _escrever_wav(pcm, destino):
-    parcial = destino.with_suffix('.parte')
-    parcial.write_bytes(vm.wav_de(pcm))
-    parcial.replace(destino)
 
 
 def finalizar(pcm, destino):
@@ -591,61 +769,164 @@ def _pcm_do_wav(arquivo):
 
 
 class Gravador:
-    """Os textos em português, trecho a trecho."""
+    """Os textos em português, trecho a trecho. Os estados de um trecho: novo,
+    pedido (só na voz paga: o POST ia sair ou saiu; com o MP3 no disco, falta só
+    decodificar), gerado (falta ouvir), aprovado e reprovado."""
 
-    def __init__(self, trabalho, motor, ouvido, refazer_reprovados):
-        self.trabalho, self.motor, self.ouvido = trabalho, motor, ouvido
-        self.refazer_reprovados = refazer_reprovados
+    def __init__(self, trabalho, motor, ouvido, aceites, refazer_reprovados, repetir_incertos):
+        self.trabalho, self.motor, self.ouvido, self.aceites = trabalho, motor, ouvido, aceites
+        self.refazer_reprovados, self.repetir_incertos = refazer_reprovados, repetir_incertos
+        self.trechos = trabalho.pasta / 'trechos'
+        self._pagos = set()        # as chaves pedidas nesta rodada
 
-    def _registro(self, t, trecho):
-        chave = _hash(self.motor.identidade(t.tipo), trecho['texto'])[:16]
-        r = self.trabalho.estado['trechos'].setdefault(chave, {'texto': t.id, 'estado': 'novo', 'tentativas': 0})
-        if r['estado'] in ('gerado', 'aprovado') and not (self.trabalho.pasta / 'trechos' / r['arquivo']).exists():
-            r.update(estado='novo', tentativas=0)
+    def _mp3(self, r):
+        return self.trechos / f'{r["pedido"]}.mp3'
+
+    def _aceito(self, chave):
+        """O nome do WAV deste trecho, de qualquer tentativa, que alguém aceitou."""
+        return next((w.name for w in sorted(self.trechos.glob(f'*-{chave[:8]}-t*.wav'))
+                     if self.aceites.motivo(chave, w)), None)
+
+    def _olhar(self, t, trecho):
+        """(chave, o registro como esta rodada o vê), sem mudar o estado."""
+        chave = chave_do_trecho(self.motor.identidade(t.tipo), trecho['texto'])
+        r = dict(self.trabalho.estado['trechos'].get(chave)
+                 or {'texto': t.id, 'estado': 'novo', 'tentativas': 0})
+        if r['estado'] in ('gerado', 'aprovado') and not (self.trechos / r['arquivo']).exists():
+            r['pedido'] = Path(r['arquivo']).stem
+            if self._mp3(r).exists():          # o WAV sumiu, o que foi pago não
+                r.update(estado='pedido', tentativas=max(0, r['tentativas'] - 1))
+            else:
+                del r['pedido']
+                r.update(estado='novo', tentativas=0)
+        if r['estado'] != 'aprovado':
+            aceito = self._aceito(chave)
+            if aceito:
+                r.update(estado='gerado', arquivo=aceito)
         if r['estado'] == 'reprovado' and self.refazer_reprovados:
             r.update(estado='novo', tentativas=0)
+        if r['estado'] == 'pedido' and self.repetir_incertos and not self._mp3(r).exists():
+            r['estado'] = 'novo'
         return chave, r
 
+    def _parado(self, r):
+        """Não será tentado nesta rodada: espera uma decisão de gente."""
+        return r['estado'] == 'reprovado' or r['estado'] == 'pedido' and not self._mp3(r).exists()
+
+    def tenta(self, t):
+        return not any(self._parado(self._olhar(t, x)[1]) for x in t.trechos)
+
+    def _registro(self, t, trecho):
+        chave, r = self._olhar(t, trecho)
+        self.trabalho.estado['trechos'][chave] = r
+        return chave, r
+
+    def _nome_livre(self, base):
+        """<base>-t<N>, com N depois de toda tentativa que está no disco: nenhuma é
+        gravada por cima."""
+        usados = [int(m.group(1)) for a in self.trechos.glob(f'{base}-t*')
+                  if (m := re.fullmatch(r'.*-t(\d+)\.(?:wav|mp3)', a.name))]
+        return f'{base}-t{max(usados, default=0) + 1}'
+
+    def _pedir(self, t, trecho, chave, r, base):
+        """Paga um pedido e deixa o MP3 bruto no disco."""
+        r.update(estado='pedido', pedido=self._nome_livre(base))
+        try:
+            self.trabalho.salvar()              # ANTES do POST
+        except OSError:
+            r['estado'] = 'novo'
+            raise
+        try:
+            mp3 = self.motor.pedir(trecho['texto'], t.tipo)
+        except (NaoCobrado, SemSaldo):
+            r['estado'] = 'novo'
+            del r['pedido']
+            self.trabalho.salvar()
+            raise
+        self._pagos.add(chave)
+        try:
+            _gravar_firme(self._mp3(r), mp3)
+        except OSError as e:
+            raise RespostaIncerta(f'o áudio pago não pôde ser gravado ({e}): o pedido de {len(trecho["texto"])} '
+                                  'caracteres pode ter sido cobrado') from None
+
+    def _decodificar(self, chave, r):
+        """O PCM do MP3 pago, ou None para pedir de novo (só com --repetir-incertos)."""
+        mp3 = self._mp3(r)
+        try:
+            return self.motor.decodificar(mp3.read_bytes())
+        except RuntimeError as e:
+            if self.repetir_incertos and chave not in self._pagos:
+                return None
+            raise RuntimeError(f'{e} — o áudio pago está em {mp3} e será reaproveitado; se ele não presta, '
+                               '--repetir-incertos paga outro') from None
+
     def _trecho(self, t, k, trecho):
-        """O PCM aprovado do trecho, ou None se ele ficou reprovado."""
+        """O PCM aprovado do trecho, ou None se ele ficou parado."""
         chave, r = self._registro(t, trecho)
-        rotulo = f'{t.id} trecho {k}/{len(t.trechos)}'
+        rotulo, base = f'{t.id} trecho {k}/{len(t.trechos)}', f'{t.id}-{k}-{chave[:8]}'
         while r['estado'] != 'aprovado':
             if r['estado'] == 'reprovado':
-                print(f'{rotulo}: reprovado — {"; ".join(r["motivos"])[:400]}\n'
-                      f'  para ouvir: {self.trabalho.pasta / "trechos" / r["arquivo"]}', flush=True)
+                wav = self.trechos / r['arquivo']
+                print(f'{rotulo}: reprovado — {"; ".join(r["motivos"])[:400]}\n  para ouvir: {wav}'
+                      + (self.aceites.como_aceitar(chave, wav, r['motivos']) if wav.exists() else ''), flush=True)
                 return None
-            if r['estado'] == 'novo':
-                self.motor.exigir(trecho['texto'])
-                pcm = self.motor.gerar(trecho['texto'], t.tipo)
-                nome = f'{t.id}-{k}-{chave[:8]}-t{r["tentativas"] + 1}.wav'
-                _escrever_wav(pcm, self.trabalho.pasta / 'trechos' / nome)
-                r.update(estado='gerado', arquivo=nome, tentativas=r['tentativas'] + 1)
+            if self._parado(r):
+                print(f'{rotulo}: pedido antes e sem resposta: pode ter sido cobrado, e não repito sozinho. Confira '
+                      'o histórico da ElevenLabs; para pagar de novo, --repetir-incertos', flush=True)
+                return None
+            if r['estado'] in ('novo', 'pedido'):
+                pcm = None
+                if not self.motor.paga:
+                    pcm, nome = self.motor.gerar(trecho['texto'], t.tipo), self._nome_livre(base)
+                elif r['estado'] == 'novo':
+                    self.motor.exigir(trecho['texto'])
+                    self._pedir(t, trecho, chave, r, base)
+                if self.motor.paga:
+                    nome, pcm = r['pedido'], self._decodificar(chave, r)
+                    if pcm is None:
+                        r['estado'] = 'novo'
+                        continue
+                    del r['pedido']
+                _gravar_firme(self.trechos / f'{nome}.wav', vm.wav_de(pcm))
+                r.update(estado='gerado', arquivo=f'{nome}.wav', tentativas=r['tentativas'] + 1)
                 self.trabalho.salvar()          # antes de ouvir: o que foi pago não se perde
-            wav = self.trabalho.pasta / 'trechos' / r['arquivo']
-            segundos = vm.segundos_de(_pcm_do_wav(wav))
-            motivos = conferir_audio(self.ouvido, wav, trecho['texto'], segundos)
-            if not motivos:
-                r.update(estado='aprovado', motivos=[])
-                print(f'{rotulo}: ok ({segundos:.1f} s, tentativa {r["tentativas"]})', flush=True)
-            else:
-                r.update(estado='reprovado' if r['tentativas'] > REFAZER else 'novo', motivos=motivos)
-                if r['estado'] == 'novo':
-                    print(f'{rotulo}: tentativa {r["tentativas"]} não passou, refaço — '
-                          f'{"; ".join(motivos)[:300]}', flush=True)
+            self._ouvir(rotulo, trecho, chave, r)
             self.trabalho.salvar()
-        return _pcm_do_wav(self.trabalho.pasta / 'trechos' / r['arquivo'])
+        return _pcm_do_wav(self.trechos / r['arquivo'])
+
+    def _ouvir(self, rotulo, trecho, chave, r):
+        """gerado -> aprovado, reprovado ou novo (tentar outra vez)."""
+        wav = self.trechos / r['arquivo']
+        segundos, aceito = vm.segundos_de(_pcm_do_wav(wav)), self.aceites.motivo(chave, wav)
+        motivos, palavras = conferir_audio(self.ouvido, wav, trecho['texto'], segundos, aceito)
+        if not motivos:
+            r.update(estado='aprovado', motivos=[])
+            print(f'{rotulo}: ok ({segundos:.1f} s, tentativa {r["tentativas"]})', flush=True)
+            return
+        antes = set(r.get('palavras') or [])
+        repetida = sorted(palavras & antes) if self.motor.paga else []
+        if repetida:
+            motivos.append(f'a mesma palavra de novo ({", ".join(repetida)}): não pago outra, '
+                           'precisa de ouvido humano')
+        fim = aceito or repetida or r['tentativas'] > REFAZER
+        r.update(estado='reprovado' if fim else 'novo', motivos=motivos, palavras=sorted(antes | palavras))
+        if not fim:
+            print(f'{rotulo}: tentativa {r["tentativas"]} não passou, refaço — '
+                  f'{"; ".join(motivos)[:300]}', flush=True)
 
     def fazer(self, t):
-        """True (pronto) ou False (reprovado). SemSaldo antes de começar um texto que
-        não cabe inteiro."""
+        """True (pronto) ou False (reprovado, ou pedido sem resposta). SemSaldo antes
+        de começar um texto que não cabe inteiro."""
         registros = [self._registro(t, x)[1] for x in t.trechos]
-        # Com um trecho reprovado o texto não fica pronto: não se paga o resto dele.
-        if not any(r['estado'] == 'reprovado' for r in registros):
-            self.motor.exigir(''.join(x['texto'] for x, r in zip(t.trechos, registros) if r['estado'] == 'novo'))
+        # Com um trecho parado o texto não fica pronto: não se paga o resto dele.
+        parados = [self._parado(r) for r in registros]
+        por_gerar = ''.join(x['texto'] for x, r in zip(t.trechos, registros) if r['estado'] == 'novo')
+        if por_gerar and not any(parados):
+            self.motor.exigir(por_gerar)
         pedacos = []
         for k, trecho in sorted(enumerate(t.trechos, 1),
-                                key=lambda par: registros[par[0] - 1]['estado'] != 'reprovado'):
+                                key=lambda par: not parados[par[0] - 1]):
             pcm = self._trecho(t, k, trecho)
             if pcm is None:
                 self.trabalho.marcar(t, 'reprovado')
@@ -659,9 +940,21 @@ class Gravador:
 class Kaggle:
     """Os FLAC do senhor A: normaliza, confere e indexa. Nada é gerado aqui."""
 
-    def __init__(self, trabalho, ouvido, pasta, refazer_reprovados):
-        self.trabalho, self.ouvido, self.pasta = trabalho, ouvido, Path(pasta)
+    def __init__(self, trabalho, ouvido, aceites, pasta, refazer_reprovados):
+        self.trabalho, self.ouvido, self.aceites, self.pasta = trabalho, ouvido, aceites, Path(pasta)
         self.refazer_reprovados = refazer_reprovados
+
+    def _aceite(self, t, flac):
+        """(a chave, o motivo do aceite ou None). O texto inteiro é um áudio só."""
+        chave = self.trabalho.assinatura(t)[:16]
+        return chave, self.aceites.motivo(chave, flac)
+
+    def tenta(self, t):
+        flac, r = self.pasta / f'{t.id}.flac', self.trabalho.registro(t)
+        if not flac.exists():
+            return False
+        return not (r and r['estado'] == 'reprovado' and r.get('flac') == ph.sha256_de(flac)
+                    and not self.refazer_reprovados and not self._aceite(t, flac)[1])
 
     def ja_resolvido(self, t):
         """O áudio pronto vale enquanto o FLAC é o mesmo (ou não está na pasta)."""
@@ -673,24 +966,41 @@ class Kaggle:
         if not flac.exists():
             print(f'{t.id}: sem {flac.name} em {self.pasta}', flush=True)
             return False
-        sha, r = ph.sha256_de(flac), self.trabalho.registro(t)
-        if r and r['estado'] == 'reprovado' and r.get('flac') == sha and not self.refazer_reprovados:
-            print(f'{t.id}: reprovado (o mesmo FLAC) — {"; ".join(r["motivos"])[:400]}', flush=True)
+        sha, (chave, aceito) = ph.sha256_de(flac), self._aceite(t, flac)
+        if not self.tenta(t):
+            motivos = self.trabalho.registro(t)['motivos']
+            print(f'{t.id}: reprovado (o mesmo FLAC) — {"; ".join(motivos)[:400]}'
+                  + self.aceites.como_aceitar(chave, flac, motivos), flush=True)
             return False
         pcm = vm.pcm_de_audio(flac.read_bytes())
-        motivos = conferir_audio(self.ouvido, flac, texto_falado(t.paragrafos, t.tipo), vm.segundos_de(pcm))
+        motivos, _ = conferir_audio(self.ouvido, flac, texto_falado(t.paragrafos, t.tipo), vm.segundos_de(pcm), aceito)
         if motivos:
             print(f'{t.id}: reprovado — {"; ".join(motivos)[:400]}\n  o conserto é no Kaggle: o complemento '
-                  '(rodar_historias.py --so) e o remontar_historia.py', flush=True)
+                  '(rodar_historias.py --so) e o remontar_historia.py'
+                  + self.aceites.como_aceitar(chave, flac, motivos), flush=True)
             self.trabalho.marcar(t, 'reprovado', flac=sha, motivos=motivos)
             return False
         guardar_pronto(self.trabalho, t, pcm, flac=sha)
         return True
 
 
+def limitar(fila, n, tenta):
+    """O começo da fila até o n-ésimo texto que será tentado (os parados no caminho
+    vão junto, para aparecerem na tela, mas não contam)."""
+    if not n:
+        return fila
+    saida = []
+    for t in fila:
+        if n <= 0:
+            break
+        saida.append(t)
+        n -= tenta(t)
+    return saida
+
+
 def rodar_textos(textos, fazer):
-    """(ids por fazer, houve erro). Para no saldo; o erro de um texto não derruba os
-    outros, dois erros seguidos param a rodada."""
+    """(ids por fazer, houve erro). Para no saldo, no teto e na resposta incerta; o
+    erro de um texto não derruba os outros, dois erros seguidos param a rodada."""
     por_fazer, erro, seguidos = [], False, 0
     for i, t in enumerate(textos):
         try:
@@ -698,8 +1008,13 @@ def rodar_textos(textos, fazer):
                 por_fazer.append(t.id)
             seguidos = 0
         except SemSaldo as e:
-            print(f'{t.id}: parei antes, por saldo — {e}', flush=True)
+            print(f'{t.id}: parei antes, {"pelo teto" if isinstance(e, TetoDaRodada) else "por saldo"} — {e}',
+                  flush=True)
             return por_fazer + [x.id for x in textos[i:]], erro
+        except RespostaIncerta as e:
+            print(f'{t.id}: PAREI A RODADA — {e}. Confira o histórico da ElevenLabs; nada é repetido sozinho, '
+                  'só com --repetir-incertos', flush=True)
+            return por_fazer + [x.id for x in textos[i:]], True
         except (RuntimeError, OSError, subprocess.SubprocessError) as e:
             print(f'{t.id}: ERRO {e}', flush=True)
             por_fazer.append(t.id)
@@ -782,6 +1097,58 @@ def indice_com(antes, entradas):
             'historias': sorted(outras + entradas, key=chave)}
 
 
+def url_do_indice(variante):
+    """Onde o app lê o índice publicado."""
+    return conferir_servidor.BASE_PADRAO + variante.indice.as_posix()
+
+
+def baixar_indice_publico(url):
+    """Os bytes do índice que está no ar, ou None se ainda não há nenhum (404).
+    Qualquer outro erro sobe. O ?t= evita a cópia guardada na borda."""
+    try:
+        return conferir_servidor.baixar(f'{url}?t={int(time.time())}')
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return None
+        raise
+
+
+def perdidas_do_ar(bruto, final):
+    """Os ids que estão no índice do ar (`bruto`) e não no `final`."""
+    if bruto is None:
+        return []
+    no_ar = json.loads(bruto.decode('utf-8-sig'))
+    historias = no_ar.get('historias') if isinstance(no_ar, dict) else None
+    if not isinstance(historias, list) or not all(isinstance(h, dict) and h.get('id') for h in historias):
+        raise ph.Recusa('o índice que está no ar não tem o formato esperado')
+    return sorted({str(h['id']) for h in historias} - {h['id'] for h in final['historias']})
+
+
+def avisar_textos_antigos(midia, pasta, variante, textos):
+    """Só avisa: o que o índice deste repositório leva ao ar com um áudio de antes da
+    última mudança do texto."""
+    try:
+        indice = json.loads((Path(midia) / variante.indice).read_text(encoding='utf-8-sig'))
+        no_ar = {h['id']: h['sha256'] for h in indice['historias']}
+        trabalho = Trabalho(pasta, variante)
+    except (OSError, ValueError, KeyError, TypeError):
+        return
+    antigos, sem_registro = [], []
+    for t in textos:
+        if t.id not in no_ar:
+            continue
+        do_audio = trabalho.audios_de(t.id).get(no_ar[t.id])
+        if do_audio is None:
+            sem_registro.append(t.id)
+        elif do_audio != trabalho.assinatura(t):
+            antigos.append(t.id)
+    if antigos:
+        print(f'AVISO: no ar com o texto antigo: {", ".join(antigos)} (o texto ou a voz mudou depois de publicado)')
+    if sem_registro:
+        print(f'AVISO: no ar, mas sem registro em {trabalho.pasta} para dizer se o texto mudou: '
+              f'{", ".join(sem_registro)}')
+
+
 def mostrar_lista(verbo, trabalho, prontos):
     total = sum(e['bytes'] for e in prontos)
     print(f'{verbo} ao R2 ({pt.BALDE}): {len(prontos)} arquivo(s), {total / 1e6:.1f} MB')
@@ -789,7 +1156,7 @@ def mostrar_lista(verbo, trabalho, prontos):
         print(f'  {e["arquivo"]}  {e["bytes"]} bytes, {e["duracaoS"]} s  <- {trabalho.local(e)}')
 
 
-def publicar(args, trabalho, midia, prontos, ler_chaves, criar_cliente, consultar):
+def publicar(args, trabalho, midia, prontos, ler_chaves, criar_cliente, consultar, baixar):
     """Sobe os prontos e escreve o índice. Qualquer falha: o índice não muda (os que
     já subiram são reconhecidos na próxima vez). Devolve o código."""
     if getattr(args, 'publicar', False) is not True:
@@ -811,6 +1178,11 @@ def publicar(args, trabalho, midia, prontos, ler_chaves, criar_cliente, consulta
                       if ph.sha256_de(trabalho.local(e)) != e['sha256']]
         if problemas:
             print('índice: nada foi enviado nem escrito:\n' + '\n'.join(f'  - {p}' for p in problemas))
+            return 1
+        perdidas = perdidas_do_ar(baixar(url_do_indice(trabalho.variante)), final)
+        if perdidas:
+            print(f'índice: nada foi enviado nem escrito: estão no ar e não estão em {caminho}: '
+                  f'{", ".join(perdidas)}. Atualize este repositório (git pull) antes de publicar')
             return 1
         mostrar_lista('vão subir', trabalho, prontos)
         chaves = ler_chaves(args.r2)
@@ -873,10 +1245,17 @@ def _argumentos(argv):
     ap.add_argument('--so-contar', action='store_true', help='caracteres por texto, total e saldo; não gera')
     ap.add_argument('--sem-saldo', action='store_true', help='com --so-contar: não consulta a conta')
     ap.add_argument('--ids', help='hora-dificil-05,madrugada-01 (ou os ids dos áudios: hd-c-05,md-c-01)')
-    ap.add_argument('--limite', type=int, default=0, metavar='N', help='só os N primeiros textos por fazer')
+    ap.add_argument('--limite', type=int, default=0, metavar='N',
+                    help='só os N primeiros textos por fazer (os reprovados que não serão tentados não contam)')
     ap.add_argument('--es-audios', metavar='PASTA', help='variante es: a pasta dos FLAC do Kaggle (<id>.flac)')
     ap.add_argument('--gastar', action='store_true',
                     help='pt-catolico: autoriza gastar o saldo da ElevenLabs (só com o "pode" do Gregory)')
+    ap.add_argument('--teto', type=int, metavar='N',
+                    help='obrigatório com --gastar: o máximo de caracteres pagos na rodada, com as refações')
+    ap.add_argument('--repetir-incertos', action='store_true',
+                    help='pede (e paga) de novo o trecho que ficou sem resposta ou com áudio que não abre')
+    ap.add_argument('--aceites', default=str(ACEITES_PADRAO),
+                    help='o arquivo dos aceites à mão: chave do trecho | sha do áudio ouvido | motivo')
     ap.add_argument('--refazer-reprovados', action='store_true',
                     help='tenta de novo o que ficou reprovado (na voz paga, gasta de novo)')
     modo = ap.add_mutually_exclusive_group()
@@ -889,6 +1268,8 @@ def _argumentos(argv):
     args = ap.parse_args(argv)
     if args.so_contar and args.publicar:
         ap.error('--so-contar e --publicar: escolha um')
+    if args.gastar and (args.teto is None or args.teto <= 0):
+        ap.error('--gastar pede --teto N (N > 0): o máximo de caracteres pagos nesta rodada')
     if args.variante == 'es' and not (args.es_audios or args.so_contar or args.publicar):
         ap.error('a variante es pede --es-audios <pasta dos FLAC do Kaggle>')
     if args.es_audios and not Path(args.es_audios).is_dir():
@@ -909,9 +1290,10 @@ def _escolher(textos, ids):
 def _gravar(args, variante, trabalho, escolhidos, todos, ouvido):
     """Gera (ou, no espanhol, confere) e escreve a prévia do índice."""
     if variante.nome == 'pt-catolico' and not args.gastar:
-        print('a voz do Bispo é paga: para gerar, acrescente --gastar (só com o "pode" do Gregory); '
+        print('a voz do Bispo é paga: para gerar, acrescente --gastar --teto N (só com o "pode" do Gregory); '
               'para ver quanto custa, --so-contar')
         return 1
+    aceites = Aceites(args.aceites)
     trabalho.abrir()
     trava = Trava(trabalho.pasta)
     try:
@@ -919,13 +1301,14 @@ def _gravar(args, variante, trabalho, escolhidos, todos, ouvido):
         trabalho = Trabalho(trabalho.pasta, variante)
         ouvido = ouvido or OuvidoAgora(variante.lingua)
         if variante.lingua == 'es':
-            fonte = Kaggle(trabalho, ouvido, args.es_audios, args.refazer_reprovados)
+            fonte = Kaggle(trabalho, ouvido, aceites, args.es_audios, args.refazer_reprovados)
             fila = [t for t in escolhidos if not (trabalho.entrada(t) and fonte.ja_resolvido(t))]
         else:
             fila = [t for t in escolhidos if not trabalho.entrada(t)]
-            fonte = Gravador(trabalho, MOTORES[variante.nome](), ouvido, args.refazer_reprovados) if fila else None
+            fonte = Gravador(trabalho, MOTORES[variante.nome](args.teto), ouvido, aceites, args.refazer_reprovados,
+                             args.repetir_incertos) if fila else None
         print(f'{len(escolhidos)} textos, {len(escolhidos) - len(fila)} já prontos')
-        fila = fila[:args.limite] if args.limite else fila
+        fila = limitar(fila, args.limite, fonte.tenta) if fila else fila
         faltam, erro = rodar_textos(fila, fonte.fazer) if fila else ([], False)
         previa = indice_com(None, [e for e in map(trabalho.entrada, todos) if e])
         problemas = conferir_indice(previa, variante.lingua)
@@ -944,7 +1327,7 @@ def _gravar(args, variante, trabalho, escolhidos, todos, ouvido):
     return 1 if erro else (3 if faltam else 0)
 
 
-def main(argv=None, ouvido=None, ler_chaves=None, criar_cliente=None, consultar=None):
+def main(argv=None, ouvido=None, ler_chaves=None, criar_cliente=None, consultar=None, baixar=None):
     pt._console_tolerante()
     args = _argumentos(argv)
     variante = VARIANTES[args.variante]
@@ -956,21 +1339,25 @@ def main(argv=None, ouvido=None, ler_chaves=None, criar_cliente=None, consultar=
         return 1
     escolhidos = _escolher(todos, args.ids)
     if args.so_contar:
-        return contar(variante, escolhidos, trabalho, not args.sem_saldo)
-    if args.publicar:
+        codigo = contar(variante, escolhidos, trabalho, not args.sem_saldo)
+    elif args.publicar:
         prontos = [e for e in map(trabalho.entrada, escolhidos) if e]
         faltam = [t.id for t in escolhidos if not trabalho.entrada(t)]
         prontos = prontos[:args.limite] if args.limite else prontos
         codigo = publicar(args, trabalho, args.midia, prontos, ler_chaves or pt.ler_chaves_r2,
-                          criar_cliente or pt.criar_cliente_r2, consultar or pt.consultar_url_publica)
+                          criar_cliente or pt.criar_cliente_r2, consultar or pt.consultar_url_publica,
+                          baixar or baixar_indice_publico)
         if faltam:
             print(f'faltam {len(faltam)} (sem áudio pronto deste texto): {", ".join(faltam)}')
-        return codigo or (3 if faltam else 0)
-    try:
-        return _gravar(args, variante, trabalho, escolhidos, todos, ouvido)
-    except ph.Recusa as e:
-        print(e)
-        return 1
+        codigo = codigo or (3 if faltam else 0)
+    else:
+        try:
+            codigo = _gravar(args, variante, trabalho, escolhidos, todos, ouvido)
+        except ph.Recusa as e:
+            print(e)
+            return 1
+    avisar_textos_antigos(args.midia, trabalho.pasta, variante, todos)
+    return codigo
 
 
 if __name__ == '__main__':

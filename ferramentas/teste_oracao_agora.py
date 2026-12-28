@@ -11,6 +11,7 @@ Cada teste tem a sua pasta temporária, com um "repo do app" de mentira.
 import array
 import contextlib
 import hashlib
+import http.client
 import io
 import json
 import math
@@ -18,6 +19,7 @@ import re
 import sys
 import tempfile
 import traceback
+import urllib.request
 from pathlib import Path
 from unittest import mock
 
@@ -70,37 +72,87 @@ def app_de_mentira(raiz, variante='pt-catolico', horas=None, madrugadas=None):
     return Path(raiz) / 'app'
 
 
-class Conta:
-    """A ElevenLabs de mentira: a conta desce a cada pedido."""
+class Resposta:
+    def __init__(self, status, corpo):
+        self.status, self._corpo = status, corpo
 
-    def __init__(self, restam=10 ** 6):
+    def read(self):
+        if isinstance(self._corpo, BaseException):
+            raise self._corpo
+        return self._corpo
+
+
+class Conta:
+    """A ElevenLabs de mentira, na altura da conexão HTTP: a conta desce a cada
+    pedido atendido. `falhas`, uma por conexão, na ordem: None (atende),
+    ('abrir', erro), ('enviar', erro), ('resposta', erro), ('corpo', erro) ou
+    (código HTTP, corpo)."""
+
+    def __init__(self, restam=10 ** 6, falhas=(), audio=None):
         self.restam, self.pedidos, self.consultas = restam, [], 0
+        self.falhas, self.posts, self.conexoes = list(falhas), 0, 0
+        self.audio = audio or (lambda texto: vm.wav_de(fala_de(texto)))
+        self.antes_do_post = lambda: None
 
     def saldo(self, chave):
         self.consultas += 1
         return {'plano': 'x', 'usados': 0, 'limite': self.restam, 'restam': self.restam}
 
-    def sintetizar(self, chave, item, normalizacao):
-        assert len(item['texto']) <= self.restam, 'pediu mais do que o saldo'
-        self.restam -= len(item['texto'])
-        voz = narrar.VOZES[item['tradicao']]
-        self.pedidos.append((item['texto'], voz['voice_id'], voz['voice_settings']['speed']))
-        return vm.wav_de(fala_de(item['texto'])), 'pedido-x'
+    def conexao(self, host, **_):
+        assert host == 'api.elevenlabs.io', host
+        return Conexao(self)
+
+
+class Conexao:
+    def __init__(self, conta):
+        self.conta, self.falha = conta, None
+
+    def connect(self):
+        self.conta.conexoes += 1
+        self.falha = self.conta.falhas.pop(0) if self.conta.falhas else None
+        if self.falha and self.falha[0] == 'abrir':
+            raise self.falha[1]
+
+    def request(self, metodo, caminho, body=None, headers=None):
+        self.conta.antes_do_post()
+        assert metodo == 'POST' and headers['xi-api-key'] == 'chave-falsa'
+        self.conta.posts += 1
+        self.caminho, self.corpo = caminho, json.loads(body)
+        if self.falha and self.falha[0] == 'enviar':
+            raise self.falha[1]
+
+    def getresponse(self):
+        if self.falha:
+            tipo, valor = self.falha
+            if tipo == 'resposta':
+                raise valor
+            return Resposta(200 if tipo == 'corpo' else tipo, valor)
+        texto = self.corpo['text']
+        assert len(texto) <= self.conta.restam, 'pediu mais do que o saldo'
+        self.conta.restam -= len(texto)
+        voz = re.fullmatch(r'/v1/text-to-speech/(\w+)\?output_format=mp3_44100_128', self.caminho).group(1)
+        self.conta.pedidos.append((texto, voz, self.corpo['voice_settings']['speed']))
+        return Resposta(200, self.conta.audio(texto))
+
+    def close(self):
+        pass
 
 
 class Ouvido:
     """Aprova tudo, menos os textos que têm um dos `ruins`, e estes só as
-    primeiras `vezes`."""
+    primeiras `vezes`. Reprova sempre na mesma palavra, ou (`mudando`) cada vez
+    numa diferente."""
 
-    def __init__(self, ruins=(), vezes=99):
-        self.ruins, self.vezes, self.ouvidas = ruins, vezes, []
+    def __init__(self, ruins=(), vezes=99, mudando=False):
+        self.ruins, self.vezes, self.ouvidas, self.mudando = ruins, vezes, [], mudando
 
     def avaliar(self, arquivo, esperado):
         assert Path(arquivo).stat().st_size > 1000
         self.ouvidas.append(esperado)
         ruim = any(r in esperado for r in self.ruins) and self.ouvidas.count(esperado) <= self.vezes
+        palavra = f'palavra{len(self.ouvidas)}' if self.mudando else 'fica comigo'
         return {'aprovado': not ruim, 'semelhanca': 0.5 if ruim else 1.0,
-                'diferencas': [{'op': 'delete', 'esperado': 'fica comigo', 'ouvido': ''}] if ruim else []}
+                'diferencas': [{'op': 'delete', 'esperado': palavra, 'ouvido': ''}] if ruim else []}
 
 
 def proibido(nome):
@@ -124,7 +176,11 @@ def bancada(conta=None, edge=None, ffmpeg=False):
         for modulo, nome, falso in (
                 (narrar, 'chave_api', (lambda: 'chave-falsa') if conta else proibido('chave_api')),
                 (narrar, 'saldo', conta.saldo if conta else proibido('saldo')),
-                (narrar, 'sintetizar', conta.sintetizar if conta else proibido('narrar.sintetizar')),
+                (narrar, 'sintetizar', proibido('narrar.sintetizar')),      # ele repete o pedido sozinho
+                (http.client, 'HTTPSConnection', conta.conexao if conta else proibido('HTTPSConnection')),
+                (urllib.request, 'urlopen', proibido('urlopen')),
+                (oa.time, 'sleep', lambda s: None),
+                (oa, 'baixar_indice_publico', proibido('baixar_indice_publico')),
                 (vm, 'sintetizar_pcm', edge or proibido('voz_microsoft.sintetizar_pcm')),
                 (oa, 'finalizar', oa.finalizar if ffmpeg else finalizar_rapido),
                 (pt, 'ler_chaves_r2', proibido('ler_chaves_r2')),
@@ -143,8 +199,18 @@ def rodar(args, **portas):
 
 def comando(tmp, variante='pt-catolico', *mais, gastar=True):
     return ['--app', Path(tmp) / 'app', '--variante', variante, '--midia', Path(tmp) / 'midia',
-            '--trabalho', Path(tmp) / 'trabalho', *(['--gastar'] if gastar and variante == 'pt-catolico' else []),
-            *mais]
+            '--trabalho', Path(tmp) / 'trabalho', '--aceites', Path(tmp) / 'aceites.txt',
+            *(['--gastar'] if gastar and variante == 'pt-catolico' else []),
+            *(['--teto', 10 ** 6] if gastar and variante == 'pt-catolico' and '--teto' not in mais else []), *mais]
+
+
+def estado(tmp):
+    return json.loads((tmp / 'trabalho' / 'estado.json').read_text(encoding='utf-8'))
+
+
+def aceite(tela):
+    """(chave, sha) da linha de aceite que a ferramenta mostra."""
+    return re.search(r'([0-9a-f]{16}) \| ([0-9a-f]{64}) \| ', tela).groups()
 
 
 def recusa(funcao, *args):
@@ -227,9 +293,9 @@ def teste_duracao_plausivel_acusa_o_fim_cortado():
 def teste_a_voz_do_bispo_e_a_de_narrar_e_a_madrugada_e_mais_lenta():
     conta = Conta()
     with bancada(conta):
-        motor = oa.MotorEleven()
-        motor.gerar('Oi.', 'hora-dificil')
-        motor.gerar('Oi.', 'madrugada')
+        motor = oa.MotorEleven(100)
+        motor.pedir('Oi.', 'hora-dificil')
+        motor.pedir('Oi.', 'madrugada')
     bispo = narrar.VOZES['catolico']
     assert [p[1] for p in conta.pedidos] == [bispo['voice_id']] * 2
     assert conta.pedidos[0][2] == bispo['voice_settings']['speed'] == 0.85
@@ -333,7 +399,7 @@ def teste_texto_mudado_e_gerado_de_novo():
 
 
 def teste_trecho_reprovado_e_refeito_ate_passar():
-    conta, ouvido = Conta(), Ouvido(ruins=['dificil-05'], vezes=2)
+    conta, ouvido = Conta(), Ouvido(ruins=['dificil-05'], vezes=2, mudando=True)
     with pasta() as tmp, bancada(conta):
         app_de_mentira(tmp)
         codigo, tela = rodar(comando(tmp, 'pt-catolico', '--ids', 'hd-c-05'), ouvido=ouvido)
@@ -345,11 +411,11 @@ def teste_o_que_sobra_reprovado_fica_fora_do_indice_e_nao_gasta_de_novo():
     conta = Conta()
     with pasta() as tmp, bancada(conta):
         app_de_mentira(tmp)
-        ouvido = Ouvido(ruins=['dificil-05'])
+        ouvido = Ouvido(ruins=['dificil-05'], mudando=True)
         codigo, tela = rodar(comando(tmp, 'pt-catolico', '--limite', '2'), ouvido=ouvido)
         assert codigo == 3 and len(conta.pedidos) == 3 + 1, tela
         assert [h['id'] for h in previa(tmp)['historias']] == ['hd-c-17']
-        assert 'reprovado' in tela and 'fica comigo' in tela
+        assert 'reprovado' in tela and 'palavra3' in tela
         conta.pedidos.clear()
         assert rodar(comando(tmp, 'pt-catolico', '--ids', 'hd-c-05'), ouvido=ouvido)[0] == 3
         assert conta.pedidos == []
@@ -365,7 +431,7 @@ def teste_cada_nova_tentativa_passa_pelo_saldo():
         conta = Conta(2 * custo + 5)
         with bancada(conta):
             codigo, tela = rodar(comando(tmp, 'pt-catolico', '--ids', 'hd-c-05'),
-                                 ouvido=Ouvido(ruins=['dificil-05']))
+                                 ouvido=Ouvido(ruins=['dificil-05'], mudando=True))
         assert codigo == 3 and len(conta.pedidos) == 2 and conta.restam == 5, tela
         assert previa(tmp)['historias'] == []
 
@@ -388,25 +454,21 @@ def teste_audio_pago_nao_se_perde_se_o_ouvido_cair():
 
 
 def teste_audio_cortado_reprova_mesmo_com_o_ouvido_dizendo_sim():
-    conta = Conta()
+    conta = Conta(audio=lambda texto: vm.wav_de(tom(0.5)))
     with pasta() as tmp, bancada(conta):
         app_de_mentira(tmp)
-        with mock.patch.object(narrar, 'sintetizar', lambda c, i, n: (vm.wav_de(tom(0.5)), 'x')):
-            codigo, tela = rodar(comando(tmp, 'pt-catolico', '--ids', 'hd-c-05'), ouvido=Ouvido())
+        codigo, tela = rodar(comando(tmp, 'pt-catolico', '--ids', 'hd-c-05'), ouvido=Ouvido())
         assert codigo == 3 and previa(tmp)['historias'] == [] and 'duração' in tela
+        assert len(conta.pedidos) == 3 and not re.search(r'[0-9a-f]{64} \| ', tela)     # não há aceite para isso
 
 
 def teste_erro_da_voz_sai_com_1_e_a_chave_recusada_tambem():
-    conta = Conta()
-
-    def quebra(*a):
-        raise RuntimeError('HTTP 401: x')
-
+    conta = Conta(falhas=[(401, b'x')] * 2)
     with pasta() as tmp, bancada(conta):
         app_de_mentira(tmp)
-        with mock.patch.object(narrar, 'sintetizar', quebra):
-            codigo, tela = rodar(comando(tmp), ouvido=Ouvido())
-        assert codigo == 1 and 'HTTP 401' in tela
+        codigo, tela = rodar(comando(tmp), ouvido=Ouvido())
+        assert codigo == 1 and 'HTTP 401' in tela and conta.posts == 2
+        assert {r['estado'] for r in estado(tmp)['trechos'].values()} == {'novo'}     # recusado: não foi cobrado
         with mock.patch.object(narrar, 'saldo', lambda c: None):
             codigo, tela = rodar(comando(tmp), ouvido=Ouvido())
         assert codigo == 1 and conta.pedidos == [], tela
@@ -486,12 +548,12 @@ class R2Falso:
                                'Metadata': ExtraArgs['Metadata']}
 
 
-def portas(r2, tamanho=None):
+def portas(r2, tamanho=None, no_ar=None):
     def consultar(url):
         assert url.startswith(ph.AUDIOS_PADRAO), url
         return tamanho or r2.objetos[url[len(ph.AUDIOS_PADRAO):]]['ContentLength']
     return dict(ler_chaves=lambda caminho: pt.ChavesR2('e', 'i', 's', 'u'), criar_cliente=lambda chaves: r2,
-                consultar=consultar)
+                consultar=consultar, baixar=lambda url: no_ar)
 
 
 def teste_simular_e_o_padrao_e_nada_sobe_nem_muda_o_indice_do_repositorio():
@@ -509,7 +571,7 @@ def teste_publicar_tem_de_ser_escrito_inteiro_e_nao_combina_com_simular():
         assert '--pub' in recusa(rodar, comando(tmp, 'pt-catolico', '--pub'))
         assert 'not allowed' in recusa(rodar, comando(tmp, 'pt-catolico', '--publicar', '--simular'))
         try:
-            oa.publicar(argparse_sem_publicar(), None, None, [], None, None, None)
+            oa.publicar(argparse_sem_publicar(), None, None, [], None, None, None, None)
         except ph.Recusa:
             pass
         else:
@@ -567,6 +629,377 @@ def teste_publicar_nao_leva_audio_de_texto_que_mudou():
         assert codigo == 3 and r2.envios == []
 
 
+# ---------- a voz paga: nunca pagar duas vezes sem saber ----------
+
+SO_O_05 = ('pt-catolico', '--ids', 'hd-c-05')
+
+
+def teste_o_pedido_e_o_mesmo_de_narrar_sintetizar():
+    visto = {}
+
+    class Conexao_:
+        def __init__(self, host, **k):
+            visto['host'] = host
+
+        def connect(self):
+            pass
+
+        def request(self, metodo, caminho, body=None, headers=None):
+            visto.update(metodo=metodo, caminho=caminho, corpo=json.loads(body), headers=headers)
+
+        def getresponse(self):
+            return Resposta(200, b'mp3')
+
+        def close(self):
+            pass
+
+    pedidos = []
+
+    @contextlib.contextmanager
+    def urlopen(req, timeout):
+        pedidos.append(req)
+        yield type('R', (), {'read': lambda s: b'mp3', 'headers': {}})()
+
+    with mock.patch.object(narrar, 'chave_api', lambda: 'chave-falsa'), \
+            mock.patch.object(http.client, 'HTTPSConnection', Conexao_), \
+            mock.patch.object(urllib.request, 'urlopen', urlopen):
+        assert oa.MotorEleven(100).pedir('Olá.', 'hora-dificil') == b'mp3'
+        narrar.sintetizar('chave-falsa', {'texto': 'Olá.', 'tradicao': 'catolico'}, 'auto')
+    req, = pedidos
+    assert f'https://{visto["host"]}{visto["caminho"]}' == req.full_url and visto['metodo'] == req.method
+    assert visto['corpo'] == json.loads(req.data)
+    assert {k.lower(): v for k, v in visto['headers'].items()} == {k.lower(): v for k, v in req.header_items()}
+
+
+def teste_a_chave_do_trecho_nao_mudou():
+    # os valores de 28/12, antes desta correção: outra chave regravaria o que já existe
+    esperado = {('MotorEleven', 'hora-dificil'): '8dc8e7019fc0f4c8', ('MotorEleven', 'madrugada'): '0fcaa0b4666daa93',
+                ('MotorMicrosoft', 'hora-dificil'): '2251d00b2ff7b5d4',
+                ('MotorMicrosoft', 'madrugada'): '41b5cfab442b1406'}
+    for (motor, tipo), chave in esperado.items():
+        texto = oa.dividir(['O ar entra… e o ar sai.', 'Amém.'], tipo)[0]['texto']
+        assert oa.chave_do_trecho(getattr(oa, motor).identidade(tipo), texto) == chave
+
+
+def teste_resposta_incerta_para_a_rodada_sem_repetir_e_sem_traceback():
+    for falha in (('resposta', TimeoutError('timed out')), ('enviar', ConnectionResetError('caiu')),
+                  ('corpo', http.client.IncompleteRead(b'abc', 900)), ('corpo', ConnectionResetError('caiu')),
+                  ('resposta', http.client.RemoteDisconnected('fechou')), ('resposta', http.client.HTTPException('x')),
+                  (500, b'erro'), (503, b'erro'), (200, b'')):
+        conta = Conta(falhas=[falha])
+        with pasta() as tmp, bancada(conta):
+            app_de_mentira(tmp)
+            codigo, tela = rodar(comando(tmp), ouvido=Ouvido())
+            assert codigo == 1 and conta.posts == 1, (falha, tela)
+            assert 'pode ter sido cobrado' in tela and 'Traceback' not in tela, tela
+            assert [r['estado'] for r in estado(tmp)['trechos'].values()] == ['pedido'], falha
+
+
+def teste_so_429_e_conexao_que_nao_abriu_sao_repetidos():
+    conta = Conta(falhas=[(429, b'devagar'), ('abrir', ConnectionRefusedError('x')), ('abrir', TimeoutError('x'))])
+    with pasta() as tmp, bancada(conta):
+        app_de_mentira(tmp)
+        codigo, tela = rodar(comando(tmp, *SO_O_05), ouvido=Ouvido())
+        assert codigo == 0 and conta.conexoes == 4 and conta.posts == 2 and len(conta.pedidos) == 1, tela
+    # não abriu nunca: erro comum, nada cobrado, o trecho volta a «novo»
+    conta = Conta(falhas=[('abrir', OSError('sem rede'))] * 99)
+    with pasta() as tmp, bancada(conta):
+        app_de_mentira(tmp)
+        codigo, tela = rodar(comando(tmp, *SO_O_05), ouvido=Ouvido())
+        assert codigo == 1 and conta.posts == 0 and 'cobrado' not in tela.replace('não foi cobrado', ''), tela
+        assert [r['estado'] for r in estado(tmp)['trechos'].values()] == ['novo']
+
+
+def teste_pedido_vai_ao_estado_antes_do_post_e_nao_se_repete_sozinho():
+    conta = Conta()
+    with pasta() as tmp, bancada(conta):
+        app_de_mentira(tmp)
+
+        def morre():
+            assert [r['estado'] for r in estado(tmp)['trechos'].values()] == ['pedido']
+            raise KeyboardInterrupt
+
+        conta.antes_do_post = morre
+        try:
+            rodar(comando(tmp, *SO_O_05), ouvido=Ouvido())
+        except KeyboardInterrupt:
+            pass
+        conta.antes_do_post = lambda: None
+        codigo, tela = rodar(comando(tmp, *SO_O_05), ouvido=Ouvido())
+        assert codigo == 3 and conta.posts == 0 and '--repetir-incertos' in tela, tela
+        # nem --refazer-reprovados o repete
+        assert rodar(comando(tmp, *SO_O_05, '--refazer-reprovados'), ouvido=Ouvido())[0] == 3 and conta.posts == 0
+        codigo, tela = rodar(comando(tmp, *SO_O_05, '--repetir-incertos'), ouvido=Ouvido())
+        assert codigo == 0 and conta.posts == 1, tela
+
+
+def teste_mp3_bruto_vai_ao_disco_antes_de_decodificar_e_e_reaproveitado():
+    conta = Conta()
+    with pasta() as tmp, bancada(conta):
+        app_de_mentira(tmp)
+
+        def quebra(audio):
+            bruto, = (tmp / 'trabalho' / 'trechos').glob('*.mp3')
+            assert bruto.read_bytes() == audio
+            raise RuntimeError('ffmpeg falhou')
+
+        with mock.patch.object(vm, 'pcm_de_audio', quebra):
+            codigo, tela = rodar(comando(tmp, *SO_O_05), ouvido=Ouvido())
+        assert codigo == 1 and conta.posts == 1 and '.mp3' in tela, tela
+        codigo, tela = rodar(comando(tmp, *SO_O_05), ouvido=Ouvido())
+        assert codigo == 0 and conta.posts == 1, tela
+        # o WAV sumiu e o texto não está pronto: sai do MP3, sem pagar
+        for a in [*(tmp / 'trabalho' / 'trechos').glob('*.wav'), *(tmp / 'trabalho' / 'prontos').glob('*.m4a')]:
+            a.unlink()
+        assert rodar(comando(tmp, *SO_O_05), ouvido=Ouvido())[0] == 0 and conta.posts == 1
+
+
+def teste_mp3_que_nunca_decodifica_so_e_pago_de_novo_com_a_opcao():
+    conta = Conta(falhas=[(200, b'isto nao e audio')])
+    with pasta() as tmp, bancada(conta):
+        app_de_mentira(tmp)
+        for _ in range(2):
+            codigo, tela = rodar(comando(tmp, *SO_O_05), ouvido=Ouvido())
+            assert codigo == 1 and conta.posts == 1 and '--repetir-incertos' in tela, tela
+        conta.falhas = [(200, b'de novo nao e audio')]
+        assert rodar(comando(tmp, *SO_O_05, '--repetir-incertos'), ouvido=Ouvido())[0] == 1 and conta.posts == 2
+        assert rodar(comando(tmp, *SO_O_05, '--repetir-incertos'), ouvido=Ouvido())[0] == 0 and conta.posts == 3
+        assert len(list((tmp / 'trabalho' / 'trechos').glob('*.mp3'))) == 3
+
+
+def teste_erro_de_rede_no_saldo_para_sem_traceback_e_sem_pedir():
+    conta = Conta()
+    with pasta() as tmp, bancada(conta):
+        app_de_mentira(tmp)
+        for erro in (TimeoutError('x'), http.client.IncompleteRead(b''), ValueError('json')):
+            with mock.patch.object(narrar, 'saldo', mock.Mock(side_effect=erro)):
+                codigo, tela = rodar(comando(tmp), ouvido=Ouvido())
+            assert codigo == 1 and conta.posts == 0 and 'saldo' in tela, tela
+
+
+# ---------- o aceite à mão ----------
+
+def aceitar(tmp, chave, sha, motivo='ouvi: a palavra está lá'):
+    with open(tmp / 'aceites.txt', 'a', encoding='utf-8') as f:
+        f.write(f'# comentário\n\n{chave} | {sha} | {motivo}\n')
+
+
+def teste_mesma_palavra_na_segunda_paga_para_o_texto_e_o_aceite_resolve_sem_gastar():
+    conta, ouvido = Conta(), Ouvido(ruins=['dificil-05'])
+    with pasta() as tmp, bancada(conta):
+        app_de_mentira(tmp)
+        codigo, tela = rodar(comando(tmp, *SO_O_05), ouvido=ouvido)
+        assert codigo == 3 and conta.posts == 2 and 'mesma palavra' in tela, tela
+        chave, sha = aceite(tela)
+        wav = tmp / 'trabalho' / 'trechos' / estado(tmp)['trechos'][chave]['arquivo']
+        assert ph.sha256_de(wav) == sha and str(wav) in tela
+        # outro sha não vale
+        aceitar(tmp, chave, '0' * 64)
+        assert rodar(comando(tmp, *SO_O_05), ouvido=ouvido)[0] == 3
+        aceitar(tmp, chave, sha)
+        n = len(ouvido.ouvidas)
+        codigo, tela = rodar(comando(tmp, *SO_O_05), ouvido=ouvido)
+        assert codigo == 0 and conta.posts == 2 and len(ouvido.ouvidas) == n and 'aceito à mão' in tela, tela
+
+
+def teste_o_aceite_vale_para_uma_tentativa_anterior():
+    conta = Conta(audio=lambda texto: vm.wav_de(fala_de(texto) + vm.silencio(0.1) + tom(0.1 * (1 + conta.posts))))
+    with pasta() as tmp, bancada(conta):
+        app_de_mentira(tmp)
+        _, tela = rodar(comando(tmp, *SO_O_05), ouvido=Ouvido(ruins=['dificil-05']))
+        chave, sha = aceite(tela)
+        primeira, = (tmp / 'trabalho' / 'trechos').glob('*-t1.wav')
+        assert ph.sha256_de(primeira) != sha
+        aceitar(tmp, chave, ph.sha256_de(primeira))
+        assert rodar(comando(tmp, *SO_O_05), ouvido=Ouvido(ruins=['dificil-05']))[0] == 0 and conta.posts == 2
+        r, = estado(tmp)['trechos'].values()
+        assert r['arquivo'] == primeira.name
+
+
+def teste_o_aceite_nunca_dispensa_a_duracao_nem_faz_pagar_de_novo():
+    conta = Conta(audio=lambda texto: vm.wav_de(tom(0.5)))
+    with pasta() as tmp, bancada(conta):
+        app_de_mentira(tmp)
+        rodar(comando(tmp, *SO_O_05), ouvido=Ouvido())
+        assert conta.posts == 3
+        chave, = estado(tmp)['trechos']
+        wav = next((tmp / 'trabalho' / 'trechos').glob('*-t1.wav'))
+        aceitar(tmp, chave, ph.sha256_de(wav))
+        codigo, tela = rodar(comando(tmp, *SO_O_05), ouvido=Ouvido())
+        assert codigo == 3 and conta.posts == 3 and 'duração' in tela and previa(tmp)['historias'] == [], tela
+
+
+def teste_arquivo_de_aceites_fora_do_formato_recusa_antes_de_gastar():
+    conta = Conta()
+    for linha in ('abc', f'{"a" * 16} | {"b" * 64} |', f'{"a" * 16} | {"b" * 63} | x',
+                  f'{"a" * 16} | {"b" * 64} | <motivo>'):
+        with pasta() as tmp, bancada(conta):
+            app_de_mentira(tmp)
+            (tmp / 'aceites.txt').write_text(linha + '\n', encoding='utf-8')
+            codigo, tela = rodar(comando(tmp, *SO_O_05), ouvido=Ouvido())
+            assert codigo == 1 and conta.posts == 0 and 'aceites.txt:1' in tela, tela
+
+
+def teste_voz_gratis_continua_com_as_tres_tentativas():
+    pedidos = []
+
+    def edge(texto, voz, velocidade):
+        pedidos.append(texto)
+        return fala_de(texto)
+
+    with pasta() as tmp, bancada(edge=edge):
+        app_de_mentira(tmp, 'pt-evangelico')
+        codigo, tela = rodar(comando(tmp, 'pt-evangelico', '--ids', 'hd-e-05'), ouvido=Ouvido(ruins=['dificil-05']))
+        assert codigo == 3 and pedidos.count('Senhor, fica comigo. Amém.') == 3
+        aceitar(tmp, *aceite(tela))
+        assert rodar(comando(tmp, 'pt-evangelico', '--ids', 'hd-e-05'), ouvido=Ouvido(ruins=['dificil-05']))[0] == 0
+
+
+# ---------- o teto, o limite e o refazer ----------
+
+def teste_gastar_exige_teto():
+    with pasta() as tmp, bancada():
+        app_de_mentira(tmp)
+        sem = comando(tmp, gastar=False)
+        assert '--teto' in recusa(rodar, [*sem, '--gastar'])
+        assert '--teto' in recusa(rodar, [*sem, '--gastar', '--teto', '0'])
+
+
+def teste_a_rodada_nunca_passa_do_teto_contando_refacoes():
+    with pasta() as tmp:
+        app_de_mentira(tmp)
+        custo = next(t for t in oa.ler_textos(tmp / 'app', 'pt-catolico') if t.id == 'hd-c-05').custo
+        for teto, posts in ((custo - 1, 0), (2 * custo, 2), (3 * custo - 1, 2)):
+            conta = Conta()
+            with pasta() as outra, bancada(conta):
+                app_de_mentira(outra)
+                codigo, tela = rodar(comando(outra, *SO_O_05, '--teto', teto),
+                                     ouvido=Ouvido(ruins=['dificil-05'], mudando=True))
+                assert codigo == 3 and conta.posts == posts and 'teto' in tela, tela
+                assert 10 ** 6 - conta.restam <= teto
+        # o motor recusa sozinho, mesmo se ninguém perguntou antes
+        conta = Conta()
+        with bancada(conta):
+            motor = oa.MotorEleven(5)
+            motor.pedir('Oi.', 'hora-dificil')
+            try:
+                motor.pedir('Oi.', 'hora-dificil')
+            except oa.SemSaldo:
+                pass
+            else:
+                raise AssertionError('passou do teto')
+            assert conta.posts == 1
+
+
+def teste_refazer_reprovados_nao_grava_por_cima():
+    conta = Conta()
+    with pasta() as tmp, bancada(conta):
+        app_de_mentira(tmp)
+        rodar(comando(tmp, *SO_O_05), ouvido=Ouvido(ruins=['dificil-05'], mudando=True))
+        trechos = tmp / 'trabalho' / 'trechos'
+        antes = {a.name: (a.read_bytes(), a.stat().st_mtime_ns) for a in trechos.iterdir()}
+        assert len(antes) == 6                    # 3 MP3 e 3 WAV
+        conta.audio = lambda texto: vm.wav_de(fala_de(texto) + tom(0.2))
+        assert rodar(comando(tmp, *SO_O_05, '--refazer-reprovados'), ouvido=Ouvido())[0] == 0
+        assert all((trechos / n).read_bytes() == b and (trechos / n).stat().st_mtime_ns == m
+                   for n, (b, m) in antes.items())
+        assert len(list(trechos.iterdir())) == 8 and list(trechos.glob('*-t4.wav'))
+
+
+def teste_limite_nao_conta_o_reprovado_que_nao_sera_tentado():
+    conta = Conta()
+    with pasta() as tmp, bancada(conta):
+        app_de_mentira(tmp)
+        rodar(comando(tmp, *SO_O_05), ouvido=Ouvido(ruins=['dificil-05']))
+        conta.pedidos.clear()
+        codigo, tela = rodar(comando(tmp, 'pt-catolico', '--limite', '1'), ouvido=Ouvido())
+        assert codigo == 3 and [h['id'] for h in previa(tmp)['historias']] == ['hd-c-17'], tela
+        assert len(conta.pedidos) == 1 and 'hd-c-05' in tela[tela.index('faltam'):]
+        # com --refazer-reprovados ele volta a contar
+        rodar(comando(tmp, 'pt-catolico', '--limite', '1', '--refazer-reprovados'), ouvido=Ouvido())
+        assert [h['id'] for h in previa(tmp)['historias']] == ['hd-c-05', 'hd-c-17']
+
+
+def teste_estado_e_gravado_com_fsync_e_no_mesmo_formato():
+    ordem_, fsync, replace = [], oa.os.fsync, Path.replace
+    with pasta() as tmp:
+        trabalho = oa.Trabalho(tmp, oa.VARIANTES['pt-catolico'])
+        with mock.patch.object(oa.os, 'fsync', lambda fd: (ordem_.append('fsync'), fsync(fd))), \
+                mock.patch.object(Path, 'replace', lambda s, d: (ordem_.append('replace'), replace(s, d))[1]):
+            trabalho.salvar()
+        assert ordem_ == ['fsync', 'replace']
+        pt.escrever_json(tmp / 'outro.json', trabalho.estado)
+        assert trabalho.arquivo.read_bytes() == (tmp / 'outro.json').read_bytes()
+
+
+# ---------- o que está no ar ----------
+
+def teste_avisa_quando_o_texto_mudou_depois_de_publicado():
+    r2, frase = R2Falso(), 'no ar com o texto antigo: hd-c-05'
+    novo = [HORAS[0], oracao('hora-dificil-05', 5, True, ['Outro texto dificil-05. Amém.']), HORAS[2]]
+    with pasta() as tmp, bancada(Conta()):
+        app_de_mentira(tmp)
+        rodar(comando(tmp, 'pt-catolico', '--ids', 'hd-c-05,hd-c-17'), ouvido=Ouvido())
+        _, tela = rodar(comando(tmp, 'pt-catolico', '--publicar', gastar=False), **portas(r2))
+        assert 'texto antigo' not in tela, tela
+        app_de_mentira(tmp, horas=novo)
+        codigo, tela = rodar(comando(tmp, 'pt-catolico', '--so-contar', '--sem-saldo', gastar=False))
+        assert codigo == 0 and frase in tela and 'hd-c-17' not in tela[tela.index(frase):], tela
+        # reprovado ou já regravado, o que está no ar continua sendo o antigo
+        assert frase in rodar(comando(tmp, *SO_O_05), ouvido=Ouvido(ruins=['dificil-05']))[1]
+        assert frase in rodar(comando(tmp, *SO_O_05, '--refazer-reprovados'), ouvido=Ouvido())[1]
+        _, tela = rodar(comando(tmp, *SO_O_05, '--publicar', gastar=False), **portas(r2))
+        assert 'texto antigo' not in tela, tela
+
+
+def teste_publicar_recusa_se_o_local_perderia_o_que_esta_no_ar():
+    def entrada(id_):
+        return {'id': id_, 'n': 5, 'titulo': 'x', 'duracaoS': 9, 'tradicoes': ['evangelico'],
+                'arquivo': f'agora/{id_}-1a2b3c4d.m4a', 'bytes': 9, 'sha256': '1a2b3c4d' + '0' * 56}
+
+    no_ar = json.dumps({'versao': 1, 'audios': ph.AUDIOS_PADRAO, 'historias': [entrada('hd-e-05')]}).encode()
+    with pasta() as tmp:
+        app_de_mentira(tmp)
+        with bancada(Conta()):
+            rodar(comando(tmp, *SO_O_05), ouvido=Ouvido())
+        publicar = comando(tmp, *SO_O_05, '--publicar', gastar=False)
+        with bancada():
+            r2 = R2Falso()
+            codigo, tela = rodar(publicar, **portas(r2, no_ar=no_ar))
+            assert codigo == 1 and 'hd-e-05' in tela and r2.envios == [], tela
+            # não deu para ler o que está no ar: também recusa
+            for ruim in (b'<html>', b'[]', b'{"historias": 1}'):
+                assert rodar(publicar, **portas(r2, no_ar=ruim))[0] == 1 and r2.envios == []
+
+            def cai(url):
+                raise TimeoutError('x')
+            codigo, tela = rodar(publicar, **dict(portas(r2), baixar=cai))
+            assert codigo == 1 and r2.envios == [] and not (tmp / 'midia' / 'agora').exists(), tela
+            # com a entrada no índice local, publica
+            pt.escrever_json(tmp / 'midia' / 'agora' / 'indice.json', json.loads(no_ar))
+            codigo, tela = rodar(publicar, **portas(r2, no_ar=no_ar))
+            assert codigo == 0 and len(r2.envios) == 1, tela
+
+
+def teste_indice_publico_404_e_nada_no_ar_e_outro_erro_sobe():
+    def erro(codigo):
+        def _(url):
+            assert url.startswith('https://midia.manhadefe.com.br/es/agora/indice.json'), url
+            raise oa.urllib.error.HTTPError(url, codigo, 'x', {}, None)
+        return _
+
+    url = oa.url_do_indice(oa.VARIANTES['es'])
+    with mock.patch.object(oa.conferir_servidor, 'baixar', erro(404)):
+        assert oa.baixar_indice_publico(url) is None
+    with mock.patch.object(oa.conferir_servidor, 'baixar', erro(503)):
+        try:
+            oa.baixar_indice_publico(url)
+        except oa.urllib.error.HTTPError:
+            pass
+        else:
+            raise AssertionError('503 não é «nada no ar»')
+
+
 # ---------- o espanhol ----------
 
 def teste_es_so_normaliza_confere_e_indexa_os_flac_do_kaggle():
@@ -594,6 +1027,16 @@ def teste_es_so_normaliza_confere_e_indexa_os_flac_do_kaggle():
         n = len(ouvido.ouvidas)
         rodar(comando(tmp, 'es', '--es-audios', kaggle), ouvido=ouvido)
         assert len(ouvido.ouvidas) == n
+        # aceito à mão: a chave é a do texto, o sha é o do FLAC
+        aceitar(tmp, *aceite(tela))
+        codigo, tela = rodar(comando(tmp, 'es', '--es-audios', kaggle, '--ids', 'hd-c-05'), ouvido=ouvido)
+        assert codigo == 0 and len(ouvido.ouvidas) == n and 'aceito à mão' in tela, tela
+        # o texto mudou e o FLAC é o mesmo: o aceite não vale mais
+        app_de_mentira(tmp, 'es', [oracao('hora-dificil-05', 5, True, ['Primera frase de la dificil-05, otra.',
+                                                                       'Señor, quédate conmigo.']), horas[1]],
+                       MADRUGADAS[:1])
+        assert rodar(comando(tmp, 'es', '--es-audios', kaggle, '--ids', 'hd-c-05'), ouvido=ouvido)[0] == 3
+        app_de_mentira(tmp, 'es', horas, MADRUGADAS[:1])
         gravar(textos['hd-c-05'], vm.silencio(0.5))
         rodar(comando(tmp, 'es', '--es-audios', kaggle), ouvido=Ouvido())
         assert [x['id'] for x in previa(tmp)['historias']] == ['hd-c-05', 'hd-c-m1']

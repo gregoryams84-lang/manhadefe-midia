@@ -1,0 +1,4 @@
+# Áudios de oracao_agora.py aceitos à mão (ouvidos e decididos por gente), um por linha:
+# chave do trecho | sha256 do áudio ouvido | motivo
+# A ferramenta mostra a linha pronta quando reprova. O aceite vale só para aquele áudio e aquele texto, e dispensa
+# só o ouvido (Whisper), nunca a duração. No espanhol a chave é a do texto inteiro e o sha256 é o do FLAC.
