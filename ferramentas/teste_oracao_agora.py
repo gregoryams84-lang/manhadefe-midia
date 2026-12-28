@@ -831,6 +831,230 @@ def teste_publicar_nao_leva_audio_de_texto_que_mudou():
         assert codigo == 3 and r2.envios == []
 
 
+# ---------- o terço com o coro ----------
+
+def coro(texto):
+    return {'voz': 'coro', 'texto': texto}
+
+
+FIXAS = {'pai-nosso': [guia('Pai nosso que estais nos céus.'), coro('O pão nosso de cada dia nos dai hoje. Amém.')],
+         'ave-maria': [guia('Ave Maria, cheia de graça.'), coro('Santa Maria, Mãe de Deus. Amém.')],
+         'gloria': [guia('Glória ao Pai, e ao Filho.'), coro('Como era no princípio. Amém.')],
+         'fatima': [guia('Ó meu Jesus,'), coro('perdoai-nos, livrai-nos do fogo do inferno.')]}
+DEZENA = [{'oracao': 'pai-nosso', 'vezes': 1}, {'oracao': 'ave-maria', 'vezes': 10}, {'oracao': 'gloria', 'vezes': 1},
+          {'oracao': 'fatima', 'vezes': 1}]
+
+
+def conjunto(n):
+    return dict(oracao(f'terco-0{n}', n, n == 1), fala=[
+        guia(f'Que bom rezar com você no conjunto {n}.'), {'oracao': 'ave-maria', 'vezes': 3},
+        {'oracao': 'gloria', 'vezes': 1}, guia(f'Primeiro mistério do conjunto {n}.'), {'pausaS': 3}, *DEZENA,
+        guia(f'Segundo mistério do conjunto {n}.'), {'pausaS': 3}, *DEZENA])
+
+
+TERCOS = {'versao': 1, 'dias': [], 'fixas': FIXAS, 'oracoes': [conjunto(1), conjunto(2)]}
+FRASES = [p['texto'] for partes in FIXAS.values() for p in partes]
+
+
+def ler_terco(variante='pt-catolico', dados=TERCOS):
+    with pasta() as tmp, contextlib.redirect_stdout(io.StringIO()):
+        app_de_mentira(tmp, variante, terco=dados)
+        return [t for t in oa.ler_textos(tmp / 'app', variante) if t.tipo == 'terco']
+
+
+@contextlib.contextmanager
+def bancada_do_terco(conta, dados=TERCOS):
+    """(a pasta, os pedidos à Microsoft); o ffmpeg de verdade só na montagem."""
+    pedidos = []
+
+    def edge(texto, voz, velocidade):
+        pedidos.append((texto, voz, velocidade))
+        return fala_de(texto)
+
+    with pasta() as tmp, bancada(conta, edge=edge):
+        app_de_mentira(tmp, terco=dados)
+        yield tmp, pedidos
+
+
+SO_O_TERCO = ('pt-catolico', '--tipos', 'terco')
+
+
+def teste_o_terco_curto_sai_na_ordem_guia_coro_pausa_e_hino():
+    dados = dict(TERCOS, oracoes=[dict(conjunto(1), fala=[
+        guia('Que bom rezar com você hoje.'), {'pausaS': 3}, {'oracao': 'ave-maria', 'vezes': 2},
+        {'hino': 'domingo', 'vezes': 1}, guia('Que Deus abençoe a sua casa.')])])
+    texto, = ler_terco(dados=dados)
+    pedidos = []
+
+    def gravar(x):
+        pedidos.append(x)
+        return sinal(1500 if x.get('voz') else 1000, 2.0)
+
+    with pasta() as tmp:
+        ouvido = ouvir_sinais(oa.montar(texto, gravar, hino_de_mentira(tmp)))
+    assert [f for f, _ in ouvido] == [1000, 0, 1000, 1500, 0, 1000, 1500, 0, 200, 0, 1000], ouvido
+    pausas = [s for f, s in ouvido if not f]
+    # depois da fala, a do JSON; entre as orações, a curta; antes do hino e depois dele, a do parágrafo
+    assert abs(pausas[0] - 3) < 0.11 and all(abs(p - q) < 0.11 for p, q in zip(pausas[1:], (0.4, 0.8, 0.8))), ouvido
+    # cada gravação é pedida uma vez: 2 falas, e a Ave-Maria com 2 leituras do guia e de cada voz do coro
+    assert len(pedidos) == 2 + 2 + 2 * 3
+
+
+def teste_as_leituras_se_alternam_e_o_que_se_repete_e_gravado_uma_vez():
+    texto = ler_terco()[0]
+    ave = [p['falas'] for p in texto.passos if p.get('falas') and 'Ave Maria' in p['falas'][0]['texto']]
+    assert [f[0].get('leitura', 1) for f in ave] == [k % 4 + 1 for k in range(23)]
+    de_cada = {}
+    for x in texto.trechos:
+        if x['texto'] in FRASES:
+            de_cada.setdefault((x.get('voz'), x['texto']), []).append(x.get('leitura', 1))
+    assert de_cada[None, 'Ave Maria, cheia de graça.'] == [1, 2, 3, 4]
+    assert len([k for k in de_cada if k[1].startswith('Santa Maria')]) == 3      # as três vozes
+    assert all(v == ([1, 2, 3, 4] if 'Maria' in texto_ else [1, 2]) for (_, texto_), v in de_cada.items()), de_cada
+
+
+def teste_o_coro_soma_as_tres_vozes_no_mesmo_andamento():
+    # três vozes com andamentos diferentes: acabam juntas (mais o atraso), sem estourar
+    vozes = [sinal(1000, 2.0, 30000), sinal(1000, 2.4, 30000), sinal(1000, 2.2, 30000)]
+    soma = oa.somar(vozes)
+    assert abs(vm.segundos_de(soma) - (2.2 + 0.08)) < 0.06, vm.segundos_de(soma)
+    amostras = array.array('h', soma)
+    assert max(map(abs, amostras)) < 32000
+    # no começo só a primeira voz soa: as outras entram 40 e 80 ms depois
+    comeco, meio = (max(map(abs, amostras[int(i * vm.TAXA):int(f * vm.TAXA)])) for i, f in ((0, 0.035), (0.5, 1.5)))
+    assert 0 < comeco < meio * 0.6, (comeco, meio)
+    assert oa.somar(vozes[:1]) == vozes[0]
+
+
+def teste_as_vozes_do_coro_sao_as_tres_da_microsoft_e_o_guia_e_o_bispo():
+    conta, ouvido = Conta(), Ouvido()
+    with bancada_do_terco(conta) as (tmp, pedidos):
+        codigo, tela = rodar(comando(tmp, *SO_O_TERCO), ouvido=ouvido)
+        assert codigo == 0, tela
+        assert [h['id'] for h in previa(tmp)['historias']] == ['tc-c-01', 'tc-c-02']
+        santa = [p for p in pedidos if p[0].startswith('Santa Maria')]
+        assert {v: sum(p[1] == v for p in santa) for v in {p[1] for p in santa}} == dict.fromkeys(
+            ('pt-BR-AntonioNeural', 'pt-BR-FranciscaNeural', 'pt-BR-ThalitaMultilingualNeural'), 4)
+        # a Microsoft repete o mesmo áudio para o mesmo pedido: as leituras mudam no andamento
+        assert len({p[2] for p in santa}) == 4
+        guia_ = [p[0] for p in conta.pedidos]
+        assert guia_.count('Ave Maria, cheia de graça.') == 4 and guia_.count('Ó meu Jesus,') == 2
+        assert not any(t.startswith('Santa Maria') for t in guia_)       # o coro nunca é pago
+        assert len(guia_) == (4 + 2 * 3) + 2 * 3                         # as fixas uma vez, e 3 falas por conjunto
+        # cada gravação passou pelo ouvido, uma vez
+        assert len(ouvido.ouvidas) == len(conta.pedidos) + len(pedidos)
+        # as orações vão mais ligeiras do que as falas
+        assert {p[2] for p in conta.pedidos if p[0].startswith('Ave')} == {1.0}
+        assert {p[2] for p in conta.pedidos if p[0].startswith('Que bom')} == {0.85}
+
+
+def teste_saldo_que_acaba_no_meio_do_terco_para_limpo_e_nao_paga_de_novo():
+    so_o_1 = ('pt-catolico', '--ids', 'terco-01')
+    conta = Conta()
+    with bancada_do_terco(conta) as (tmp, pedidos):
+        def saldo(chave):                 # cobria o terço inteiro; a meio, outra tarefa gastou o resto
+            conta.restam = 3 if conta.posts == 5 else 10 ** 6
+            return {'restam': conta.restam}
+
+        with mock.patch.object(narrar, 'saldo', saldo):
+            codigo, tela = rodar(comando(tmp, *so_o_1), ouvido=Ouvido())
+        assert codigo == 3 and 'por saldo' in tela and conta.posts == 5, tela
+        assert previa(tmp)['historias'] == []
+        conta.restam, antes = 10 ** 6, len(pedidos)
+        assert rodar(comando(tmp, *so_o_1), ouvido=Ouvido())[0] == 0
+        esperado = [x for x in ler_terco()[0].trechos]
+        assert conta.posts == sum(not x.get('voz') for x in esperado)
+        assert len(pedidos) == sum(bool(x.get('voz')) for x in esperado) and antes < len(pedidos)
+
+
+def teste_terco_no_so_contar_nao_conta_o_coro_nem_as_fixas_duas_vezes():
+    conta = Conta()
+    with bancada_do_terco(conta) as (tmp, _):
+        _, tela = rodar(comando(tmp, *SO_O_TERCO, '--so-contar', '--sem-saldo', gastar=False))
+        total = int(re.search(r'Terço: 2 textos, (\d+) caracteres', tela).group(1))
+        assert rodar(comando(tmp, *SO_O_TERCO), ouvido=Ouvido())[0] == 0
+        assert total == sum(len(p[0]) for p in conta.pedidos), tela
+
+
+def teste_amostra_do_terco_e_uma_dezena_e_o_terco_aproveita_o_que_ela_gravou():
+    conta = Conta()
+    with bancada_do_terco(conta) as (tmp, pedidos):
+        amostra = (*SO_O_TERCO[:1], '--amostra-do-terco')
+        assert '--gastar' in rodar(comando(tmp, *amostra, gastar=False), ouvido=Ouvido())[1] and conta.posts == 0
+        codigo, tela = rodar(comando(tmp, *amostra, '--so-contar', '--sem-saldo', gastar=False))
+        custo = int(re.search(r'total: 1 textos, (\d+) caracteres', tela).group(1))
+        codigo, tela = rodar(comando(tmp, *amostra), ouvido=Ouvido())
+        assert codigo == 0, tela
+        arquivo, = (tmp / 'trabalho' / 'amostra').iterdir()
+        assert arquivo.suffix == '.m4a' and str(arquivo) in tela
+        falas = [p[0] for p in conta.pedidos]
+        assert custo == sum(map(len, falas))
+        assert falas[0] == 'Primeiro mistério do conjunto 1.' and not any('Segundo' in f for f in falas)
+        assert falas.count('Ave Maria, cheia de graça.') == 4 and falas.count('Pai nosso que estais nos céus.') == 1
+        # não entra no estado como terço pronto, nem no índice
+        assert estado(tmp)['textos'] == {} and not (tmp / 'trabalho' / 'indice.json').exists()
+        assert rodar(comando(tmp, 'pt-catolico', '--ids', 'terco-01'), ouvido=Ouvido())[0] == 0
+        falas = [p[0] for p in conta.pedidos]
+        assert falas.count('Ave Maria, cheia de graça.') == 4 and falas.count('Primeiro mistério do conjunto 1.') == 1
+        assert '--amostra-do-terco' in recusa(rodar, comando(tmp, *amostra, '--publicar', gastar=False))
+    with pasta() as tmp, bancada():
+        app_de_mentira(tmp, 'pt-evangelico')
+        assert 'terço' in recusa(rodar, comando(tmp, 'pt-evangelico', '--amostra-do-terco'))
+
+
+def teste_terco_torto_no_json_recusa():
+    for dados in (dict(TERCOS, fixas={}), dict(TERCOS, fixas=dict(FIXAS, gloria=[])),
+                  dict(TERCOS, fixas=dict(FIXAS, gloria=[{'voz': 'padre', 'texto': 'x'}])),
+                  dict(TERCOS, oracoes=[dict(conjunto(1), fala=[guia('Oi.'), {'oracao': 'gloria', 'vezes': 0}])])):
+        try:
+            ler_terco(dados=dados)
+        except ValueError as e:
+            assert 'terco-01' in str(e), e
+        else:
+            raise AssertionError(dados)
+
+
+def teste_es_o_terco_e_um_flac_por_fala_na_voz_do_senhor_a():
+    with pasta() as tmp, bancada():
+        app_de_mentira(tmp, 'es', terco=TERCOS)
+        kaggle = tmp / 'historias'
+        kaggle.mkdir()
+        t = ler_terco('es')[0]
+        assert not any(x.get('voz') for x in t.trechos) and len(t.trechos) == 3 + 2 * 4 + 6 * 2
+        nomes = [oa.nome_da_fala(x) for x in t.trechos]
+        assert len(set(nomes)) == len(nomes) and all(re.fullmatch(r'tc-c-[0-9a-f]{10}-[1-4]', n) for n in nomes)
+
+        # o mesmo nome que o narracao_es.py dá (o teste de lá tem a mesma conta)
+        assert oa.nome_da_fala({'texto': '¡Dios te salve, María!'}) == 'tc-c-2f1ceaf741-1'
+
+        def gravar(x, borda=0.4):
+            som = vm.silencio(borda) + fala_de(x['texto']) + vm.silencio(borda)
+            vm._ffmpeg(['-y', '-f', 's16le', '-ac', '1', '-ar', str(vm.TAXA), '-i', '-',
+                        str(kaggle / f'{oa.nome_da_fala(x)}.flac')], som)
+
+        for x in t.trechos[1:]:
+            gravar(x)
+        so_o_1 = comando(tmp, 'es', '--es-audios', kaggle, '--ids', 'terco-01')
+        ouvido = Ouvido(ruins=['Segundo mistério'])
+        codigo, tela = rodar(so_o_1, ouvido=ouvido)
+        assert codigo == 3 and f'{nomes[0]}.flac' in tela and ouvido.ouvidas == [], tela     # falta um: nem ouve
+        gravar(t.trechos[0])
+        codigo, tela = rodar(so_o_1, ouvido=ouvido)
+        assert codigo == 3 and 'Segundo mistério' in tela and len(ouvido.ouvidas) == len(nomes), tela
+        # de novo: o que já passou não é ouvido outra vez, nem o reprovado com o mesmo FLAC
+        assert rodar(so_o_1, ouvido=ouvido)[0] == 3 and len(ouvido.ouvidas) == len(nomes)
+        aceitar(tmp, *aceite(tela))
+        codigo, tela = rodar(so_o_1, ouvido=ouvido)
+        assert codigo == 0 and len(ouvido.ouvidas) == len(nomes), tela
+        h, = previa(tmp)['historias']
+        assert h['id'] == 'tc-c-01' and oa.conferir_indice(previa(tmp), 'es') == []
+        # pronto: não refaz, até uma das falas mudar
+        n = len(ouvido.ouvidas)
+        assert '1 já prontos' in rodar(so_o_1, ouvido=ouvido)[1]
+        gravar(t.trechos[0], 0.7)
+        assert rodar(so_o_1, ouvido=ouvido)[0] == 0 and len(ouvido.ouvidas) == n + 1
+
+
 # ---------- a voz paga: nunca pagar duas vezes sem saber ----------
 
 SO_O_05 = ('pt-catolico', '--ids', 'hd-c-05')
@@ -1325,7 +1549,12 @@ def teste_os_textos_de_verdade_do_app():
         quantos = {tipo: sum(t.tipo == tipo for t in textos) for tipo in oa.TIPOS}
         assert (quantos['hora-dificil'], quantos['madrugada'], quantos['luto']) == (30, 16, 33), quantos
         assert quantos['novena'] == (42 if sabor.letra == 'e' else 54), quantos
-        assert quantos['culto'] == (7 if sabor.letra == 'e' else 0), quantos
+        assert (quantos['culto'], quantos['terco']) == ((7, 0) if sabor.letra == 'e' else (0, 4)), quantos
+        for t in textos:
+            if t.tipo == 'terco':
+                ave = [p for p in t.passos if p.get('falas') and p['falas'][0]['texto'].startswith(
+                    'Ave Maria' if sabor.lingua == 'pt' else 'Dios te salve, María')]
+                assert len(ave) == 53, t.id
         for t in textos:
             assert oa._ID.fullmatch(t.id) and t.letra == sabor.letra and oa._numero(t.id) == t.n
             falado = ' '.join(x['texto'] for x in t.trechos)
