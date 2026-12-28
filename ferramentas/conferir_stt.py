@@ -363,7 +363,8 @@ class Whisper:
         if nome not in self._modelos:
             from pywhispercpp.model import Model
             self._modelos[nome] = Model(str(self.pasta / f'ggml-{nome}.bin'),
-                                        n_threads=max(1, (os.cpu_count() or 4) - 2),
+                                        n_threads=int(os.environ.get('WHISPER_THREADS')
+                                                      or max(1, (os.cpu_count() or 4) - 2)),
                                         print_realtime=False, print_progress=False)
         return self._modelos[nome]
 
