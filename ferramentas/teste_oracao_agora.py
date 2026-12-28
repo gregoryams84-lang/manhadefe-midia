@@ -60,7 +60,29 @@ MADRUGADAS = [oracao('madrugada-01', 1, True, ['Respire. O ar entra… e o ar sa
               oracao('madrugada-02', 2)]
 
 
-def app_de_mentira(raiz, variante='pt-catolico', horas=None, madrugadas=None):
+NOVENAS = {'versao': 1, 'novenas': [
+    {'causa': 1, 'titulo': 'Novena por um emprego', 'cartao': 'x',
+     'dias': [oracao('novena-11', 11, True), oracao('novena-12', 12)]},
+    {'causa': 2, 'titulo': 'Novena pela saúde', 'cartao': 'x', 'dias': [oracao('novena-21', 21, True)]}]}
+LUTO = {'versao': 1, 'oracoes': [oracao('luto-01', 1, True), oracao('luto-04', 4)]}
+MARCOS = {'versao': 1, 'oracoes': [oracao('marcos-03', 3, texto=[
+    '## Leitura', 'Jesus foi à beira do mar.', '## O que isso quer dizer', 'Deus chama. Amém.'])]}
+
+
+def guia(texto):
+    return {'voz': 'guia', 'texto': texto}
+
+
+CULTO = {'versao': 1, 'dias': [{'dia': 1, 'gratis': True, 'oracao': 'culto-02'}], 'oracoes': [
+    dict(oracao('culto-02', 2, True, ['## Acolhida', 'Boa segunda-feira para você.', 'Letra do hino']),
+         fala=[guia('Boa segunda-feira para você.'), guia('Vamos orar com calma agora.'), {'pausaS': 4},
+               guia('Vamos ouvir um hino.'), {'hino': 'domingo', 'vezes': 2},
+               guia('Em nome de Jesus. Amém.')])]}
+TIPOS_NOVOS = {'novena': NOVENAS, 'luto': LUTO, 'marcos': MARCOS}
+
+
+def app_de_mentira(raiz, variante='pt-catolico', horas=None, madrugadas=None, **outros):
+    """`outros`: o conteúdo dos outros JSON pelo nome (novena, luto, marcos, terco, culto)."""
     pasta = Path(raiz) / 'app' / oa.VARIANTES[variante].textos
     pasta.mkdir(parents=True, exist_ok=True)
     horas = HORAS if horas is None else horas
@@ -69,6 +91,8 @@ def app_de_mentira(raiz, variante='pt-catolico', horas=None, madrugadas=None):
         {'titulo': 'Grupo A', 'oracoes': horas[:1]}, {'titulo': 'Grupo B', 'oracoes': horas[1:]}]}),
         encoding='utf-8')
     (pasta / 'madrugada.json').write_text(json.dumps({'versao': 1, 'oracoes': madrugadas}), encoding='utf-8')
+    for nome, dados in outros.items():
+        (pasta / f'{nome}.json').write_text(json.dumps(dados), encoding='utf-8')
     return Path(raiz) / 'app'
 
 
@@ -255,12 +279,179 @@ def teste_nao_sobra_reticencias_nem_pausa_dobrada_nem_pontuacao_solta():
                      'com Deus'), texto
 
 
-def teste_ordem_gratis_primeiro_depois_a_hora_dificil_e_a_madrugada():
+def teste_ordem_todos_os_gratis_primeiro_e_depois_por_tipo_e_numero():
     ids = [('hora-dificil-m1', 31), ('madrugada-02', 2), ('hora-dificil-20', 20), ('hora-dificil-01', 1),
            ('madrugada-01', 1), ('hora-dificil-17', 17), ('hora-dificil-06', 6), ('hora-dificil-05', 5)]
     textos = [oa.Texto.do_json(oracao(i, n, n in (5, 17, 20) or i == 'madrugada-01'), 'c') for i, n in ids]
-    assert [t.id for t in oa.ordem(textos)] == ['hd-c-05', 'hd-c-17', 'hd-c-20', 'hd-c-01', 'hd-c-06',
-                                                'hd-c-m1', 'md-c-01', 'md-c-02']
+    assert [t.id for t in oa.ordem(textos)] == ['hd-c-05', 'hd-c-17', 'hd-c-20', 'md-c-01', 'hd-c-01', 'hd-c-06',
+                                                'hd-c-m1', 'md-c-02']
+    # os sete tipos, embaralhados: os grátis na frente e, em cada parte, a mesma ordem dos tipos
+    tipos = ['culto', 'terco', 'marcos', 'luto', 'novena', 'madrugada', 'hora-dificil']
+    textos = [oa.Texto.do_json(oracao(f'{t}-0{n}', n, n == 2), 'c') for t in tipos for n in (2, 1)]
+    prefixos = ['hd', 'md', 'nv', 'lt', 'mc', 'tc', 'cu']
+    assert [t.id for t in oa.ordem(textos)] == [f'{p}-c-02' for p in prefixos] + [f'{p}-c-01' for p in prefixos]
+
+
+def teste_subtitulo_nunca_e_falado_e_vira_pausa_de_2_s():
+    texto = MARCOS['oracoes'][0]['texto']
+    assert oa.texto_falado(texto, 'marcos') == 'Jesus foi à beira do mar.<break time="2.0s"/>Deus chama. Amém.'
+    # reticências antes do subtítulo: vale a pausa maior; subtítulo no fim não deixa pausa pendurada
+    assert oa.texto_falado(['Um…', '## Dois', 'Três.', '## Quatro'], 'marcos') == 'Um<break time="2.0s"/>Três.'
+    # nem quando o texto é cortado bem no subtítulo
+    longo = ['## Leitura', *['a' * 280 + '.'] * 4, '## Depois', *['b' * 280 + '.'] * 4]
+    trechos = oa.dividir(longo, 'marcos')
+    assert len(trechos) == 2 and '#' not in str(trechos) and 'Depois' not in str(trechos)
+    assert [t['pausa'] for t in trechos] == [2.0, 0] and trechos[1]['texto'].startswith('bbb')
+
+
+def teste_o_luto_e_mais_lento_que_a_hora_dificil_e_os_outros_vao_no_ritmo_dela():
+    bispo = oa.MotorEleven.voz('hora-dificil')['voice_settings']['speed']
+    madrugada = oa.MotorEleven.voz('madrugada')['voice_settings']['speed']
+    assert madrugada < oa.MotorEleven.voz('luto')['voice_settings']['speed'] < bispo
+    assert oa.MotorMicrosoft.identidade('luto')[2] == '-18%'
+    for tipo in ('novena', 'marcos', 'culto'):
+        assert oa.MotorEleven.identidade(tipo) == oa.MotorEleven.identidade('hora-dificil')
+        assert oa.MotorMicrosoft.identidade(tipo) == oa.MotorMicrosoft.identidade('hora-dificil')
+
+
+def teste_le_os_formatos_do_app_e_diz_o_que_pulou():
+    with pasta() as tmp:
+        app_de_mentira(tmp, **TIPOS_NOVOS)
+        app_de_mentira(tmp, 'pt-evangelico', culto=CULTO, novena=NOVENAS)
+        tela = io.StringIO()
+        with contextlib.redirect_stdout(tela):
+            textos = oa.ler_textos(tmp / 'app', 'pt-catolico')
+        assert [t.id for t in textos if t.tipo not in ('hora-dificil', 'madrugada')] == \
+            ['nv-c-11', 'nv-c-12', 'nv-c-21', 'lt-c-01', 'lt-c-04', 'mc-c-03']
+        assert 'culto.json' in tela.getvalue() and 'terco.json' in tela.getvalue(), tela.getvalue()
+        assert 'luto.json' not in tela.getvalue()
+        tela = io.StringIO()
+        with contextlib.redirect_stdout(tela):
+            textos = oa.ler_textos(tmp / 'app', 'pt-evangelico')
+        assert [t.id for t in textos][-1] == 'cu-e-02' and 'nv-e-12' in [t.id for t in textos]
+        assert all(f'{n}.json' in tela.getvalue() for n in ('luto', 'marcos', 'terco')), tela.getvalue()
+        # sem a Hora Difícil, a pasta é que está errada: não é um item a pular
+        (tmp / 'app' / oa.VARIANTES['pt-catolico'].textos / 'hora-dificil.json').unlink()
+        try:
+            oa.ler_textos(tmp / 'app', 'pt-catolico')
+        except FileNotFoundError:
+            pass
+        else:
+            raise AssertionError('devia ter recusado')
+
+
+def teste_tipos_escolhe_e_soma_se_aos_ids():
+    with pasta() as tmp, bancada():
+        app_de_mentira(tmp, **TIPOS_NOVOS)
+
+        def ids(*mais):
+            _, tela = rodar(comando(tmp, 'pt-catolico', '--so-contar', '--sem-saldo', *mais, gastar=False))
+            return re.findall(r'^(\w\w-c-\d\d) ', tela, re.M)
+
+        assert ids('--tipos', 'luto,novena') == ['nv-c-11', 'nv-c-21', 'lt-c-01', 'nv-c-12', 'lt-c-04']
+        assert ids('--tipos', 'biblia') == ids('--tipos', 'marcos') == ['mc-c-03']
+        assert ids('--tipos', 'biblia', '--ids', 'hd-c-05') == ['hd-c-05', 'mc-c-03']
+        for ruim in ('novenas', 'culto'):            # não existe; não há nesta variante
+            assert ruim in recusa(rodar, comando(tmp, 'pt-catolico', '--so-contar', '--tipos', ruim, gastar=False))
+
+
+def teste_so_contar_separa_gratis_e_resto_por_tipo():
+    with pasta() as tmp, bancada():
+        app_de_mentira(tmp, **TIPOS_NOVOS)
+        _, tela = rodar(comando(tmp, 'pt-catolico', '--so-contar', '--sem-saldo', gastar=False))
+        custo = {t.id: t.custo for t in oa.ler_textos(tmp / 'app', 'pt-catolico')}
+        gratis = custo['nv-c-11'] + custo['nv-c-21']
+        assert (f'Novena: 3 textos, {gratis + custo["nv-c-12"]} caracteres (grátis: 2 textos, {gratis}; '
+                f'resto: 1 textos, {custo["nv-c-12"]})') in tela, tela
+        assert 'Bíblia: 1 textos' in tela and 'grátis: 0 textos, 0' in tela and 'Culto' not in tela
+
+
+def teste_fala_curta_nao_e_reprovada_por_ser_dita_devagar():
+    assert oa.duracao_plausivel('Ó meu Jesus,', 2.8)          # 4 caracteres por segundo
+    assert oa.duracao_plausivel('Amém.', 1.2)
+    assert not oa.duracao_plausivel('Ó meu Jesus,', 0.3)      # cortou
+    assert not oa.duracao_plausivel('Ó meu Jesus,', 9.0)      # travou
+    assert not oa.duracao_plausivel('Ó meu Jesus, perdoai-nos.', 8.0)
+
+
+# ---------- a montagem (os textos com «fala») ----------
+
+def sinal(frequencia, segundos, volume=6000):
+    """PCM de um tom puro, sem borda."""
+    return array.array('h', [int(volume * math.sin(2 * math.pi * frequencia * i / vm.TAXA))
+                             for i in range(int(segundos * vm.TAXA))]).tobytes()
+
+
+def ouvir_sinais(pcm):
+    """[(frequência aproximada ou 0 no silêncio, segundos)] de um PCM de tons."""
+    amostras, passo, saida = array.array('h', pcm), vm.TAXA // 20, []
+    for i in range(0, len(amostras) - passo + 1, passo):
+        janela = amostras[i:i + passo]
+        cruza = sum((a < 0) != (b < 0) for a, b in zip(janela, janela[1:])) * 10
+        f = 0 if max(map(abs, janela)) < 60 else round(cruza / 100) * 100
+        if saida and saida[-1][0] == f:
+            saida[-1][1] += 0.05
+        else:
+            saida.append([f, 0.05])
+    return [(f, round(s, 1)) for f, s in saida if s > 0.06]
+
+
+def hino_de_mentira(tmp, id_='domingo', segundos=2.0, volume=20000):
+    destino = tmp / 'midia' / 'hinos' / f'{id_}.m4a'
+    vm.gravar_m4a(sinal(200, segundos, volume), destino, narrar.PARAMETROS_AAC)
+    return destino.parent
+
+
+def teste_o_culto_e_montado_na_ordem_com_as_pausas_e_o_hino_duas_vezes():
+    texto = oa.Texto.do_json(CULTO['oracoes'][0], 'e')
+    assert [x['texto'] for x in texto.trechos] == ['Boa segunda-feira para você.', 'Vamos orar com calma agora.',
+                                                   'Vamos ouvir um hino.', 'Em nome de Jesus. Amém.']
+    with pasta() as tmp:
+        hinos = hino_de_mentira(tmp)
+        pcm = oa.montar(texto, lambda x: sinal(1000, 1.5), hinos)
+        assert [(f, round(s)) if f else (f, s) for f, s in ouvir_sinais(pcm)] == \
+            [(1000, 2), (0, 0.8), (1000, 2), (0, 4.0), (1000, 2), (0, 0.8), (200, 2), (0, 0.8), (200, 2),
+             (0, 0.8), (1000, 2)], ouvir_sinais(pcm)
+        # o hino, que veio alto, fica 2 dB abaixo da voz
+        def nivel(som):
+            (tmp / 'x.wav').write_bytes(vm.wav_de(som))
+            return ph.medir_lufs(tmp / 'x.wav')
+        ini = int(1.5 * 3 * vm.TAXA + (0.8 + 4 + 0.8) * vm.TAXA) * 2
+        assert abs(nivel(pcm[:int(1.5 * vm.TAXA) * 2]) - nivel(pcm[ini:ini + 2 * vm.TAXA * 2]) - 2) < 0.5
+
+
+def teste_o_culto_inteiro_na_voz_gratis_vai_ao_indice_e_o_hino_nao_vai_ao_ouvido():
+    pedidos, ouvido = [], Ouvido()
+
+    def edge(texto, voz, velocidade):
+        pedidos.append(texto)
+        return fala_de(texto)
+
+    with pasta() as tmp, bancada(edge=edge, ffmpeg=True):
+        app_de_mentira(tmp, 'pt-evangelico', culto=CULTO)
+        so_o_culto = comando(tmp, 'pt-evangelico', '--tipos', 'culto')
+        codigo, tela = rodar(so_o_culto, ouvido=ouvido)      # sem o hino: erro, e nenhuma voz é pedida
+        assert codigo == 1 and 'domingo.m4a' in tela and pedidos == [], tela
+        hino_de_mentira(tmp)
+        codigo, tela = rodar(so_o_culto, ouvido=ouvido)
+        assert codigo == 0, tela
+        h, = previa(tmp)['historias']
+        assert (h['id'], h['n']) == ('cu-e-02', 2) and oa.conferir_indice(previa(tmp)) == []
+        assert len(pedidos) == len(ouvido.ouvidas) == 4      # as quatro falas, e nada do hino
+        assert 'Letra do hino' not in ' '.join(pedidos)
+        pedidos.clear()
+        assert rodar(so_o_culto, ouvido=ouvido)[0] == 0 and pedidos == []
+
+
+def teste_fala_torta_no_json_recusa():
+    for ruim in ({'voz': 'padre', 'texto': 'Oi.'}, {'texto': 'Oi.'}, {'voz': 'guia', 'texto': ' '}, {'pausaS': -1},
+                 {'pausaS': True}, {'hino': '../x', 'vezes': 1}, {'hino': 'domingo', 'vezes': 0}, 'Oi.', {}):
+        try:
+            oa.Texto.do_json(dict(CULTO['oracoes'][0], fala=[guia('Oi.'), ruim]), 'e')
+        except ValueError as e:
+            assert 'culto-02' in str(e), e
+        else:
+            raise AssertionError(ruim)
 
 
 def teste_cabe_no_saldo():
@@ -520,6 +711,17 @@ def teste_conferir_indice_tem_as_regras_do_app():
                  {k: v for k, v in boa.items() if k != 'titulo'}, 'texto'):
         assert oa.conferir_indice(indice(ruim), 'pt'), ruim
     assert oa.conferir_indice(indice(boa, boa), 'pt')
+
+    def outra(id_, n, letra):
+        return dict(boa, id=id_, n=n, arquivo=f'agora/{id_}-1a2b3c4d.m4a',
+                    tradicoes=[{'c': 'catolico', 'e': 'evangelico'}[letra]])
+
+    for id_, n, letra in (('nv-c-14', 14, 'c'), ('nv-e-14', 14, 'e'), ('lt-e-31', 31, 'e'), ('mc-c-03', 3, 'c'),
+                          ('cu-e-02', 2, 'e'), ('tc-c-01', 1, 'c')):
+        assert oa.conferir_indice(indice(outra(id_, n, letra)), 'pt') == [], id_
+    # não há culto católico nem terço evangélico; e só os sete prefixos
+    for id_, n, letra in (('cu-c-02', 2, 'c'), ('tc-e-01', 1, 'e'), ('xx-c-01', 1, 'c')):
+        assert oa.conferir_indice(indice(outra(id_, n, letra)), 'pt'), id_
     assert oa.conferir_indice(indice(boa), 'es')                                  # a pasta da outra língua
     assert oa.conferir_indice(indice(dict(evangelica, arquivo='es/' + evangelica['arquivo'])), 'es')
     assert oa.conferir_indice(indice(boa, versao=2), 'pt')
@@ -679,6 +881,29 @@ def teste_a_chave_do_trecho_nao_mudou():
     for (motor, tipo), chave in esperado.items():
         texto = oa.dividir(['O ar entra… e o ar sai.', 'Amém.'], tipo)[0]['texto']
         assert oa.chave_do_trecho(getattr(oa, motor).identidade(tipo), texto) == chave
+
+
+def teste_o_que_ja_foi_pago_continua_valendo():
+    # os valores de 28/12, antes dos sete tipos: as chaves dos trechos e a assinatura do texto inteiro
+    paragrafos = ['O ar entra… e o ar sai.', 'Senhor, fica comigo. ' * 40, 'Tu sabes o meu nome. ' * 40, 'Amém.']
+    esperado = {
+        ('hora-dificil-05', 'pt-catolico'): ('27003dac5581db33', 'e8a8f067be5685cf', 'bcd1136daeb3b051'),
+        ('hora-dificil-05', 'pt-evangelico'): ('2ff3d7f2fe22bed7', '2dd628ca9fd6443c', 'd840e3ce7ef674e0'),
+        ('hora-dificil-05', 'es'): ('b62908c0a3a7d4bc',),
+        ('madrugada-01', 'pt-catolico'): ('842daf0fc6fd5980', '6d38bc73c7a6d511', '44133aac9e6c4aa3'),
+        ('madrugada-01', 'pt-evangelico'): ('9d31b7aa96a67bff', '5c4263b96cb4a3a5', 'e2749c04a2b75c3f'),
+        ('madrugada-01', 'es'): ('852c4cc1d58511f4',)}
+    for (origem, variante), valores in esperado.items():
+        t = oa.Texto.do_json(oracao(origem, int(origem[-2:]), texto=paragrafos), 'c')
+        motor, trabalho = oa.MOTORES.get(variante), oa.Trabalho('nao-existe', oa.VARIANTES[variante])
+        chaves = [oa.chave_do_trecho(motor.identidade(t.tipo), x['texto']) for x in t.trechos] if motor else []
+        assert (*chaves, trabalho.assinatura(t)[:16]) == valores, (origem, variante)
+
+
+def teste_a_leitura_so_entra_na_chave_a_partir_da_segunda():
+    voz = oa.MotorEleven.identidade('hora-dificil')
+    chaves = [oa.chave_do_trecho(voz, 'Ave Maria.', n) for n in (1, 2, 3, 4)]
+    assert chaves[0] == oa.chave_do_trecho(voz, 'Ave Maria.') and len(set(chaves)) == 4
 
 
 def teste_resposta_incerta_para_a_rodada_sem_repetir_e_sem_traceback():
@@ -1096,11 +1321,15 @@ def teste_os_textos_de_verdade_do_app():
         return
     for variante, sabor in oa.VARIANTES.items():
         textos = oa.ordem(oa.ler_textos(app, variante))
-        assert len(textos) == 46 and [t.n for t in textos[:3]] == [5, 17, 20]
+        assert [t.n for t in textos[:3]] == [5, 17, 20]
+        quantos = {tipo: sum(t.tipo == tipo for t in textos) for tipo in oa.TIPOS}
+        assert (quantos['hora-dificil'], quantos['madrugada'], quantos['luto']) == (30, 16, 33), quantos
+        assert quantos['novena'] == (42 if sabor.letra == 'e' else 54), quantos
+        assert quantos['culto'] == (7 if sabor.letra == 'e' else 0), quantos
         for t in textos:
-            assert re.fullmatch(r'(hd|md)-(c|e)-(\d{2}|m\d)', t.id) and t.letra == sabor.letra
-            falado = oa.texto_falado(t.paragrafos, t.tipo)
-            assert '…' not in falado and '...' not in falado and '\n' not in falado
+            assert oa._ID.fullmatch(t.id) and t.letra == sabor.letra and oa._numero(t.id) == t.n
+            falado = ' '.join(x['texto'] for x in t.trechos)
+            assert '…' not in falado and '...' not in falado and '\n' not in falado and '#' not in falado
             assert all(len(x['texto']) <= oa.TETO_DO_TRECHO for x in t.trechos)
 
 

@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Os áudios de «Preciso de uma oração agora» (versão 11.0 do app, Task 8): a
-Oração para a Hora Difícil (30 situações) e a Voz na Madrugada (16 temas).
+"""Os áudios de tudo o que tem voz na versão 11 do app: a Oração para a Hora
+Difícil (30 situações), a Voz na Madrugada (16 temas), a Novena, a Companhia no
+Luto, a Bíblia Sem Óculos (Marcos) e o Culto em casa.
 
 A única fonte dos textos são os JSON do app (--app): assets/content/agora/
 {catolico,evangelico}/ e, no espanhol, espanhol/conteudo/agora/catolico/. O
-repositório do app é só LIDO.
+repositório do app é só LIDO. O arquivo que a variante não tem (o culto é só do
+evangélico) é pulado, e a tela diz qual.
 
 As três variantes:
   pt-catolico    a voz do Bispo na ElevenLabs (narrar.VOZES['catolico']). PAGA:
@@ -16,15 +18,22 @@ As três variantes:
                  espanhol/ferramentas/kaggle/rodar_historias.py --textos). Aqui só
                  se normaliza, confere e indexa os FLAC de --es-audios.
 
-O TEXTO FALADO: entre parágrafos, 0,8 s; as reticências viram pausa de 1,5 s na
-Hora Difícil e 2,5 s na Madrugada (a Madrugada também é lida mais devagar).
+O TEXTO FALADO: entre parágrafos, 0,8 s; as reticências viram pausa de 1,5 s, e
+de 2,5 s na Madrugada (a Madrugada e o Luto também são lidos mais devagar). O
+parágrafo «## …» é um subtítulo da tela: não é falado, vira pausa de 2 s.
 Cada texto vai em TRECHOS de até 1.200 caracteres, cortados só entre
 parágrafos: o trecho que o ouvido reprova é refeito sozinho, a ElevenLabs não
 recebe 40 pausas num pedido só (muitas deixam a voz instável), e o Whisper
 confere melhor um áudio curto.
 
-A RODADA, na ordem: Hora Difícil grátis (5, 17, 20), o resto dela, Madrugada
-1 a 16. Para cada trecho:
+A MONTAGEM: o texto com "fala" (o culto) não vem dos parágrafos da tela, e sim
+dessa lista, na ordem: cada fala é um trecho, com a mesma conferência dos outros;
+{"pausaS"} é silêncio; {"hino"} é o hinos/<id>.m4a deste repositório, 2 dB abaixo
+da voz, que não passa pelo Whisper.
+
+A RODADA, na ordem: tudo o que é grátis, de todos os tipos; depois o resto, por
+tipo (na ordem de TIPOS) e por número. --tipos e --ids escolhem uma parte. Para
+cada trecho:
   1. (voz paga) consulta o saldo e o teto da rodada (--teto); antes de começar
      um texto, ele tem de caber inteiro; não coube: para limpo, com 3;
   2. gera, guarda o áudio no disco e só então confere — o que foi pago não se
@@ -76,7 +85,7 @@ duracaoS, tradicoes, arquivo, bytes, sha256), com id `hd-c-05`, `md-e-01`,
 Uso:
   python ferramentas/oracao_agora.py --app <repo> --variante pt-catolico --so-contar [--sem-saldo]
   python ferramentas/oracao_agora.py --app <repo> --variante pt-catolico --ids hora-dificil-05 --gastar --teto 5000
-  python ferramentas/oracao_agora.py --app <repo> --variante pt-evangelico
+  python ferramentas/oracao_agora.py --app <repo> --variante pt-evangelico [--tipos novena,luto,biblia,culto]
   python ferramentas/oracao_agora.py --app <repo> --variante es --es-audios <saida>/kaggle/historias
   python ferramentas/oracao_agora.py --app <repo> --variante pt-evangelico --publicar    # só com o "pode"
 
@@ -112,26 +121,39 @@ RAIZ = Path(__file__).resolve().parents[1]
 TRABALHO_PADRAO = RAIZ / 'ferramentas' / 'agora'
 ACEITES_PADRAO = RAIZ / 'ferramentas' / 'narracao' / 'agora-aceitos.txt'
 
-HORA_DIFICIL, MADRUGADA = 'hora-dificil', 'madrugada'
-TIPOS = {HORA_DIFICIL: 'hd', MADRUGADA: 'md'}
-NOMES = {HORA_DIFICIL: 'Hora Difícil', MADRUGADA: 'Madrugada'}
+# Cada tipo é o nome do JSON e o começo do id do texto; a ordem é a de gravar.
+HORA_DIFICIL, MADRUGADA, NOVENA, LUTO = 'hora-dificil', 'madrugada', 'novena', 'luto'
+BIBLIA, TERCO, CULTO = 'marcos', 'terco', 'culto'
+TIPOS = {HORA_DIFICIL: 'hd', MADRUGADA: 'md', NOVENA: 'nv', LUTO: 'lt', BIBLIA: 'mc', TERCO: 'tc', CULTO: 'cu'}
+NOMES = {HORA_DIFICIL: 'Hora Difícil', MADRUGADA: 'Madrugada', NOVENA: 'Novena', LUTO: 'Luto',
+         BIBLIA: 'Bíblia', TERCO: 'Terço', CULTO: 'Culto'}
+SEMPRE_HA = (HORA_DIFICIL, MADRUGADA)     # sem um destes, a pasta do app é que está errada
+SO_NA_TRADICAO = {'tc': 'c', 'cu': 'e'}
 
 PAUSA_DO_PARAGRAFO = 0.8
-PAUSA_DAS_RETICENCIAS = {HORA_DIFICIL: 1.5, MADRUGADA: 2.5}
+PAUSA_DO_SUBTITULO = 2.0
+PAUSA_DAS_RETICENCIAS = {**dict.fromkeys(TIPOS, 1.5), MADRUGADA: 2.5}
 TETO_DO_TRECHO = 1200          # caracteres, com as tags de pausa
-# A Hora Difícil fala no ritmo dos cartões; a Madrugada, mais devagar (a
-# ElevenLabs aceita speed de 0,7 a 1,2).
-SPEED_DA_MADRUGADA = 0.78
-VELOCIDADE_MICROSOFT = {HORA_DIFICIL: vm.VELOCIDADE, MADRUGADA: '-20%'}
+# Todos falam no ritmo dos cartões (0,85 na voz do Bispo), menos a Madrugada e o
+# Luto, mais devagar (a ElevenLabs aceita speed de 0,7 a 1,2). O 0,80 do Luto é o
+# que corresponde aos -18% do Antonio; o 0,9 do plano seria mais RÁPIDO que 0,85.
+SPEED_DO_BISPO = {MADRUGADA: 0.78, LUTO: 0.80}
+VELOCIDADE_MICROSOFT = {**dict.fromkeys(TIPOS, vm.VELOCIDADE), MADRUGADA: '-20%', LUTO: '-18%'}
 
 REFAZER = 2                    # novas tentativas de um trecho reprovado
 CARACTERES_POR_SEGUNDO = (6.0, 24.0)   # da fala, sem as pausas
+FALA_CURTA = 20                # caracteres: abaixo disto a conta por segundo engana («Amém.»),
+FALA_CURTA_MAXIMO = 5.0        # e o que reprova por lenta é passar destes segundos
 ERROS_SEGUIDOS = 2             # da voz: depois disso, a rodada para
 TENTATIVAS_SEM_CUSTO = 5       # HTTP 429 ou conexão que não abriu
 TEMPO_DA_RESPOSTA = 300        # segundos
 # As recusas da ElevenLabs que não geram áudio nenhum (nem cobrança).
 RECUSADO_SEM_COBRAR = {400, 401, 402, 403, 404, 405, 413, 415, 422, 429}
 LUFS = -17.0
+# Na montagem, a voz e o hino se acertam num nível baixo, sem estourar; o
+# finalizar leva o conjunto a -17, e o hino fica em -19.
+LUFS_DA_MONTAGEM = -23.0
+HINO_ABAIXO_DA_VOZ = 2.0
 FOLGA_DO_NIVEL = 1.0
 FOLGA_DA_DURACAO = 0.1
 
@@ -140,8 +162,9 @@ SILENCIO_DO_CORTE = 0.4
 QUIETO_DB = -45.0
 
 CAMPOS = {'id', 'n', 'titulo', 'duracaoS', 'tradicoes', 'arquivo', 'bytes', 'sha256'}
-_ID = re.compile(r'(hd|md)-(c|e)-(\d{2}|m\d)', re.ASCII)
-_ID_DO_TEXTO = re.compile(r'(hora-dificil|madrugada)-(\d{2}|m\d)', re.ASCII)
+_ID = re.compile(rf'({"|".join(TIPOS.values())})-(c|e)-(\d{{2}}|m\d)', re.ASCII)
+_ID_DO_TEXTO = re.compile(rf'({"|".join(TIPOS)})-(\d{{2}}|m\d)', re.ASCII)
+_ID_DO_HINO = re.compile(r'[a-z0-9-]+', re.ASCII)
 _SHA256 = re.compile(r'[0-9a-f]{64}', re.ASCII)
 _RETICENCIAS = re.compile(r'\s*(?:…|\.{3,})+([”"»]?)[.,;:]*\s*')
 
@@ -177,12 +200,20 @@ VARIANTES = {v.nome: v for v in (
 # O texto
 # ---------------------------------------------------------------------------
 
+def _subtitulo(paragrafo):
+    return paragrafo.lstrip().startswith('## ')
+
+
 def _passagens(paragrafos, tipo):
     """[[fala, pausa depois em segundos]]; a última com 0. Reticências no fim (ou no
     começo) de um parágrafo não somam com a pausa dele: vale a maior — a
-    ElevenLabs só aceita até 3 s por pausa."""
+    ElevenLabs só aceita até 3 s por pausa. O subtítulo («## …») é só a pausa."""
     saida = []
     for paragrafo in paragrafos:
+        if _subtitulo(paragrafo):
+            if saida:
+                saida[-1][1] = max(saida[-1][1], PAUSA_DO_SUBTITULO)
+            continue
         partes = _RETICENCIAS.split(re.sub(r'\s+', ' ', paragrafo).strip())
         # split com um grupo: fala, aspa que fecha, fala, aspa que fecha, …, fala
         for k in range(0, len(partes), 2):
@@ -211,7 +242,7 @@ def dividir(paragrafos, tipo, teto=TETO_DO_TRECHO):
     """[{"texto" (com as tags), "pausa" (o silêncio depois dele)}]: trechos de até
     `teto` caracteres e tamanho parecido, cortados só entre parágrafos."""
     tag = len(f'<break time="{PAUSA_DO_PARAGRAFO}s"/>')
-    tamanhos = [len(texto_falado([p], tipo)) + tag for p in paragrafos]
+    tamanhos = [0 if _subtitulo(p) else len(texto_falado([p], tipo)) + tag for p in paragrafos]
     # A melhor divisão dos parágrafos até o j: o menor número de trechos e, entre
     # essas, a mais parelha (um resto de uma frase só sairia com outra entonação).
     melhor = [(0, 0, [])]
@@ -237,6 +268,35 @@ def dividir(paragrafos, tipo, teto=TETO_DO_TRECHO):
     return trechos
 
 
+def _ler_fala(fala, tipo):
+    """Os passos da montagem, da lista "fala" do JSON: {"falas": [os trechos que soam
+    juntos] ou "hino": id, "pausa": o silêncio depois}. Entre dois passos, a pausa do
+    parágrafo; {"pausaS"} fica no lugar dela, se for maior."""
+    passos = []
+    for p in fala:
+        campos = set(p) if isinstance(p, dict) else set()
+        if campos == {'voz', 'texto'} and p['voz'] == 'guia' and isinstance(p['texto'], str) and p['texto'].strip():
+            passos.append({'falas': [{'texto': texto_falado([p['texto']], tipo), 'pausa': 0}],
+                           'pausa': PAUSA_DO_PARAGRAFO})
+        elif campos == {'pausaS'} and ph._inteiro(p['pausaS']) and p['pausaS'] > 0:
+            if passos:
+                passos[-1]['pausa'] = max(passos[-1]['pausa'], p['pausaS'])
+        elif campos == {'hino', 'vezes'} and _ID_DO_HINO.fullmatch(str(p['hino'])) and \
+                ph._inteiro(p['vezes']) and p['vezes'] > 0:
+            passos += [{'hino': p['hino'], 'pausa': PAUSA_DO_PARAGRAFO} for _ in range(p['vezes'])]
+        else:
+            raise ValueError(f'"fala": não sei montar {json.dumps(p, ensure_ascii=False)[:120]}')
+    if not any('falas' in p for p in passos):
+        raise ValueError('"fala": não há nada para falar')
+    passos[-1]['pausa'] = 0
+    return tuple(passos)
+
+
+def _quem(trecho):
+    """O que faz de um trecho da montagem outra gravação."""
+    return trecho['texto']
+
+
 @dataclass(frozen=True)
 class Texto:
     origem: str               # hora-dificil-05
@@ -246,6 +306,7 @@ class Texto:
     titulo: str
     gratis: bool
     paragrafos: tuple
+    passos: tuple = ()        # a montagem, nos textos com "fala"
 
     @classmethod
     def do_json(cls, o, letra):
@@ -258,8 +319,12 @@ class Texto:
             raise ValueError(f'{o["id"]}: "texto" tem de ser uma lista de parágrafos')
         if not ph._inteiro(o.get('n')) or not isinstance(o.get('titulo'), str) or not o['titulo'].strip():
             raise ValueError(f'{o["id"]}: sem "n" ou sem "titulo"')
+        try:
+            passos = _ler_fala(o['fala'], m.group(1)) if 'fala' in o else ()
+        except ValueError as e:
+            raise ValueError(f'{o["id"]}: {e}') from None
         return cls(o['id'], letra, m.group(1), o['n'], o['titulo'].strip(), o.get('gratis') is True,
-                   tuple(paragrafos))
+                   tuple(paragrafos), passos)
 
     @property
     def id(self):
@@ -268,7 +333,14 @@ class Texto:
 
     @cached_property
     def trechos(self):
-        return dividir(self.paragrafos, self.tipo)
+        """O que se grava, cada coisa uma vez."""
+        if not self.passos:
+            return dividir(self.paragrafos, self.tipo)
+        vistos = {}
+        for passo in self.passos:
+            for x in passo.get('falas', ()):
+                vistos.setdefault(_quem(x), x)
+        return list(vistos.values())
 
     @property
     def custo(self):
@@ -277,22 +349,42 @@ class Texto:
 
     @property
     def fala(self):
+        if self.passos:
+            return ' '.join(vm.texto_sem_tags(x['texto']) for x in self.trechos)
         return vm.texto_sem_tags(texto_falado(self.paragrafos, self.tipo))
+
+    @property
+    def hinos(self):
+        return sorted({p['hino'] for p in self.passos if 'hino' in p})
 
 
 def ordem(textos):
-    """Hora Difícil grátis, o resto dela por número, Madrugada por número."""
-    return sorted(textos, key=lambda t: (t.tipo != HORA_DIFICIL,
-                                         t.tipo == HORA_DIFICIL and not t.gratis, t.n))
+    """Tudo o que é grátis e depois o resto; em cada parte, por tipo e por número."""
+    tipos = list(TIPOS)
+    return sorted(textos, key=lambda t: (not t.gratis, tipos.index(t.tipo), t.n))
+
+
+def _oracoes(dados):
+    """As orações de um JSON do app: em grupos (Hora Difícil), em novenas ou soltas."""
+    if 'grupos' in dados:
+        return [o for g in dados['grupos'] for o in g['oracoes']]
+    if 'novenas' in dados:
+        return [o for n in dados['novenas'] for o in n['dias']]
+    return dados['oracoes']
 
 
 def ler_textos(app, variante):
     v = VARIANTES[variante]
     textos = []
     for tipo in TIPOS:
-        dados = json.loads((Path(app) / v.textos / f'{tipo}.json').read_text(encoding='utf-8'))
-        oracoes = [o for g in dados['grupos'] for o in g['oracoes']] if 'grupos' in dados else dados['oracoes']
-        textos += [Texto.do_json(o, v.letra) for o in oracoes]
+        arquivo = Path(app) / v.textos / f'{tipo}.json'
+        if tipo not in SEMPRE_HA and not arquivo.exists():
+            print(f'{v.nome} não tem {arquivo.name}: pulei')
+            continue
+        if tipo == TERCO:
+            print(f'{arquivo.name}: pulei (a montagem com o coro ainda não existe)')
+            continue
+        textos += [Texto.do_json(o, v.letra) for o in _oracoes(json.loads(arquivo.read_text(encoding='utf-8')))]
     ids = [t.id for t in textos]
     if len(set(ids)) != len(ids):
         raise ValueError('há id repetido nos textos do app')
@@ -305,10 +397,13 @@ def cabe_no_saldo(texto, restam):
 
 def duracao_plausivel(texto, segundos):
     """A fala (sem as pausas) entre 6 e 24 caracteres por segundo: fora disso a
-    voz cortou o fim, repetiu ou travou."""
+    voz cortou o fim, repetiu ou travou. Na fala de menos de 20 caracteres o mínimo
+    não vale («Ó meu Jesus,» dito com calma): ali conta o tempo."""
     pausas = sum(p for _, p in vm.segmentar(texto))
-    fala = max(segundos - pausas, 0.01)
-    return CARACTERES_POR_SEGUNDO[0] <= len(vm.texto_sem_tags(texto)) / fala <= CARACTERES_POR_SEGUNDO[1]
+    fala, caracteres = max(segundos - pausas, 0.01), len(vm.texto_sem_tags(texto))
+    if caracteres / fala > CARACTERES_POR_SEGUNDO[1]:
+        return False
+    return fala <= FALA_CURTA_MAXIMO if caracteres < FALA_CURTA else caracteres / fala >= CARACTERES_POR_SEGUNDO[0]
 
 
 # ---------------------------------------------------------------------------
@@ -349,9 +444,9 @@ class MotorEleven:
     @staticmethod
     def voz(tipo):
         bispo = narrar.VOZES['catolico']
-        if tipo != MADRUGADA:
+        if tipo not in SPEED_DO_BISPO:
             return bispo
-        return dict(bispo, voice_settings=dict(bispo['voice_settings'], speed=SPEED_DA_MADRUGADA))
+        return dict(bispo, voice_settings=dict(bispo['voice_settings'], speed=SPEED_DO_BISPO[tipo]))
 
     @classmethod
     def identidade(cls, tipo):
@@ -612,10 +707,11 @@ def _hash(*partes):
     return hashlib.sha256(json.dumps(partes, ensure_ascii=False, sort_keys=True).encode('utf-8')).hexdigest()
 
 
-def chave_do_trecho(identidade, texto):
+def chave_do_trecho(identidade, texto, leitura=1):
     """Muda com a voz ou com o texto (as tags de pausa incluídas): mudar esta conta
-    regravaria, e pagaria, tudo o que já existe."""
-    return _hash(identidade, texto)[:16]
+    regravaria, e pagaria, tudo o que já existe. A leitura (a mesma oração gravada
+    mais de uma vez) só entra a partir da segunda."""
+    return _hash(identidade, texto, *([leitura] if leitura > 1 else []))[:16]
 
 
 def _gravar_firme(destino, dados):
@@ -655,6 +751,8 @@ class Trabalho:
         """Muda com o texto ou com a voz: o áudio guardado deixa de valer."""
         motor = MOTORES.get(self.variante.nome)
         voz = motor.identidade(t.tipo) if motor else ['kaggle', 'senhor A']
+        if t.passos:
+            return _hash('montagem', voz, t.passos)
         return _hash(voz, [[x['texto'], x['pausa']] for x in t.trechos])
 
     def registro(self, t):
@@ -712,6 +810,38 @@ class Trava:
 
     def soltar(self):
         self._f.close()
+
+
+def nivelar(sons, lufs):
+    """Os PCM com o mesmo ganho, o que leva o conjunto deles a `lufs`. Um a um não
+    serve: o medidor não sabe medir um «Amém» sozinho."""
+    junto = b''.join(sons)
+    with tempfile.TemporaryDirectory(prefix='oracao-agora-') as tmp:
+        wav = Path(tmp) / 'x.wav'
+        wav.write_bytes(vm.wav_de(junto))
+        ganho = lufs - ph.medir_lufs(wav)
+    cru = ['-f', 's16le', '-ac', '1', '-ar', str(vm.TAXA)]
+    novo = vm._ffmpeg([*cru, '-i', '-', '-af', f'volume={ganho:.2f}dB', *cru, '-'], junto)
+    if len(novo) != len(junto):
+        raise RuntimeError('o ffmpeg mudou o tamanho do áudio ao acertar o volume')
+    saida, i = [], 0
+    for som in sons:
+        saida.append(novo[i:i + len(som)])
+        i += len(som)
+    return saida
+
+
+def montar(texto, gravar, hinos=RAIZ / 'hinos'):
+    """O PCM do texto inteiro, sem o silêncio do fim. `gravar(trecho) -> pcm` dá cada
+    trecho; `hinos` é a pasta dos <id>.m4a."""
+    if not texto.passos:
+        return b''.join(gravar(x) + vm.silencio(x['pausa']) for x in texto.trechos)
+    vozes = dict(zip(map(_quem, texto.trechos), nivelar([gravar(x) for x in texto.trechos], LUFS_DA_MONTAGEM)))
+    musicas = {h: nivelar([vm._ffmpeg(['-i', str(Path(hinos) / f'{h}.m4a'), '-f', 's16le', '-ac', '1', '-ar',
+                                       str(vm.TAXA), '-'], b'')], LUFS_DA_MONTAGEM - HINO_ABAIXO_DA_VOZ)[0]
+               for h in texto.hinos}
+    return b''.join((musicas[p['hino']] if 'hino' in p else vozes[_quem(p['falas'][0])]) + vm.silencio(p['pausa'])
+                    for p in texto.passos)
 
 
 def finalizar(pcm, destino):
@@ -773,8 +903,10 @@ class Gravador:
     pedido (só na voz paga: o POST ia sair ou saiu; com o MP3 no disco, falta só
     decodificar), gerado (falta ouvir), aprovado e reprovado."""
 
-    def __init__(self, trabalho, motor, ouvido, aceites, refazer_reprovados, repetir_incertos):
+    def __init__(self, trabalho, motor, ouvido, aceites, refazer_reprovados, repetir_incertos,
+                 hinos=RAIZ / 'hinos'):
         self.trabalho, self.motor, self.ouvido, self.aceites = trabalho, motor, ouvido, aceites
+        self.hinos = Path(hinos)
         self.refazer_reprovados, self.repetir_incertos = refazer_reprovados, repetir_incertos
         self.trechos = trabalho.pasta / 'trechos'
         self._pagos = set()        # as chaves pedidas nesta rodada
@@ -915,25 +1047,34 @@ class Gravador:
             print(f'{rotulo}: tentativa {r["tentativas"]} não passou, refaço — '
                   f'{"; ".join(motivos)[:300]}', flush=True)
 
-    def fazer(self, t):
-        """True (pronto) ou False (reprovado, ou pedido sem resposta). SemSaldo antes
-        de começar um texto que não cabe inteiro."""
+    def gravar(self, t):
+        """O PCM do texto montado, ou None (reprovado, ou pedido sem resposta). SemSaldo
+        antes de começar um texto que não cabe inteiro."""
+        for hino in t.hinos:                    # antes de gerar qualquer voz
+            if not (self.hinos / f'{hino}.m4a').is_file():
+                raise RuntimeError(f'falta o hino {self.hinos / f"{hino}.m4a"}')
         registros = [self._registro(t, x)[1] for x in t.trechos]
         # Com um trecho parado o texto não fica pronto: não se paga o resto dele.
         parados = [self._parado(r) for r in registros]
         por_gerar = ''.join(x['texto'] for x, r in zip(t.trechos, registros) if r['estado'] == 'novo')
         if por_gerar and not any(parados):
             self.motor.exigir(por_gerar)
-        pedacos = []
+        pcms = {}
         for k, trecho in sorted(enumerate(t.trechos, 1),
                                 key=lambda par: not parados[par[0] - 1]):
             pcm = self._trecho(t, k, trecho)
             if pcm is None:
-                self.trabalho.marcar(t, 'reprovado')
-                return False
-            pedacos.append((k, pcm + vm.silencio(trecho['pausa'])))
-        pedacos.sort(key=lambda par: par[0])
-        guardar_pronto(self.trabalho, t, b''.join(p for _, p in pedacos) + vm.silencio(vm.SILENCIO_FINAL))
+                return None
+            pcms[_quem(trecho)] = pcm
+        return montar(t, lambda x: pcms[_quem(x)], self.hinos)
+
+    def fazer(self, t):
+        """True (pronto) ou False (ficou parado)."""
+        pcm = self.gravar(t)
+        if pcm is None:
+            self.trabalho.marcar(t, 'reprovado')
+            return False
+        guardar_pronto(self.trabalho, t, pcm + vm.silencio(vm.SILENCIO_FINAL))
         return True
 
 
@@ -1058,8 +1199,10 @@ def conferir_indice(indice, lingua='pt'):
             continue
         rotulo = f'entrada {k} ({h["id"]})'
         m = _ID.fullmatch(h['id']) if isinstance(h['id'], str) else None
-        if not m or (lingua == 'es' and m.group(2) != 'c'):
-            problemas.append(f'{rotulo}: id fora do formato <hd|md>-<c|e>-<NN ou mN>')
+        if not m or (lingua == 'es' and m.group(2) != 'c') or \
+                m.group(2) != SO_NA_TRADICAO.get(m.group(1), m.group(2)):
+            problemas.append(f'{rotulo}: id fora do formato <{"|".join(TIPOS.values())}>-<c|e>-<NN ou mN> '
+                             '(terço só -c-, culto só -e-)')
             continue
         if h['id'] in vistos:
             problemas.append(f'{rotulo}: id repetido')
@@ -1081,8 +1224,8 @@ def conferir_indice(indice, lingua='pt'):
 
 
 def indice_com(antes, entradas):
-    """O índice com `entradas` no lugar das de mesmo id e as outras como estavam:
-    Hora Difícil e depois Madrugada, por tradição e número."""
+    """O índice com `entradas` no lugar das de mesmo id e as outras como estavam: por
+    tipo (na ordem de TIPOS), tradição e número."""
     novas = {e['id'] for e in entradas}
     outras = [h for h in (antes or {}).get('historias') or []
               if not (isinstance(h, dict) and h.get('id') in novas)]
@@ -1090,8 +1233,9 @@ def indice_com(antes, entradas):
     def chave(h):
         id_ = h.get('id') if isinstance(h, dict) else None
         if not isinstance(id_, str) or not _ID.fullmatch(id_):
-            return ('~', 0)                     # o conferir_indice acusa
-        return (id_[:4], _numero(id_))
+            return (len(TIPOS), '', 0)          # o conferir_indice acusa
+        prefixo, letra, _ = id_.split('-')
+        return (list(TIPOS.values()).index(prefixo), letra, _numero(id_))
 
     return {'versao': 1, 'audios': (antes or {}).get('audios') or ph.AUDIOS_PADRAO,
             'historias': sorted(outras + entradas, key=chave)}
@@ -1213,11 +1357,21 @@ def contar(variante, textos, trabalho, com_saldo):
     custos = {t.id: t.custo if paga else len(t.fala) for t in textos}
     for t in textos:
         print(f'{t.id}  {custos[t.id]}  {"pronto  " if trabalho.entrada(t) else ""}{t.titulo}')
+
+    def soma(quais):
+        return f'{len(quais)} textos, {sum(custos[t.id] for t in quais)}'
+
+    def partes(quais):
+        return (f'(grátis: {soma([t for t in quais if t.gratis])}; '
+                f'resto: {soma([t for t in quais if not t.gratis])})')
+
     for tipo, nome in NOMES.items():
         deste = [t for t in textos if t.tipo == tipo]
-        print(f'{nome}: {len(deste)} textos, {sum(custos[t.id] for t in deste)} caracteres')
+        if deste:
+            print(f'{nome}: {soma(deste)} caracteres {partes(deste)}')
     print(f'total: {len(textos)} textos, {sum(custos.values())} caracteres'
-          + (f' (com as tags de pausa; só a fala: {sum(len(t.fala) for t in textos)})' if paga else ''))
+          + (f' (com as tags de pausa; só a fala: {sum(len(t.fala) for t in textos)})' if paga else '')
+          + f' {partes(textos)}')
     faltam = [t for t in textos if not trabalho.entrada(t)]
     if len(faltam) < len(textos):
         print(f'por fazer: {len(faltam)} textos, {sum(custos[t.id] for t in faltam)} caracteres')
@@ -1245,6 +1399,8 @@ def _argumentos(argv):
     ap.add_argument('--so-contar', action='store_true', help='caracteres por texto, total e saldo; não gera')
     ap.add_argument('--sem-saldo', action='store_true', help='com --so-contar: não consulta a conta')
     ap.add_argument('--ids', help='hora-dificil-05,madrugada-01 (ou os ids dos áudios: hd-c-05,md-c-01)')
+    ap.add_argument('--tipos', help='novena,luto,biblia,culto,hora-dificil,madrugada: os textos inteiros desses '
+                                    'tipos (com --ids, soma os dois)')
     ap.add_argument('--limite', type=int, default=0, metavar='N',
                     help='só os N primeiros textos por fazer (os reprovados que não serão tentados não contam)')
     ap.add_argument('--es-audios', metavar='PASTA', help='variante es: a pasta dos FLAC do Kaggle (<id>.flac)')
@@ -1277,14 +1433,18 @@ def _argumentos(argv):
     return args
 
 
-def _escolher(textos, ids):
-    if not ids:
+def _escolher(textos, ids, tipos=None):
+    if not ids and not tipos:
         return textos
-    quero = [i.strip() for i in ids.split(',') if i.strip()]
+    quero = [i.strip() for i in (ids or '').split(',') if i.strip()]
     fora = [i for i in quero if not any(i in (t.id, t.origem) for t in textos)]
     if fora:
         sys.exit(f'--ids: não há {", ".join(fora)} nesta variante')
-    return [t for t in textos if t.id in quero or t.origem in quero]
+    pedidos = {i.strip(): {'biblia': BIBLIA}.get(i.strip(), i.strip()) for i in (tipos or '').split(',') if i.strip()}
+    fora = [p for p, tipo in pedidos.items() if not any(t.tipo == tipo for t in textos)]
+    if fora:
+        sys.exit(f'--tipos: não há {", ".join(fora)} nesta variante')
+    return [t for t in textos if t.id in quero or t.origem in quero or t.tipo in pedidos.values()]
 
 
 def _gravar(args, variante, trabalho, escolhidos, todos, ouvido):
@@ -1306,7 +1466,7 @@ def _gravar(args, variante, trabalho, escolhidos, todos, ouvido):
         else:
             fila = [t for t in escolhidos if not trabalho.entrada(t)]
             fonte = Gravador(trabalho, MOTORES[variante.nome](args.teto), ouvido, aceites, args.refazer_reprovados,
-                             args.repetir_incertos) if fila else None
+                             args.repetir_incertos, Path(args.midia) / 'hinos') if fila else None
         print(f'{len(escolhidos)} textos, {len(escolhidos) - len(fila)} já prontos')
         fila = limitar(fila, args.limite, fonte.tenta) if fila else fila
         faltam, erro = rodar_textos(fila, fonte.fazer) if fila else ([], False)
@@ -1337,7 +1497,7 @@ def main(argv=None, ouvido=None, ler_chaves=None, criar_cliente=None, consultar=
     except (OSError, ValueError, KeyError, TypeError) as e:
         print(f'textos: {type(e).__name__}: {e}')
         return 1
-    escolhidos = _escolher(todos, args.ids)
+    escolhidos = _escolher(todos, args.ids, args.tipos)
     if args.so_contar:
         codigo = contar(variante, escolhidos, trabalho, not args.sem_saldo)
     elif args.publicar:
