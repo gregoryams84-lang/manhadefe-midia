@@ -1,0 +1,54 @@
+{
+  "versao": 1,
+  "audios": "https://video.manhadefe.com.br/",
+  "historias": [
+    {
+      "id": "h05",
+      "n": 5,
+      "titulo": "Las aves del cielo y los lirios del campo",
+      "duracaoS": 1314,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "es/historias/h05-0ee82c12.m4a",
+      "bytes": 8145060,
+      "sha256": "0ee82c12f7c814d2a968a845f0feb2518e472352eaf87db9357f5ef1e8487d7f"
+    },
+    {
+      "id": "h04",
+      "n": 4,
+      "titulo": "Jacob y la escalera del cielo",
+      "duracaoS": 1386,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "es/historias/h04-7ade4108.m4a",
+      "bytes": 8603752,
+      "sha256": "7ade4108007a62d68e31fd6a42dc892dcd0831c22cade968bd09035b7bc5245f"
+    },
+    {
+      "id": "h03",
+      "n": 3,
+      "titulo": "La semilla que crece de noche",
+      "duracaoS": 1586,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "es/historias/h03-eca83750.m4a",
+      "bytes": 9875257,
+      "sha256": "eca837502fd651d4ad2a9704fd0874c56a36fd517481393845039f2b818bccf4"
+    },
+    {
+      "id": "h02",
+      "n": 2,
+      "titulo": "Samuel, la voz que llamaba de noche",
+      "duracaoS": 1616,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "es/historias/h02-6dab3826.m4a",
+      "bytes": 10038942,
+      "sha256": "6dab382693c82c513680c647587cdf9550843671bbb0fe9a12653ebbf1a7bd91"
+    }
+  ]
+}
