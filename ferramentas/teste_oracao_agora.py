@@ -1587,6 +1587,17 @@ def teste_os_textos_de_verdade_do_app():
             assert all(len(x['texto']) <= oa.TETO_DO_TRECHO for x in t.trechos)
 
 
+def teste_o_antonio_fala_alguem_com_virgula_e_o_texto_nao_muda():
+    pedidos, original = [], oa.vm.narrar
+    oa.vm.narrar = lambda texto, *a, **k: (pedidos.append(texto), (b'', None))[1]
+    try:
+        for texto in ('Oi. Você perdeu alguém. Fica.', 'E que ele fale com alguém.', 'Ligue para alguém.'):
+            oa.MotorMicrosoft().gerar(texto, oa.LUTO)
+    finally:
+        oa.vm.narrar = original
+    assert pedidos == ['Oi. Você perdeu, alguém. Fica.', 'E que ele fale, com alguém.', 'Ligue para alguém.'], pedidos
+
+
 def main():
     """Roda tudo sem pytest."""
     testes = [(nome, obj) for nome, obj in sorted(globals().items())

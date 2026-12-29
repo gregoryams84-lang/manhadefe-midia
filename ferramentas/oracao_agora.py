@@ -629,6 +629,18 @@ class MotorEleven:
         return pcm
 
 
+# O Antonio engole o «alguém» no fim destas frases («odin», «ao vim»), em qualquer velocidade. A vírgula vai só
+# na fala: o texto da tela, a chave do trecho e o que o ouvido espera não mudam. Conferido com o Whisper em 29/12.
+FALA_DO_ANTONIO = {'Você perdeu alguém.': 'Você perdeu, alguém.',
+                   'que ele fale com alguém.': 'que ele fale, com alguém.'}
+
+
+def fala_do_antonio(texto):
+    for escrito, falado in FALA_DO_ANTONIO.items():
+        texto = texto.replace(escrito, falado)
+    return texto
+
+
 class MotorMicrosoft:
     """O Antonio (voz_microsoft.py): grátis, sem chave, sem saldo e sem teto."""
     paga = False
@@ -644,7 +656,7 @@ class MotorMicrosoft:
         pass
 
     def gerar(self, texto, tipo):
-        pcm, _ = vm.narrar(texto, 'evangelico', velocidade=VELOCIDADE_MICROSOFT[tipo], silencio_final=0,
+        pcm, _ = vm.narrar(fala_do_antonio(texto), 'evangelico', velocidade=VELOCIDADE_MICROSOFT[tipo], silencio_final=0,
                            sintetizar=vm.sintetizar_pcm)
         return pcm
 
