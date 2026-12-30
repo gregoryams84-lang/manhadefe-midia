@@ -3,3 +3,5 @@
 # A ferramenta mostra a linha pronta quando reprova. O aceite vale só para aquele áudio e aquele texto, e dispensa
 # só o ouvido (Whisper), nunca a duração. No espanhol a chave é a do texto inteiro e o sha256 é o do FLAC.
 389f0acec2bb033b | 67264b09e6139862cf23473e54444d0a4e811105e3e53bdf5af8b606313fc9c8 | conferido frase a frase com o Whisper small em 28/12: "por onde voce andar" esta dito as duas vezes; no trecho inteiro ele pula a repeticao
+07b037138e7da24e | 015d4e94cc76e26cf6160c4ccd92ed94061672f91c4f30fee6dd64ca9eb63267 | alarme falso: o Whisper escreve 500 em algarismo onde a voz diz quinientos
+b906fa3d11bf4dfd | be11e23221d6746c206e61ac9c7cded35652cd64d1d51d92cd3356d9bb406753 | trecho isolado ouvido em 29/12 com Whisper small e medium: Para hoy esta dito, e o conferidor pulou no texto inteiro
