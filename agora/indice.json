@@ -1,0 +1,2646 @@
+{
+  "versao": 1,
+  "audios": "https://video.manhadefe.com.br/",
+  "historias": [
+    {
+      "id": "hd-c-01",
+      "n": 1,
+      "titulo": "Vou fazer um exame",
+      "duracaoS": 159,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/hd-c-01-bb94b9b3.m4a",
+      "bytes": 672302,
+      "sha256": "bb94b9b38bac853d79aafd04a8306ba3b35d48084493c1b6ffa9bd1d29d650f6"
+    },
+    {
+      "id": "hd-c-02",
+      "n": 2,
+      "titulo": "Estou esperando um resultado",
+      "duracaoS": 171,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/hd-c-02-1cfb2333.m4a",
+      "bytes": 723665,
+      "sha256": "1cfb23331fdad0d038b2b6304cda39a7d946b0497d23a5e5f72d3d4b83ecccd5"
+    },
+    {
+      "id": "hd-c-03",
+      "n": 3,
+      "titulo": "Vou operar",
+      "duracaoS": 165,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/hd-c-03-482d79bb.m4a",
+      "bytes": 699714,
+      "sha256": "482d79bb2f6cd5758fb343caa6cbd8c19a8207daf3e87ea5e349bdd62cbd5777"
+    },
+    {
+      "id": "hd-c-04",
+      "n": 4,
+      "titulo": "Estou doente",
+      "duracaoS": 173,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/hd-c-04-8c83a802.m4a",
+      "bytes": 730766,
+      "sha256": "8c83a80283f084c486af107042d64877cb3d9c8e25207e9f90e72548deeacbb8"
+    },
+    {
+      "id": "hd-c-05",
+      "n": 5,
+      "titulo": "Alguém que eu amo está doente",
+      "duracaoS": 166,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/hd-c-05-6bbfc0a7.m4a",
+      "bytes": 703588,
+      "sha256": "6bbfc0a751d25004926db4bbe719e5bd4a6be06c0bbc004bd2aa7aa4c37b548c"
+    },
+    {
+      "id": "hd-c-06",
+      "n": 6,
+      "titulo": "Estou com dor",
+      "duracaoS": 177,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/hd-c-06-0155a6fb.m4a",
+      "bytes": 746679,
+      "sha256": "0155a6fb254c414ffd25278fb0d93fc4670d145bb2a8cc021150f97512da69bd"
+    },
+    {
+      "id": "hd-c-07",
+      "n": 7,
+      "titulo": "Cuido de um doente e estou sem forças",
+      "duracaoS": 167,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/hd-c-07-0024c62e.m4a",
+      "bytes": 703166,
+      "sha256": "0024c62e98eec6f39f4d270c4fd797e09d4d5009e773e7e2a299bd87b029e9d5"
+    },
+    {
+      "id": "hd-c-08",
+      "n": 8,
+      "titulo": "Perdi o emprego",
+      "duracaoS": 163,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/hd-c-08-0b2a5dca.m4a",
+      "bytes": 688559,
+      "sha256": "0b2a5dca64add3696e384bb3cf68efb4e905b82a0938f181b2bbe440d133e000"
+    },
+    {
+      "id": "hd-c-09",
+      "n": 9,
+      "titulo": "Tenho dívidas",
+      "duracaoS": 168,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/hd-c-09-a5eaf63c.m4a",
+      "bytes": 710966,
+      "sha256": "a5eaf63c0bbf498f7cc7df951929841af2f71d54900fa76f7470312a1e139157"
+    },
+    {
+      "id": "hd-c-10",
+      "n": 10,
+      "titulo": "Vou a uma entrevista de emprego",
+      "duracaoS": 158,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/hd-c-10-2a7f86fb.m4a",
+      "bytes": 666535,
+      "sha256": "2a7f86fbb0a12a94f898e649a4d32f125ca1e64f4fe1b915c9473e81e73fcfcc"
+    },
+    {
+      "id": "hd-c-11",
+      "n": 11,
+      "titulo": "O dinheiro não está dando",
+      "duracaoS": 161,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/hd-c-11-eda0d5b9.m4a",
+      "bytes": 678419,
+      "sha256": "eda0d5b9633dd7d6d6ffae091a0ea9643c909c3d8364f49b50fe78a8c7ced4a0"
+    },
+    {
+      "id": "hd-c-12",
+      "n": 12,
+      "titulo": "Tenho um problema no trabalho",
+      "duracaoS": 170,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/hd-c-12-684c3147.m4a",
+      "bytes": 715933,
+      "sha256": "684c31476cc78be7a4cb2c216882df75eef06d8aea68b32b75888c32994864ba"
+    },
+    {
+      "id": "hd-c-13",
+      "n": 13,
+      "titulo": "Meu filho se afastou de Deus",
+      "duracaoS": 140,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/hd-c-13-5e6fdd61.m4a",
+      "bytes": 591922,
+      "sha256": "5e6fdd61e5048e6ec95e8fcf8a125a58e3a0dd0ff7b43b3ca2b7d2fe1fc7230d"
+    },
+    {
+      "id": "hd-c-14",
+      "n": 14,
+      "titulo": "Briguei em casa",
+      "duracaoS": 167,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/hd-c-14-67e9ee51.m4a",
+      "bytes": 703740,
+      "sha256": "67e9ee51ff3f46ad190016c0ab7e561e3621db0434574d186291b88c8e7ce03a"
+    },
+    {
+      "id": "hd-c-15",
+      "n": 15,
+      "titulo": "Meu filho vai viajar",
+      "duracaoS": 160,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/hd-c-15-b53340ae.m4a",
+      "bytes": 676044,
+      "sha256": "b53340ae24a5f2609fb5d97f1432d5cb1cfb60183a392c7ea60b05a021fd66e7"
+    },
+    {
+      "id": "hd-c-16",
+      "n": 16,
+      "titulo": "Meu casamento está em crise",
+      "duracaoS": 153,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/hd-c-16-ecdcc192.m4a",
+      "bytes": 644567,
+      "sha256": "ecdcc192014874edb3a7f5fbd8bac71d4c58f1e089880441901148e95d6b7a52"
+    },
+    {
+      "id": "hd-c-17",
+      "n": 17,
+      "titulo": "Um filho me preocupa",
+      "duracaoS": 161,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/hd-c-17-cee0e459.m4a",
+      "bytes": 680768,
+      "sha256": "cee0e4590bb7c8833d10bd9c1cd59f22c8d1876867e5c63f2d99a880782a40a7"
+    },
+    {
+      "id": "hd-c-18",
+      "n": 18,
+      "titulo": "Alguém da família está no vício",
+      "duracaoS": 171,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/hd-c-18-2fde4ae1.m4a",
+      "bytes": 717865,
+      "sha256": "2fde4ae1cf4286e832de5765f4cfb11f10bf86b82f4225cba2c7288f974a40e3"
+    },
+    {
+      "id": "hd-c-19",
+      "n": 19,
+      "titulo": "Estou com saudade de quem já partiu",
+      "duracaoS": 161,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/hd-c-19-76cdd1c8.m4a",
+      "bytes": 677591,
+      "sha256": "76cdd1c8545491aaa4475cd379ffeae209a1a96c5c67d99da1fac6a254fd779f"
+    },
+    {
+      "id": "hd-c-20",
+      "n": 20,
+      "titulo": "Estou com medo",
+      "duracaoS": 163,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/hd-c-20-0abdcbae.m4a",
+      "bytes": 690091,
+      "sha256": "0abdcbaefeb8295d38eb8c8ebde96345cf29eeafda5a9375a70b417a1baa04d4"
+    },
+    {
+      "id": "hd-c-21",
+      "n": 21,
+      "titulo": "Estou com ansiedade",
+      "duracaoS": 166,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/hd-c-21-804f1961.m4a",
+      "bytes": 700123,
+      "sha256": "804f1961a87927d63cd540352bd40aa3adcdd668eb377effe88fcd379e48f158"
+    },
+    {
+      "id": "hd-c-22",
+      "n": 22,
+      "titulo": "Estou me sentindo só",
+      "duracaoS": 171,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/hd-c-22-8fa05ffc.m4a",
+      "bytes": 719158,
+      "sha256": "8fa05ffc669a9c145d60b817e0cb4b7d8c747477a32c1e300810a625e063c40a"
+    },
+    {
+      "id": "hd-c-23",
+      "n": 23,
+      "titulo": "Carrego uma culpa",
+      "duracaoS": 165,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/hd-c-23-f842d02e.m4a",
+      "bytes": 698329,
+      "sha256": "f842d02e03d2959b195fefe7236ac179288779a6b4e9fbbb3272e351b75aceec"
+    },
+    {
+      "id": "hd-c-24",
+      "n": 24,
+      "titulo": "Estou com raiva",
+      "duracaoS": 166,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/hd-c-24-2090e320.m4a",
+      "bytes": 702493,
+      "sha256": "2090e32009c25f9ba8ec9e132a229c4ddece69c82045902ec63454372058780e"
+    },
+    {
+      "id": "hd-c-25",
+      "n": 25,
+      "titulo": "Estou sem forças de tanto cansaço",
+      "duracaoS": 156,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/hd-c-25-3707b6dc.m4a",
+      "bytes": 656530,
+      "sha256": "3707b6dc15055a26c9a904b7871053019d31d2da773e66ec4e9fff5b6f57357a"
+    },
+    {
+      "id": "hd-c-26",
+      "n": 26,
+      "titulo": "Estou triste e sem ânimo",
+      "duracaoS": 175,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/hd-c-26-48d135bb.m4a",
+      "bytes": 738431,
+      "sha256": "48d135bb1b7d5755353b8203e5f69c919bbad6ad775e95d78430546d19cca2e1"
+    },
+    {
+      "id": "hd-c-27",
+      "n": 27,
+      "titulo": "Tenho uma decisão difícil",
+      "duracaoS": 154,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/hd-c-27-87bcb6e2.m4a",
+      "bytes": 649078,
+      "sha256": "87bcb6e2561e944b71297ddbb5a4b4133ecd234ca96766a6e78b50fbf325787f"
+    },
+    {
+      "id": "hd-c-28",
+      "n": 28,
+      "titulo": "Vou fazer uma prova ou concurso",
+      "duracaoS": 159,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/hd-c-28-d1ab00a9.m4a",
+      "bytes": 669964,
+      "sha256": "d1ab00a90d49cab5efedfb7863516d8bb85fbf0fa33bec721704d45a6e18da1b"
+    },
+    {
+      "id": "hd-c-29",
+      "n": 29,
+      "titulo": "Vou viajar",
+      "duracaoS": 181,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/hd-c-29-9f26e8d5.m4a",
+      "bytes": 765837,
+      "sha256": "9f26e8d5e99975b743ab00f3ba81ecdabd32dc2d29c18bf60a3efe928b610713"
+    },
+    {
+      "id": "hd-c-30",
+      "n": 30,
+      "titulo": "Preciso perdoar alguém",
+      "duracaoS": 161,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/hd-c-30-a94c177f.m4a",
+      "bytes": 680840,
+      "sha256": "a94c177ff03b660485d6920630df96f6ff59cdd7804f3b414909e11eb35703aa"
+    },
+    {
+      "id": "hd-e-01",
+      "n": 1,
+      "titulo": "Vou fazer um exame",
+      "duracaoS": 112,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/hd-e-01-70cc9279.m4a",
+      "bytes": 419152,
+      "sha256": "70cc92790743ddd036233da80a658fb3ba384726a66ed05cf79b242725811e1e"
+    },
+    {
+      "id": "hd-e-02",
+      "n": 2,
+      "titulo": "Estou esperando um resultado",
+      "duracaoS": 118,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/hd-e-02-85ef45f6.m4a",
+      "bytes": 443438,
+      "sha256": "85ef45f6aa54dd049702817b7bd0a3f16344c2d86511d2a500eda1895d048787"
+    },
+    {
+      "id": "hd-e-03",
+      "n": 3,
+      "titulo": "Vou operar",
+      "duracaoS": 116,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/hd-e-03-970d427e.m4a",
+      "bytes": 414607,
+      "sha256": "970d427ef0f825a189bb87b9cff8dc733d8e63b8bda6a489ec5ed42a51818d14"
+    },
+    {
+      "id": "hd-e-04",
+      "n": 4,
+      "titulo": "Estou doente",
+      "duracaoS": 117,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/hd-e-04-b93037b2.m4a",
+      "bytes": 413651,
+      "sha256": "b93037b2c00741f67f00517232c3ea8468d3581774153eeb5c10c5809c8f4341"
+    },
+    {
+      "id": "hd-e-05",
+      "n": 5,
+      "titulo": "Alguém que eu amo está doente",
+      "duracaoS": 124,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/hd-e-05-b06ff16d.m4a",
+      "bytes": 469864,
+      "sha256": "b06ff16d6e3bf6b7051bffc0fc96a687e3a6f96b955989b986487af7a787f826"
+    },
+    {
+      "id": "hd-e-06",
+      "n": 6,
+      "titulo": "Estou com dor",
+      "duracaoS": 117,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/hd-e-06-a8d8a204.m4a",
+      "bytes": 395795,
+      "sha256": "a8d8a204a618f6c16a13feb2da178af1056f682f6f20dc86fd1de47bd94f0299"
+    },
+    {
+      "id": "hd-e-07",
+      "n": 7,
+      "titulo": "Cuido de um doente e estou sem forças",
+      "duracaoS": 120,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/hd-e-07-fc129698.m4a",
+      "bytes": 422014,
+      "sha256": "fc1296981d408dff56897d370d616d5f488bd28ed95db5eccab2389818ace70c"
+    },
+    {
+      "id": "hd-e-08",
+      "n": 8,
+      "titulo": "Perdi o emprego",
+      "duracaoS": 116,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/hd-e-08-867b5d9a.m4a",
+      "bytes": 404504,
+      "sha256": "867b5d9aadd466e321d9b285c97a4aa04f44e4a1d4ff964bea8859299af42eae"
+    },
+    {
+      "id": "hd-e-09",
+      "n": 9,
+      "titulo": "Tenho dívidas",
+      "duracaoS": 117,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/hd-e-09-a3e4509e.m4a",
+      "bytes": 406264,
+      "sha256": "a3e4509e4870387de321a4d14c71d8cd8218452d2a244bdaeb0a7b5bf8a77691"
+    },
+    {
+      "id": "hd-e-10",
+      "n": 10,
+      "titulo": "Vou a uma entrevista de emprego",
+      "duracaoS": 116,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/hd-e-10-0c4ad520.m4a",
+      "bytes": 400531,
+      "sha256": "0c4ad52074092907a8781d35370fb0c5a06a6ce18948bf4001878898086cad18"
+    },
+    {
+      "id": "hd-e-11",
+      "n": 11,
+      "titulo": "O dinheiro não está dando",
+      "duracaoS": 125,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/hd-e-11-e56b823e.m4a",
+      "bytes": 433184,
+      "sha256": "e56b823e483c38f18943b938c65131cfd2b8b80d2acc8ed37d2aa836029b5746"
+    },
+    {
+      "id": "hd-e-12",
+      "n": 12,
+      "titulo": "Tenho um problema no trabalho",
+      "duracaoS": 118,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/hd-e-12-46fc09a4.m4a",
+      "bytes": 429920,
+      "sha256": "46fc09a4389ecf07a5d007686d622dc839d69ba9d9ed571ad2ff1866f362bce7"
+    },
+    {
+      "id": "hd-e-13",
+      "n": 13,
+      "titulo": "Meu filho se afastou dos caminhos do Senhor",
+      "duracaoS": 120,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/hd-e-13-125a0401.m4a",
+      "bytes": 411532,
+      "sha256": "125a0401c7a6f3fcca2d8bed0754a162a912691cce40070253565c02fb76a88a"
+    },
+    {
+      "id": "hd-e-14",
+      "n": 14,
+      "titulo": "Briguei em casa",
+      "duracaoS": 129,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/hd-e-14-2fc3ea41.m4a",
+      "bytes": 444296,
+      "sha256": "2fc3ea41856d5da0430a0895fed028501b50bcb62088618fb8ef408cf1cdee77"
+    },
+    {
+      "id": "hd-e-15",
+      "n": 15,
+      "titulo": "Meu filho vai viajar",
+      "duracaoS": 123,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/hd-e-15-15eba6d7.m4a",
+      "bytes": 424898,
+      "sha256": "15eba6d7eb1766425913f2387c025e2bfcc0382282b8529a4c15398e4a1057ac"
+    },
+    {
+      "id": "hd-e-16",
+      "n": 16,
+      "titulo": "Meu casamento está em crise",
+      "duracaoS": 127,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/hd-e-16-34fb60bb.m4a",
+      "bytes": 442582,
+      "sha256": "34fb60bbec28b1e0ecf3ac0a3d5911f71fef32398e155f8d3fb9a44298318e67"
+    },
+    {
+      "id": "hd-e-17",
+      "n": 17,
+      "titulo": "Um filho me preocupa",
+      "duracaoS": 122,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/hd-e-17-13424991.m4a",
+      "bytes": 457759,
+      "sha256": "13424991cd24450b88ebe849f33ea041e01f39dd597589722d3c7dad2bc20b9e"
+    },
+    {
+      "id": "hd-e-18",
+      "n": 18,
+      "titulo": "Alguém da família está no vício",
+      "duracaoS": 126,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/hd-e-18-5be67a4a.m4a",
+      "bytes": 440321,
+      "sha256": "5be67a4a2ec58eae1469c5f56a32745634a03a9729762ad5906e2cb67ebe92d2"
+    },
+    {
+      "id": "hd-e-19",
+      "n": 19,
+      "titulo": "Estou com saudade de quem já partiu",
+      "duracaoS": 121,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/hd-e-19-e1519ab3.m4a",
+      "bytes": 423645,
+      "sha256": "e1519ab32c260057181709a1e8e7903f41a243c1d4ee69dc11c319ef51a263bb"
+    },
+    {
+      "id": "hd-e-20",
+      "n": 20,
+      "titulo": "Estou com medo",
+      "duracaoS": 126,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/hd-e-20-25d62e37.m4a",
+      "bytes": 474997,
+      "sha256": "25d62e3792cae64aa9408b561428a40b01d57ab7aac8fd003a47e0f329bec602"
+    },
+    {
+      "id": "hd-e-21",
+      "n": 21,
+      "titulo": "Estou com ansiedade",
+      "duracaoS": 123,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/hd-e-21-dc64ba6f.m4a",
+      "bytes": 432873,
+      "sha256": "dc64ba6f0337052572779d898bc31c53f3b2e5f568e79555047dff9092a0a5e4"
+    },
+    {
+      "id": "hd-e-22",
+      "n": 22,
+      "titulo": "Estou me sentindo só",
+      "duracaoS": 125,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/hd-e-22-1069e180.m4a",
+      "bytes": 437281,
+      "sha256": "1069e1803ddd72009ba227fc07795585320cdf70c5eaccc4cfb90d90824b0ac3"
+    },
+    {
+      "id": "hd-e-23",
+      "n": 23,
+      "titulo": "Carrego uma culpa",
+      "duracaoS": 124,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/hd-e-23-fc4fe626.m4a",
+      "bytes": 433264,
+      "sha256": "fc4fe626cf2377607142acb910082fe349fce17ad3b06876c8a1c57047b744cf"
+    },
+    {
+      "id": "hd-e-24",
+      "n": 24,
+      "titulo": "Estou com raiva",
+      "duracaoS": 130,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/hd-e-24-5cfb4795.m4a",
+      "bytes": 441515,
+      "sha256": "5cfb4795c66ffcf028a86d1c0ee50cf55f2cd97af7e55119fc9bead88df80bec"
+    },
+    {
+      "id": "hd-e-25",
+      "n": 25,
+      "titulo": "Estou sem forças de tanto cansaço",
+      "duracaoS": 129,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/hd-e-25-ca915036.m4a",
+      "bytes": 443146,
+      "sha256": "ca91503682ef82bbaac383023dba87d3820c24fc8d71a89b7b70c8aad9e7d030"
+    },
+    {
+      "id": "hd-e-26",
+      "n": 26,
+      "titulo": "Estou triste e sem ânimo",
+      "duracaoS": 127,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/hd-e-26-d284deee.m4a",
+      "bytes": 443536,
+      "sha256": "d284deeed450625fff160b2708e58c5c40a9aac182d3143bc5cb629b41bfa63c"
+    },
+    {
+      "id": "hd-e-27",
+      "n": 27,
+      "titulo": "Tenho uma decisão difícil",
+      "duracaoS": 124,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/hd-e-27-22707136.m4a",
+      "bytes": 423154,
+      "sha256": "227071368002c5e935fd3db5e773b43ecae4973555d03c877013c2fe90074667"
+    },
+    {
+      "id": "hd-e-28",
+      "n": 28,
+      "titulo": "Vou fazer uma prova ou concurso",
+      "duracaoS": 120,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/hd-e-28-6732cdad.m4a",
+      "bytes": 417988,
+      "sha256": "6732cdad4984fe00bc58a2f85342a287f6f168c14b326196595b77f8d230f9d8"
+    },
+    {
+      "id": "hd-e-29",
+      "n": 29,
+      "titulo": "Vou viajar",
+      "duracaoS": 129,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/hd-e-29-7718b0d1.m4a",
+      "bytes": 449554,
+      "sha256": "7718b0d1c57d995f7c04812fb417ca99c35884002cade69e5af532f26086425e"
+    },
+    {
+      "id": "hd-e-30",
+      "n": 30,
+      "titulo": "Preciso perdoar alguém",
+      "duracaoS": 131,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/hd-e-30-ab016d98.m4a",
+      "bytes": 447805,
+      "sha256": "ab016d98218016f410171f3e78b57e253b73403bfd6686a158b74dc87b45b2ac"
+    },
+    {
+      "id": "md-c-01",
+      "n": 1,
+      "titulo": "O sono não vem e eu não sei por quê",
+      "duracaoS": 494,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/md-c-01-387197ad.m4a",
+      "bytes": 2087888,
+      "sha256": "387197ad8bb921bcd3b37aa6d5c547858caffa1e53a02c30b4636c495c8034e0"
+    },
+    {
+      "id": "md-c-02",
+      "n": 2,
+      "titulo": "A cabeça não para de pensar",
+      "duracaoS": 517,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/md-c-02-9a9e8747.m4a",
+      "bytes": 2187445,
+      "sha256": "9a9e8747ef175cb2e8685285fc1ea83c44f0476cab9e6c4688ba2198f90507d5"
+    },
+    {
+      "id": "md-c-03",
+      "n": 3,
+      "titulo": "Estou com medo",
+      "duracaoS": 469,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/md-c-03-40aa76b0.m4a",
+      "bytes": 1980522,
+      "sha256": "40aa76b09a82746b6580c66fcce00d23311eba69811daa6b50ba5d0fc6d42fca"
+    },
+    {
+      "id": "md-c-04",
+      "n": 4,
+      "titulo": "Um filho me preocupa",
+      "duracaoS": 463,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/md-c-04-8496136f.m4a",
+      "bytes": 1959664,
+      "sha256": "8496136fe23d0ce790d55613a5fce612d4745c25ee531d3e7a8d501435d50763"
+    },
+    {
+      "id": "md-c-05",
+      "n": 5,
+      "titulo": "Meu filho ainda não chegou em casa",
+      "duracaoS": 474,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/md-c-05-e9ee4ed1.m4a",
+      "bytes": 2002439,
+      "sha256": "e9ee4ed13ab27e86ea9838f41d3a41b48432ea9f34400e950a3c7202986874ae"
+    },
+    {
+      "id": "md-c-06",
+      "n": 6,
+      "titulo": "Estou com dor",
+      "duracaoS": 473,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/md-c-06-9a2b8a94.m4a",
+      "bytes": 1998413,
+      "sha256": "9a2b8a94e861f72d7d964cf06df326eb3cb81ce900ad0eee70c3c523f03a8b22"
+    },
+    {
+      "id": "md-c-07",
+      "n": 7,
+      "titulo": "Estou com saudade de alguém",
+      "duracaoS": 471,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/md-c-07-67b12c40.m4a",
+      "bytes": 1990904,
+      "sha256": "67b12c4027572fb057f4c5524bd6cfe9bc948afb86f5156db8f812e5c1de7f9f"
+    },
+    {
+      "id": "md-c-08",
+      "n": 8,
+      "titulo": "As contas não me deixam dormir",
+      "duracaoS": 506,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/md-c-08-d8ef83e5.m4a",
+      "bytes": 2138323,
+      "sha256": "d8ef83e5b59ed7b621ca2e15c077eab2fc4236e46eb74a0e919e8c1ab5a5eca8"
+    },
+    {
+      "id": "md-c-09",
+      "n": 9,
+      "titulo": "Amanhã tenho um dia difícil",
+      "duracaoS": 480,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/md-c-09-6172bfbb.m4a",
+      "bytes": 2031387,
+      "sha256": "6172bfbb70022e87c7dfbf5e513392f0e2bf2bc519594d2bcf640c8d9f18caeb"
+    },
+    {
+      "id": "md-c-10",
+      "n": 10,
+      "titulo": "Estou esperando uma notícia",
+      "duracaoS": 470,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/md-c-10-6e725487.m4a",
+      "bytes": 1988177,
+      "sha256": "6e7254872b30f4549daffa413dd01bc746d022370c68c3425ec86a93119c4a62"
+    },
+    {
+      "id": "md-c-11",
+      "n": 11,
+      "titulo": "Estou me sentindo só",
+      "duracaoS": 463,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/md-c-11-7e24e9c5.m4a",
+      "bytes": 1954716,
+      "sha256": "7e24e9c58b3a506cf704a193e2796e2a9d23f87b03418fd0f301e3486e205bc5"
+    },
+    {
+      "id": "md-c-12",
+      "n": 12,
+      "titulo": "Alguém que eu amo está doente",
+      "duracaoS": 479,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/md-c-12-6cfb6a11.m4a",
+      "bytes": 2027180,
+      "sha256": "6cfb6a114ae4e1e961f603bf3b495db59c54e0f9c6c03bef4b9ec06178f52482"
+    },
+    {
+      "id": "md-c-13",
+      "n": 13,
+      "titulo": "Fiquei com mágoa de alguém",
+      "duracaoS": 474,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/md-c-13-31bec90a.m4a",
+      "bytes": 1998664,
+      "sha256": "31bec90a34ef06ec048ab74ca9ffd8cd45cf7af00f03baeb8bf20861b5eb9a0e"
+    },
+    {
+      "id": "md-c-14",
+      "n": 14,
+      "titulo": "Carrego uma culpa",
+      "duracaoS": 466,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/md-c-14-1282c0f1.m4a",
+      "bytes": 1969097,
+      "sha256": "1282c0f1ce870ead98d33c62149a9d6b2ca3c00750c9622b7cf67522c02a48d3"
+    },
+    {
+      "id": "md-c-15",
+      "n": 15,
+      "titulo": "Acordei de um sonho ruim",
+      "duracaoS": 512,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/md-c-15-43516446.m4a",
+      "bytes": 2161995,
+      "sha256": "4351644674ec7b9bc90db125e30cee9d2b48c1882a7f19e21c61e08de361b10b"
+    },
+    {
+      "id": "md-c-16",
+      "n": 16,
+      "titulo": "Estou passando a noite no hospital",
+      "duracaoS": 499,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/md-c-16-4d246d37.m4a",
+      "bytes": 2111892,
+      "sha256": "4d246d377dad9b6f239596727fe7f7e6f6c66b0f90a982c2f8da91bd10adf4e5"
+    },
+    {
+      "id": "md-e-01",
+      "n": 1,
+      "titulo": "O sono não vem e eu não sei por quê",
+      "duracaoS": 396,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/md-e-01-053cc3d0.m4a",
+      "bytes": 1403882,
+      "sha256": "053cc3d062b481030529e48074ed2f93fce6ba060539ed8f24d94963247ab63f"
+    },
+    {
+      "id": "md-e-02",
+      "n": 2,
+      "titulo": "A cabeça não para de pensar",
+      "duracaoS": 391,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/md-e-02-c4d17571.m4a",
+      "bytes": 1241679,
+      "sha256": "c4d175714ebd2e83ff7ccc965dcd069f94134be9100fbe476a4e2a51829b4c32"
+    },
+    {
+      "id": "md-e-03",
+      "n": 3,
+      "titulo": "Estou com medo",
+      "duracaoS": 369,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/md-e-03-197420ab.m4a",
+      "bytes": 1211914,
+      "sha256": "197420ab5fe04c97b0b5f3f858d1b7a42be84747f8d46ef53720c726c62eb737"
+    },
+    {
+      "id": "md-e-04",
+      "n": 4,
+      "titulo": "Um filho me preocupa",
+      "duracaoS": 357,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/md-e-04-d4f072cf.m4a",
+      "bytes": 1156143,
+      "sha256": "d4f072cfe157efd129dca5d00be7bc9ee9ffbb45f0570cd8ffbac0bbac9dbdbe"
+    },
+    {
+      "id": "md-e-05",
+      "n": 5,
+      "titulo": "Meu filho ainda não chegou em casa",
+      "duracaoS": 375,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/md-e-05-e870901d.m4a",
+      "bytes": 1205513,
+      "sha256": "e870901dce9488c7300bb029c5db8cc846363e08236bf479f090bcdc4bb090e9"
+    },
+    {
+      "id": "md-e-06",
+      "n": 6,
+      "titulo": "Estou com dor",
+      "duracaoS": 364,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/md-e-06-f4d3784f.m4a",
+      "bytes": 1210912,
+      "sha256": "f4d3784f7a768a2bddf5c79c0f8223cf09c1630bc7d739bd62dbe5d193fb3a90"
+    },
+    {
+      "id": "md-e-07",
+      "n": 7,
+      "titulo": "Estou com saudade de alguém",
+      "duracaoS": 365,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/md-e-07-0d11a986.m4a",
+      "bytes": 1211633,
+      "sha256": "0d11a986ba3bb0223f95da8a8f7b92c6c2d596d2817d9771c064f6dc1b6f26cd"
+    },
+    {
+      "id": "md-e-08",
+      "n": 8,
+      "titulo": "As contas não me deixam dormir",
+      "duracaoS": 372,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/md-e-08-04878e94.m4a",
+      "bytes": 1217664,
+      "sha256": "04878e94d4b9776fd1a26c6c4800022f601ab212c789914a6aaf173b1a71a8d0"
+    },
+    {
+      "id": "md-e-09",
+      "n": 9,
+      "titulo": "Amanhã tenho um dia difícil",
+      "duracaoS": 384,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/md-e-09-6d38b811.m4a",
+      "bytes": 1219647,
+      "sha256": "6d38b811dfef194cd735f6fce39dfcee0fbb8aaa3f478889c067391f29009f2b"
+    },
+    {
+      "id": "md-e-10",
+      "n": 10,
+      "titulo": "Estou esperando uma notícia",
+      "duracaoS": 368,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/md-e-10-ddf943fe.m4a",
+      "bytes": 1208426,
+      "sha256": "ddf943fe5f6367ee6e2137cd54f1c2b519f74f05f39ee5f62116adbfcb0784a7"
+    },
+    {
+      "id": "md-e-11",
+      "n": 11,
+      "titulo": "Estou me sentindo só",
+      "duracaoS": 378,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/md-e-11-320874f2.m4a",
+      "bytes": 1221351,
+      "sha256": "320874f2fdbaf4b3e384a3e5825788cf09f2c4b4bfcb246645bfa008050e36db"
+    },
+    {
+      "id": "md-e-12",
+      "n": 12,
+      "titulo": "Alguém que eu amo está doente",
+      "duracaoS": 363,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/md-e-12-55dc3762.m4a",
+      "bytes": 1189977,
+      "sha256": "55dc376219b7436a6a620705ebdb4a9cdc2a63bbd7027889ac5e1595e388ff0b"
+    },
+    {
+      "id": "md-e-13",
+      "n": 13,
+      "titulo": "Fiquei com mágoa de alguém",
+      "duracaoS": 357,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/md-e-13-7e9819ee.m4a",
+      "bytes": 1178641,
+      "sha256": "7e9819eeb0f73c126ba8bd0069a929b76e230bd585be91bd2521b49b6a0eb611"
+    },
+    {
+      "id": "md-e-14",
+      "n": 14,
+      "titulo": "Carrego uma culpa",
+      "duracaoS": 371,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/md-e-14-9b3cd06e.m4a",
+      "bytes": 1216908,
+      "sha256": "9b3cd06ec2861ed8e6f00d0fad7e80b090d63cbba60ea5e448941d1cfb119263"
+    },
+    {
+      "id": "md-e-15",
+      "n": 15,
+      "titulo": "Acordei de um sonho ruim",
+      "duracaoS": 376,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/md-e-15-2aa0d483.m4a",
+      "bytes": 1223184,
+      "sha256": "2aa0d483cb82ded29a499351fa82dae82cb30b0578c102dcf9f8ba8ea3ee9fc8"
+    },
+    {
+      "id": "md-e-16",
+      "n": 16,
+      "titulo": "Estou passando a noite no hospital",
+      "duracaoS": 378,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/md-e-16-ded1e898.m4a",
+      "bytes": 1237526,
+      "sha256": "ded1e898f903f4c126264e68590a36b452ccc109a1b76c038741818ce3bcb4fc"
+    },
+    {
+      "id": "nv-c-11",
+      "n": 11,
+      "titulo": "Contar a Deus a verdade",
+      "duracaoS": 234,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/nv-c-11-b47773be.m4a",
+      "bytes": 992891,
+      "sha256": "b47773beff70b92803ac8d8a5b2266089bff3d34c1fc4023c639c7f5e0ee64dc"
+    },
+    {
+      "id": "nv-c-21",
+      "n": 21,
+      "titulo": "Dizer o nome e o medo",
+      "duracaoS": 225,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/nv-c-21-07fe1069.m4a",
+      "bytes": 953271,
+      "sha256": "07fe1069fe17d1443c2bb8fe2c3cc84c6fbef595f4c7f0d960a7e0ce5c9c6e8d"
+    },
+    {
+      "id": "nv-c-31",
+      "n": 31,
+      "titulo": "Dizer o nome dele",
+      "duracaoS": 246,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/nv-c-31-6a784ea0.m4a",
+      "bytes": 1039976,
+      "sha256": "6a784ea0ab1bded6fee6fc9777f7a53f397bda185687ee4edaab9e52a3336289"
+    },
+    {
+      "id": "nv-c-41",
+      "n": 41,
+      "titulo": "Abrir o coração a Deus",
+      "duracaoS": 240,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/nv-c-41-811085cb.m4a",
+      "bytes": 1014292,
+      "sha256": "811085cbcb1b3ec07524a07877c69a09bd52876e80b33ba74b05de0f1254db08"
+    },
+    {
+      "id": "nv-c-51",
+      "n": 51,
+      "titulo": "Dar nome à causa",
+      "duracaoS": 232,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/nv-c-51-430e31b3.m4a",
+      "bytes": 981425,
+      "sha256": "430e31b32dcabbad9c892735e4362f8b47b1ec23dcc6f6821c3d73ce26131a5e"
+    },
+    {
+      "id": "nv-c-61",
+      "n": 61,
+      "titulo": "Parar para agradecer",
+      "duracaoS": 247,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/nv-c-61-4d572ca9.m4a",
+      "bytes": 1042753,
+      "sha256": "4d572ca91114f232e49897a06c759876b872d78739f830dc09bb6054ee5963b5"
+    },
+    {
+      "id": "nv-e-11",
+      "n": 11,
+      "titulo": "Contar tudo a Deus",
+      "duracaoS": 170,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-11-4bdf48d0.m4a",
+      "bytes": 590238,
+      "sha256": "4bdf48d0c0da5cdd8aba321c06079c2ab9d4659e2df577d937852ddee273fd62"
+    },
+    {
+      "id": "nv-e-12",
+      "n": 12,
+      "titulo": "Você vale mais que um cargo",
+      "duracaoS": 171,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-12-4cd6e9d4.m4a",
+      "bytes": 603630,
+      "sha256": "4cd6e9d4b3b24e4b059420e503f0633304a443f6201b29c27feabd02d31168da"
+    },
+    {
+      "id": "nv-e-13",
+      "n": 13,
+      "titulo": "O pão de hoje",
+      "duracaoS": 172,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-13-c684521e.m4a",
+      "bytes": 595035,
+      "sha256": "c684521eddd3874ff4f2639a0845be2b37eeee5bda1367a1453a312e4d4f18fb"
+    },
+    {
+      "id": "nv-e-14",
+      "n": 14,
+      "titulo": "Levantar e bater à porta",
+      "duracaoS": 179,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-14-a9e1934f.m4a",
+      "bytes": 624088,
+      "sha256": "a9e1934f1d07f42d1ce8032f451f43b48b959abdc39c0d98c74254f1852aa878"
+    },
+    {
+      "id": "nv-e-15",
+      "n": 15,
+      "titulo": "Quando a resposta é não",
+      "duracaoS": 169,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-15-014957be.m4a",
+      "bytes": 589533,
+      "sha256": "014957beafbc24b044cbe0c246c4f29a646fc829974dc65fc90b4f43f914a0aa"
+    },
+    {
+      "id": "nv-e-16",
+      "n": 16,
+      "titulo": "Ninguém atravessa sem companhia",
+      "duracaoS": 168,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-16-8a6199da.m4a",
+      "bytes": 587982,
+      "sha256": "8a6199da5afa8b7b58f3f6138de1d9b27f6604ce14e7eeeafed369610c1c2e69"
+    },
+    {
+      "id": "nv-e-17",
+      "n": 17,
+      "titulo": "Entregar o caminho",
+      "duracaoS": 171,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-17-1d553367.m4a",
+      "bytes": 591585,
+      "sha256": "1d5533670a87ce4e8167476ffa255dea65755fd431beadcb0b8cff830c26af1e"
+    },
+    {
+      "id": "nv-e-21",
+      "n": 21,
+      "titulo": "Dizer o que eu quero",
+      "duracaoS": 164,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-21-249c3290.m4a",
+      "bytes": 566762,
+      "sha256": "249c32903604ebf20c566508cb6b2e7f54a064b13c74c8c8cdc894ff8e40ff0b"
+    },
+    {
+      "id": "nv-e-22",
+      "n": 22,
+      "titulo": "O medo da notícia",
+      "duracaoS": 163,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-22-d21db084.m4a",
+      "bytes": 576543,
+      "sha256": "d21db0848cad9aed25e724f013c2f869891fccafedb56f22f4b40fb7a6853cef"
+    },
+    {
+      "id": "nv-e-23",
+      "n": 23,
+      "titulo": "As mãos que cuidam",
+      "duracaoS": 169,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-23-0d105fb7.m4a",
+      "bytes": 607478,
+      "sha256": "0d105fb7312f55880c205c831a747e5482f8492da1484c03d67817d35ccaa8c6"
+    },
+    {
+      "id": "nv-e-24",
+      "n": 24,
+      "titulo": "Força na fraqueza",
+      "duracaoS": 168,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-24-da6b2e0e.m4a",
+      "bytes": 585680,
+      "sha256": "da6b2e0e67783ae59c22f88ec440fc15f91c8e32c8abad78608fec5dd2d6b7fb"
+    },
+    {
+      "id": "nv-e-25",
+      "n": 25,
+      "titulo": "Deixar que me carreguem",
+      "duracaoS": 167,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-25-6617a89d.m4a",
+      "bytes": 584483,
+      "sha256": "6617a89d9167bf9d3095798210f84eaeefa728045bdcbfd4b9ea8b805f8dc95d"
+    },
+    {
+      "id": "nv-e-26",
+      "n": 26,
+      "titulo": "A paz que fica de vigia",
+      "duracaoS": 173,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-26-f9cc12b1.m4a",
+      "bytes": 609440,
+      "sha256": "f9cc12b1ea77d5aaa33965e06ef7001ac48e117201511bd90e1b92b234606224"
+    },
+    {
+      "id": "nv-e-27",
+      "n": 27,
+      "titulo": "Nas mãos de Deus",
+      "duracaoS": 168,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-27-209e2b26.m4a",
+      "bytes": 584442,
+      "sha256": "209e2b26d780757c10b4890c326d8684332414bd630b8c6062a579257910051b"
+    },
+    {
+      "id": "nv-e-31",
+      "n": 31,
+      "titulo": "Dizer o nome dele",
+      "duracaoS": 172,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-31-7abf0f06.m4a",
+      "bytes": 599796,
+      "sha256": "7abf0f0626d81c66e2ee642b48d7e26bae01055baafd1bbd2615cb8fd4ea598b"
+    },
+    {
+      "id": "nv-e-32",
+      "n": 32,
+      "titulo": "Ele é de Deus primeiro",
+      "duracaoS": 152,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-32-158b5768.m4a",
+      "bytes": 529975,
+      "sha256": "158b576884390d5206c3745a21773a67b2f0285670ffcf6f8f71051854f1bbb4"
+    },
+    {
+      "id": "nv-e-33",
+      "n": 33,
+      "titulo": "Onde eu não chego",
+      "duracaoS": 166,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-33-e2afe702.m4a",
+      "bytes": 588268,
+      "sha256": "e2afe702833ab59c4ada6540179b89fa91de10a7c8586ee3b5ba2078a07863bb"
+    },
+    {
+      "id": "nv-e-34",
+      "n": 34,
+      "titulo": "O meu jeito de falar",
+      "duracaoS": 176,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-34-20044eb0.m4a",
+      "bytes": 606854,
+      "sha256": "20044eb0384dc105bf2922ad98ba8e7cc7db9b80b19cf7acc5cddae6aa400efb"
+    },
+    {
+      "id": "nv-e-35",
+      "n": 35,
+      "titulo": "A saída e a chegada",
+      "duracaoS": 171,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-35-2f6a2599.m4a",
+      "bytes": 589592,
+      "sha256": "2f6a25992fe007569c09f9cd0882288eaadad76286a1f1773ec1043f0587ac83"
+    },
+    {
+      "id": "nv-e-36",
+      "n": 36,
+      "titulo": "A porta aberta",
+      "duracaoS": 175,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-36-5e4b31ac.m4a",
+      "bytes": 615879,
+      "sha256": "5e4b31accb3acec0b9e923abeca66bd0f84be23c3610259ccda2fec6b71ec938"
+    },
+    {
+      "id": "nv-e-37",
+      "n": 37,
+      "titulo": "Um presente de Deus",
+      "duracaoS": 172,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-37-eac36336.m4a",
+      "bytes": 602753,
+      "sha256": "eac36336d15d0617152e0d682d027655675f23cb2e28cadbbc6ea8178f91a17f"
+    },
+    {
+      "id": "nv-e-41",
+      "n": 41,
+      "titulo": "Contar como está",
+      "duracaoS": 197,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-41-3e49e599.m4a",
+      "bytes": 684877,
+      "sha256": "3e49e599ef4871f106cd5dea8b7567b23538557576b12b4face164d02726c8af"
+    },
+    {
+      "id": "nv-e-42",
+      "n": 42,
+      "titulo": "Olhar primeiro para mim",
+      "duracaoS": 173,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-42-14f31d8c.m4a",
+      "bytes": 598280,
+      "sha256": "14f31d8c7d89ff70c27c6b178f7b1bc23a5ae2f512cc597275bcc52e225d874b"
+    },
+    {
+      "id": "nv-e-43",
+      "n": 43,
+      "titulo": "Voltar a conversar",
+      "duracaoS": 184,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-43-1f45ebfe.m4a",
+      "bytes": 647112,
+      "sha256": "1f45ebfea74ae49ecaeb8ccb7abfcde8e57485d762f44a9eb60d811d4c923374"
+    },
+    {
+      "id": "nv-e-44",
+      "n": 44,
+      "titulo": "Perdoar sem se pôr em risco",
+      "duracaoS": 178,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-44-5c68b5b1.m4a",
+      "bytes": 620512,
+      "sha256": "5c68b5b1ded9b865f1f290131b1f47a4e1a357581e056e55d9f10ea321050b11"
+    },
+    {
+      "id": "nv-e-45",
+      "n": 45,
+      "titulo": "O amor de todo dia",
+      "duracaoS": 176,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-45-5d5d041f.m4a",
+      "bytes": 622373,
+      "sha256": "5d5d041fc4a826a7a69950bb6e180c44037c1d1779be8a80a4e548ff073b5168"
+    },
+    {
+      "id": "nv-e-46",
+      "n": 46,
+      "titulo": "O terceiro fio",
+      "duracaoS": 174,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-46-c23490dd.m4a",
+      "bytes": 609371,
+      "sha256": "c23490dd8ac21f27adcaeaa6a139a9dfe13cd87704877603a23b549bd27a2745"
+    },
+    {
+      "id": "nv-e-47",
+      "n": 47,
+      "titulo": "A casa sobre a rocha",
+      "duracaoS": 186,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-47-bb5f297e.m4a",
+      "bytes": 654560,
+      "sha256": "bb5f297e178194e6774ff37383a6b9c8f27077f5d91d127b7e1d53d9244627ca"
+    },
+    {
+      "id": "nv-e-51",
+      "n": 51,
+      "titulo": "Dar nome à causa",
+      "duracaoS": 170,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-51-886dd410.m4a",
+      "bytes": 586535,
+      "sha256": "886dd410c4491bd5b64dad39b003c9b8501025eb4a43ff799c0dd390d0d60645"
+    },
+    {
+      "id": "nv-e-52",
+      "n": 52,
+      "titulo": "Deus é maior que a causa",
+      "duracaoS": 162,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-52-821cec21.m4a",
+      "bytes": 570153,
+      "sha256": "821cec21eb037a1ca75996f0800048afcb39cdbd428138edbaeb626b6e833951"
+    },
+    {
+      "id": "nv-e-53",
+      "n": 53,
+      "titulo": "A fé que eu tenho",
+      "duracaoS": 176,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-53-ac3ec305.m4a",
+      "bytes": 607274,
+      "sha256": "ac3ec305261c56900175fc2337fcb433d6c051dc9ebaf395163322de4af1f076"
+    },
+    {
+      "id": "nv-e-54",
+      "n": 54,
+      "titulo": "Continuar pedindo sem desanimar",
+      "duracaoS": 176,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-54-c9db2930.m4a",
+      "bytes": 618025,
+      "sha256": "c9db293090c4c31b6f26bd5947a45c07c4648c1ef64855c2a0c3191900b907dc"
+    },
+    {
+      "id": "nv-e-55",
+      "n": 55,
+      "titulo": "Seja feita a Tua vontade",
+      "duracaoS": 179,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-55-86ee3ac6.m4a",
+      "bytes": 624911,
+      "sha256": "86ee3ac64bdc8a750df411fef59d4bc3a12b8153e54a346c6ea6df915f882b51"
+    },
+    {
+      "id": "nv-e-56",
+      "n": 56,
+      "titulo": "Mesmo que não",
+      "duracaoS": 168,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-56-0e8fa6aa.m4a",
+      "bytes": 579297,
+      "sha256": "0e8fa6aa5bdc4e6eaf3e8cc555b0ac648031a50107e5ebc6619f55bab2a88670"
+    },
+    {
+      "id": "nv-e-57",
+      "n": 57,
+      "titulo": "Refúgio e força",
+      "duracaoS": 167,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-57-66dcae63.m4a",
+      "bytes": 590841,
+      "sha256": "66dcae63e57bb1b62753d3b3e940ce8a31cd86e14470da184bc625e6c3379d70"
+    },
+    {
+      "id": "nv-e-61",
+      "n": 61,
+      "titulo": "Parar e lembrar",
+      "duracaoS": 167,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-61-e3791806.m4a",
+      "bytes": 579798,
+      "sha256": "e3791806eb14d984d6fa5d901c858381be418e8fdac6d198b9e42189bbb9fea9"
+    },
+    {
+      "id": "nv-e-62",
+      "n": 62,
+      "titulo": "As coisas simples",
+      "duracaoS": 173,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-62-9a9d7a2f.m4a",
+      "bytes": 600383,
+      "sha256": "9a9d7a2ff4b1c2eebdb276946b36609df8f0a436454e043bb01a32257508ecdf"
+    },
+    {
+      "id": "nv-e-63",
+      "n": 63,
+      "titulo": "As pessoas da minha vida",
+      "duracaoS": 162,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-63-5a74d098.m4a",
+      "bytes": 566557,
+      "sha256": "5a74d098e75912c222a2cd011fbf2f120e7e2823266190710f3916eeca3fcd0a"
+    },
+    {
+      "id": "nv-e-64",
+      "n": 64,
+      "titulo": "Até aqui o Senhor ajudou",
+      "duracaoS": 172,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-64-b17af247.m4a",
+      "bytes": 597277,
+      "sha256": "b17af247ea3db63e73ecf10905bff4802767bc0cc8a8282dc93d992c5492f3c8"
+    },
+    {
+      "id": "nv-e-65",
+      "n": 65,
+      "titulo": "Agradecer no dia difícil",
+      "duracaoS": 177,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-65-22542875.m4a",
+      "bytes": 619633,
+      "sha256": "22542875ac3e49b0a91a954aefb202a0a9dadb6a6aa580ecb57c0c815590aa29"
+    },
+    {
+      "id": "nv-e-66",
+      "n": 66,
+      "titulo": "Voltar para agradecer",
+      "duracaoS": 175,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-66-e27640d3.m4a",
+      "bytes": 601638,
+      "sha256": "e27640d3b827cbf6888a4c5ecc2ac516960c3cc51270d8b8124bcfc0fe6b888e"
+    },
+    {
+      "id": "nv-e-67",
+      "n": 67,
+      "titulo": "O maior presente",
+      "duracaoS": 168,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/nv-e-67-10836ecc.m4a",
+      "bytes": 589449,
+      "sha256": "10836ecc31b96a2caff8e39b3f00758bc1731039fec13d74ebe001c9bef21d15"
+    },
+    {
+      "id": "lt-c-01",
+      "n": 1,
+      "titulo": "Você não precisa dizer nada",
+      "duracaoS": 330,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/lt-c-01-6d049dc3.m4a",
+      "bytes": 1397015,
+      "sha256": "6d049dc304da9678c6e20115da474b6fa61f03e964d846521e951ac8e7991749"
+    },
+    {
+      "id": "lt-c-02",
+      "n": 2,
+      "titulo": "Chorar não é falta de fé",
+      "duracaoS": 292,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/lt-c-02-276a120d.m4a",
+      "bytes": 1231226,
+      "sha256": "276a120de75f5439b5be5f93d1e394e67c8f848bff430b52749a3fc1f844deb3"
+    },
+    {
+      "id": "lt-c-03",
+      "n": 3,
+      "titulo": "Só o dia de hoje",
+      "duracaoS": 282,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/lt-c-03-3e771cc3.m4a",
+      "bytes": 1190270,
+      "sha256": "3e771cc3fa1e70a9719a7948ce609228639c627dcf9ec080aa18c3cec4e3e02a"
+    },
+    {
+      "id": "lt-c-13",
+      "n": 13,
+      "titulo": "Quando falta vontade de continuar",
+      "duracaoS": 354,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/lt-c-13-1fa01df2.m4a",
+      "bytes": 1501820,
+      "sha256": "1fa01df20e0bf1b09c085726b5301f33258332aafa2308991f0be40c78b2c6f0"
+    },
+    {
+      "id": "lt-c-31",
+      "n": 31,
+      "titulo": "Oração do sétimo dia",
+      "duracaoS": 280,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/lt-c-31-161fbc6c.m4a",
+      "bytes": 1182397,
+      "sha256": "161fbc6c85c822dc5cc25c1307ce9517906a12ae64572a5526352df17cadacff"
+    },
+    {
+      "id": "lt-e-01",
+      "n": 1,
+      "titulo": "Você não precisa dizer nada",
+      "duracaoS": 254,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/lt-e-01-490f4187.m4a",
+      "bytes": 903542,
+      "sha256": "490f418753580ca1e1dcb99ed42d3657a66bfeb84a3911083d3641a09d82f115"
+    },
+    {
+      "id": "lt-e-02",
+      "n": 2,
+      "titulo": "Chorar não é falta de fé",
+      "duracaoS": 236,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/lt-e-02-adaa457e.m4a",
+      "bytes": 821395,
+      "sha256": "adaa457ee59de328d486b017d4d20d79a2bcd9c2d035b9bc286bf5a9e3218247"
+    },
+    {
+      "id": "lt-e-03",
+      "n": 3,
+      "titulo": "Só o dia de hoje",
+      "duracaoS": 217,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/lt-e-03-81dc4565.m4a",
+      "bytes": 764703,
+      "sha256": "81dc4565187884460c0497882e220949a28d8886bf59387047ac717d270713a0"
+    },
+    {
+      "id": "lt-e-04",
+      "n": 4,
+      "titulo": "A casa ficou quieta",
+      "duracaoS": 216,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/lt-e-04-66aee2ee.m4a",
+      "bytes": 766318,
+      "sha256": "66aee2ee99cd66cf292ef48112df0c45aa8e3539f849f3b0379ee681dbf9d131"
+    },
+    {
+      "id": "lt-e-05",
+      "n": 5,
+      "titulo": "As perguntas sem resposta",
+      "duracaoS": 244,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/lt-e-05-c36c8fdd.m4a",
+      "bytes": 855581,
+      "sha256": "c36c8fdddb2d95afac6de4699d450eebc2d0d06c58160820ee6f7865f4fed0c9"
+    },
+    {
+      "id": "lt-e-06",
+      "n": 6,
+      "titulo": "A noite é mais comprida",
+      "duracaoS": 242,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/lt-e-06-0c5dca87.m4a",
+      "bytes": 860691,
+      "sha256": "0c5dca87ca6dfb4245bb53b18a12a20e73fb0d0dc06cfd9cba516460091f80a9"
+    },
+    {
+      "id": "lt-e-07",
+      "n": 7,
+      "titulo": "Orar por quem ficou",
+      "duracaoS": 253,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/lt-e-07-1f3486fd.m4a",
+      "bytes": 905538,
+      "sha256": "1f3486fd9a67254ac0b0cf90c49e2cc6cf2f04fba96b4ffcfb02a5b15b4f7f8d"
+    },
+    {
+      "id": "lt-e-08",
+      "n": 8,
+      "titulo": "Quando vem a raiva",
+      "duracaoS": 252,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/lt-e-08-a9de96df.m4a",
+      "bytes": 900387,
+      "sha256": "a9de96dff34ae7807214475b1529b8684384502c6b387b86aae003fceb582d94"
+    },
+    {
+      "id": "lt-e-09",
+      "n": 9,
+      "titulo": "E se eu tivesse feito diferente",
+      "duracaoS": 254,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/lt-e-09-9ce4a262.m4a",
+      "bytes": 906048,
+      "sha256": "9ce4a262dc2bbe857835494b70c5394ad2a71dc5ad7a464d87ee58a6ffa60467"
+    },
+    {
+      "id": "lt-e-10",
+      "n": 10,
+      "titulo": "O alívio que dá vergonha",
+      "duracaoS": 238,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/lt-e-10-a6eb49cd.m4a",
+      "bytes": 852042,
+      "sha256": "a6eb49cdcae5a075a858d0006eece440884ddafd60901e1020d9557284c6f4d3"
+    },
+    {
+      "id": "lt-e-11",
+      "n": 11,
+      "titulo": "Quando a história não foi fácil",
+      "duracaoS": 244,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/lt-e-11-4afecd34.m4a",
+      "bytes": 860821,
+      "sha256": "4afecd3418555c09cd8baacbd09883f2f1804ce916ecc914841b56b3aae4f2d2"
+    },
+    {
+      "id": "lt-e-12",
+      "n": 12,
+      "titulo": "A solidão de quem ficou",
+      "duracaoS": 249,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/lt-e-12-52e2fcff.m4a",
+      "bytes": 886312,
+      "sha256": "52e2fcff0dd68f29d1bc4bb061d80e5d29083ea1af3c0b2f16ead9150d8bb8bd"
+    },
+    {
+      "id": "lt-e-13",
+      "n": 13,
+      "titulo": "Quando falta vontade de continuar",
+      "duracaoS": 264,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/lt-e-13-d0fa5aae.m4a",
+      "bytes": 936830,
+      "sha256": "d0fa5aae786407b135e435a58197f171b77887b1126c736275184ee25a69a503"
+    },
+    {
+      "id": "lt-e-14",
+      "n": 14,
+      "titulo": "O medo do que vem",
+      "duracaoS": 230,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/lt-e-14-0f9c5820.m4a",
+      "bytes": 811452,
+      "sha256": "0f9c58204387ff04639ba381555a40e3e1fd72fb5342830585a4af96c8fab8be"
+    },
+    {
+      "id": "lt-e-15",
+      "n": 15,
+      "titulo": "O salmo do pastor",
+      "duracaoS": 236,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/lt-e-15-3aa296a3.m4a",
+      "bytes": 828750,
+      "sha256": "3aa296a39bb65ba8552ea7e207c542708728bb25c4771920ce3a723ce0365e3a"
+    },
+    {
+      "id": "lt-e-16",
+      "n": 16,
+      "titulo": "As coisas que ficaram",
+      "duracaoS": 242,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/lt-e-16-cd7d596e.m4a",
+      "bytes": 856280,
+      "sha256": "cd7d596ea84128cdc46afdff5a834e4eff5f8cad4d8fddcd24e5537ce9f4e48a"
+    },
+    {
+      "id": "lt-e-17",
+      "n": 17,
+      "titulo": "Os papéis e as providências",
+      "duracaoS": 256,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/lt-e-17-4f72f420.m4a",
+      "bytes": 920558,
+      "sha256": "4f72f420dcbf443f8143f8ab33d7318707b2658c4dd5c875a0205ec64a59f2a3"
+    },
+    {
+      "id": "lt-e-18",
+      "n": 18,
+      "titulo": "O que as pessoas dizem",
+      "duracaoS": 258,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/lt-e-18-c39ab91b.m4a",
+      "bytes": 912608,
+      "sha256": "c39ab91bfa93519fe3f9b5ce686f21b185729746e70b0c1fa67e795d3dd76f50"
+    },
+    {
+      "id": "lt-e-19",
+      "n": 19,
+      "titulo": "Cada um chora de um jeito",
+      "duracaoS": 245,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/lt-e-19-a185fe49.m4a",
+      "bytes": 868207,
+      "sha256": "a185fe4902b331d411541e8cca09f5fbd2b4514fa550c83ae0c560c0c62af7ec"
+    },
+    {
+      "id": "lt-e-20",
+      "n": 20,
+      "titulo": "Os dias que doem mais",
+      "duracaoS": 244,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/lt-e-20-0ba5686b.m4a",
+      "bytes": 882336,
+      "sha256": "0ba5686b62eb93b4974bbdf9ebec874726ed7acb990bf61ba50a720c5aefcaca"
+    },
+    {
+      "id": "lt-e-21",
+      "n": 21,
+      "titulo": "Quando o riso volta",
+      "duracaoS": 242,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/lt-e-21-db9a3c29.m4a",
+      "bytes": 862178,
+      "sha256": "db9a3c29a3d154bf28fa6fb9d56519eb87212d7876b1a192a253d268069263be"
+    },
+    {
+      "id": "lt-e-22",
+      "n": 22,
+      "titulo": "Quando a fé balança",
+      "duracaoS": 241,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/lt-e-22-9d9284eb.m4a",
+      "bytes": 857715,
+      "sha256": "9d9284eba31792e2f4d6f97b380d89f332e6794e3bfb22cbe249a1dc17516930"
+    },
+    {
+      "id": "lt-e-23",
+      "n": 23,
+      "titulo": "A preocupação com quem partiu",
+      "duracaoS": 262,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/lt-e-23-cdf4cd14.m4a",
+      "bytes": 933271,
+      "sha256": "cdf4cd1405ebb3f93bdcc35ee8bd78196d11513af5db93d254734ed193599bc2"
+    },
+    {
+      "id": "lt-e-24",
+      "n": 24,
+      "titulo": "Nada nos separa",
+      "duracaoS": 248,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/lt-e-24-decac2e3.m4a",
+      "bytes": 888707,
+      "sha256": "decac2e3bad9e6d04bea7bf9b1157f51ccff96050070136d3f292a139a99ad4e"
+    },
+    {
+      "id": "lt-e-25",
+      "n": 25,
+      "titulo": "A casa de muitas moradas",
+      "duracaoS": 252,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/lt-e-25-8ff86f94.m4a",
+      "bytes": 905448,
+      "sha256": "8ff86f94817fe3d0028a002144bfe7d9be8684f1007715ffcc8ba5962e2db635"
+    },
+    {
+      "id": "lt-e-26",
+      "n": 26,
+      "titulo": "A ressurreição e a vida",
+      "duracaoS": 247,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/lt-e-26-ee41aad9.m4a",
+      "bytes": 890913,
+      "sha256": "ee41aad9544d297d7f9eae9a2f6d7cecd6b87876c6fd45ba57465eb03861bcb9"
+    },
+    {
+      "id": "lt-e-27",
+      "n": 27,
+      "titulo": "Agradecer por essa vida",
+      "duracaoS": 247,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/lt-e-27-117da350.m4a",
+      "bytes": 889269,
+      "sha256": "117da350ea38ac823f3b19b5f3e972e3fddd4b9d91c307c74c1d0f9940acd0f7"
+    },
+    {
+      "id": "lt-e-28",
+      "n": 28,
+      "titulo": "O que ficou em mim",
+      "duracaoS": 242,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/lt-e-28-1f6f61aa.m4a",
+      "bytes": 860849,
+      "sha256": "1f6f61aafdc1d0e9f8c1937d968bf410b1295744a4756083c2f1b5a5df19dfee"
+    },
+    {
+      "id": "lt-e-29",
+      "n": 29,
+      "titulo": "Viver não é esquecer",
+      "duracaoS": 259,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/lt-e-29-3d32fe88.m4a",
+      "bytes": 904196,
+      "sha256": "3d32fe88d19aa8bf4073eb220a9bd7ddd90031a3f5187e1c64de437fb5894eb0"
+    },
+    {
+      "id": "lt-e-30",
+      "n": 30,
+      "titulo": "Fica conosco, Senhor",
+      "duracaoS": 258,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/lt-e-30-6ee8719f.m4a",
+      "bytes": 930694,
+      "sha256": "6ee8719f2fcb3be1de245be70b70450ae08ae2a9d76c56bc0d5db8670991f2d6"
+    },
+    {
+      "id": "lt-e-31",
+      "n": 31,
+      "titulo": "Oração de uma semana",
+      "duracaoS": 203,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/lt-e-31-1dd953e0.m4a",
+      "bytes": 724781,
+      "sha256": "1dd953e0a719afbec96f9c04e799a2e5936cac276da6c29fba79b2c4f3455ed9"
+    },
+    {
+      "id": "lt-e-32",
+      "n": 32,
+      "titulo": "Oração de um mês",
+      "duracaoS": 212,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/lt-e-32-51a6e493.m4a",
+      "bytes": 757877,
+      "sha256": "51a6e4931b2d9aecc0fbdfe3949a963f1513e8391e215ef00138213bbcff889b"
+    },
+    {
+      "id": "lt-e-33",
+      "n": 33,
+      "titulo": "Oração de um ano",
+      "duracaoS": 214,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/lt-e-33-3a409168.m4a",
+      "bytes": 758638,
+      "sha256": "3a4091687631463ed4e919f943673fb0b5adf7d812c2f34e89c09dbecc0d0063"
+    },
+    {
+      "id": "mc-c-01",
+      "n": 1,
+      "titulo": "Tudo começa no deserto",
+      "duracaoS": 318,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/mc-c-01-657e24bf.m4a",
+      "bytes": 1345750,
+      "sha256": "657e24bf6a6af36f8bcc07fff93c4dc327cea61b7f811294dc8803de158b688e"
+    },
+    {
+      "id": "mc-c-02",
+      "n": 2,
+      "titulo": "Um dia inteiro de cuidado",
+      "duracaoS": 306,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/mc-c-02-1f2fd0f1.m4a",
+      "bytes": 1292789,
+      "sha256": "1f2fd0f15efc240048305d24401b3246ffe7a79ead49cc7c65fd63c7a4539474"
+    },
+    {
+      "id": "mc-e-01",
+      "n": 1,
+      "titulo": "Tudo começa no deserto",
+      "duracaoS": 235,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/mc-e-01-9c7188d0.m4a",
+      "bytes": 842386,
+      "sha256": "9c7188d0c8611b5cc533021fdd23d47c2dd220a7109e9ebe9f29b0017231dacd"
+    },
+    {
+      "id": "mc-e-02",
+      "n": 2,
+      "titulo": "Um dia inteiro de cuidado",
+      "duracaoS": 248,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/mc-e-02-5a46c0a6.m4a",
+      "bytes": 885303,
+      "sha256": "5a46c0a6d004c490de6fdbd9a425758e3e3916ac863421af59c49494eb27f300"
+    },
+    {
+      "id": "mc-e-03",
+      "n": 3,
+      "titulo": "O telhado aberto",
+      "duracaoS": 257,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/mc-e-03-ea581b88.m4a",
+      "bytes": 920775,
+      "sha256": "ea581b887c87b8459e8523cfb2116d9b26fc6bdbdb2ad65a78f1bab121b7bb32"
+    },
+    {
+      "id": "mc-e-04",
+      "n": 4,
+      "titulo": "O sábado e a mão estendida",
+      "duracaoS": 226,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/mc-e-04-f4964f24.m4a",
+      "bytes": 819730,
+      "sha256": "f4964f24839b74e79c6bbe308f3fe8bc52113581e35b81a17945859e122d178a"
+    },
+    {
+      "id": "mc-e-05",
+      "n": 5,
+      "titulo": "A família de Jesus",
+      "duracaoS": 227,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/mc-e-05-81580c8e.m4a",
+      "bytes": 815428,
+      "sha256": "81580c8ef8aa5d174b8a7429f961b322ee6a980831a5ce9ef6470c4352a581d1"
+    },
+    {
+      "id": "mc-e-06",
+      "n": 6,
+      "titulo": "O semeador",
+      "duracaoS": 234,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/mc-e-06-97f7c0a6.m4a",
+      "bytes": 829258,
+      "sha256": "97f7c0a67bc1864979624e7a8b9a78a2307d3ec13e03ccb9dcf9b952dd4d7953"
+    },
+    {
+      "id": "mc-e-07",
+      "n": 7,
+      "titulo": "A semente e a tempestade",
+      "duracaoS": 227,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/mc-e-07-561c4a88.m4a",
+      "bytes": 812141,
+      "sha256": "561c4a88b0c1e6d7396627c7f6b1be88a6484e09cd63d75a4414410f22298749"
+    },
+    {
+      "id": "mc-e-08",
+      "n": 8,
+      "titulo": "O homem que vivia entre os túmulos",
+      "duracaoS": 231,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/mc-e-08-cd7bf63d.m4a",
+      "bytes": 845014,
+      "sha256": "cd7bf63d04c9f83b46a1810c992ba4dfbaa7b1d644c9f9cb462aedcb7394040f"
+    },
+    {
+      "id": "mc-e-09",
+      "n": 9,
+      "titulo": "A mulher e a menina",
+      "duracaoS": 234,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/mc-e-09-2767307d.m4a",
+      "bytes": 829912,
+      "sha256": "2767307db8c24a724e9c998e171057a1856147fd85f1398269e5e99a484af78b"
+    },
+    {
+      "id": "mc-e-10",
+      "n": 10,
+      "titulo": "Em sua própria terra",
+      "duracaoS": 237,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/mc-e-10-8c495452.m4a",
+      "bytes": 860583,
+      "sha256": "8c4954520d7a90a0fb89543aea2941394eea0ab134d9239c2001b2a44bb256de"
+    },
+    {
+      "id": "mc-e-11",
+      "n": 11,
+      "titulo": "A morte de João Batista",
+      "duracaoS": 220,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/mc-e-11-ef531647.m4a",
+      "bytes": 779742,
+      "sha256": "ef5316471a1e3b45688d2c1bfd6f420ed3a4f4059423ad568a59677d41900635"
+    },
+    {
+      "id": "mc-e-12",
+      "n": 12,
+      "titulo": "O pão repartido e o lago à noite",
+      "duracaoS": 242,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/mc-e-12-b2ce69ab.m4a",
+      "bytes": 865986,
+      "sha256": "b2ce69ab295218f5722121749e285c9dc0007d5d72c94643393885057159c854"
+    },
+    {
+      "id": "mc-e-13",
+      "n": 13,
+      "titulo": "O que sai do coração",
+      "duracaoS": 238,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/mc-e-13-0a032529.m4a",
+      "bytes": 871460,
+      "sha256": "0a03252910905fa8f2dd2707c2fb48a268147f4a9636b71d4e9960654025c6b2"
+    },
+    {
+      "id": "mc-e-14",
+      "n": 14,
+      "titulo": "Migalhas, ouvidos e pão",
+      "duracaoS": 241,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/mc-e-14-43dd8905.m4a",
+      "bytes": 859010,
+      "sha256": "43dd89055b899794c969122f18bf4be4d9d0f5a233932967d39070d3a0a4675a"
+    },
+    {
+      "id": "mc-e-15",
+      "n": 15,
+      "titulo": "Abrindo os olhos aos poucos",
+      "duracaoS": 247,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/mc-e-15-46bac15a.m4a",
+      "bytes": 871540,
+      "sha256": "46bac15aba9c10b4eabbb5f721baa26267a274d1157d6c1a2497778f5bdf4d40"
+    },
+    {
+      "id": "mc-e-16",
+      "n": 16,
+      "titulo": "A cruz e a luz no monte",
+      "duracaoS": 242,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/mc-e-16-6e9ec29b.m4a",
+      "bytes": 880848,
+      "sha256": "6e9ec29b47e418070c520373aee6b69d509ca0503d74b18a5169e391085c827e"
+    },
+    {
+      "id": "mc-e-17",
+      "n": 17,
+      "titulo": "Eu creio, ajuda-me",
+      "duracaoS": 241,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/mc-e-17-0d7ec54c.m4a",
+      "bytes": 871697,
+      "sha256": "0d7ec54c6754331568313fc976c801e3e688652dd4cec79af9cc7536cd6359b9"
+    },
+    {
+      "id": "mc-e-18",
+      "n": 18,
+      "titulo": "O maior e o menor",
+      "duracaoS": 205,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/mc-e-18-59a9b097.m4a",
+      "bytes": 740053,
+      "sha256": "59a9b097b0a0ab513780f2c64c3c95845f1eaa8ec50c6a738b23f735e75ec150"
+    },
+    {
+      "id": "mc-e-19",
+      "n": 19,
+      "titulo": "O casamento e as crianças",
+      "duracaoS": 222,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/mc-e-19-bf1026db.m4a",
+      "bytes": 812488,
+      "sha256": "bf1026db5f713b1725caea965cef0147d2c958e376ffe7f0e4b3813f9efad593"
+    },
+    {
+      "id": "mc-e-20",
+      "n": 20,
+      "titulo": "O homem rico",
+      "duracaoS": 228,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/mc-e-20-ae2fe74b.m4a",
+      "bytes": 824156,
+      "sha256": "ae2fe74b332713fc7fc06f9d7379232c7a58f90a8547dc2139457ada4529b8d3"
+    },
+    {
+      "id": "mc-e-21",
+      "n": 21,
+      "titulo": "Quem quer ser grande",
+      "duracaoS": 246,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/mc-e-21-1351eb67.m4a",
+      "bytes": 870043,
+      "sha256": "1351eb67398d1d1cf2615d48d5580e7bdccacbea75e49aa5e7fe4a0c56142018"
+    },
+    {
+      "id": "mc-e-22",
+      "n": 22,
+      "titulo": "A chegada a Jerusalém",
+      "duracaoS": 232,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/mc-e-22-41c5712e.m4a",
+      "bytes": 836199,
+      "sha256": "41c5712e2e7998faf7ae37f3700a5f517832cc15765978b16ea3cf89374c7adc"
+    },
+    {
+      "id": "mc-e-23",
+      "n": 23,
+      "titulo": "A figueira e a vinha",
+      "duracaoS": 255,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/mc-e-23-0d32e641.m4a",
+      "bytes": 924254,
+      "sha256": "0d32e6418d664138592acd94fddaa7109357253c6abdeb59200e396584833811"
+    },
+    {
+      "id": "mc-e-24",
+      "n": 24,
+      "titulo": "A moeda e o maior mandamento",
+      "duracaoS": 264,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/mc-e-24-95dae9c7.m4a",
+      "bytes": 959016,
+      "sha256": "95dae9c7b553abce030e2c613a2df3d63769920b24240617b37c7f0af0ff916d"
+    },
+    {
+      "id": "mc-e-25",
+      "n": 25,
+      "titulo": "A viúva e as pedras do Templo",
+      "duracaoS": 264,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/mc-e-25-27656eeb.m4a",
+      "bytes": 955087,
+      "sha256": "27656eebaf3748aff51f792b8475f4c5520010926b33945803dd03f22798035a"
+    },
+    {
+      "id": "mc-e-26",
+      "n": 26,
+      "titulo": "Vigiem",
+      "duracaoS": 244,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/mc-e-26-6504d19c.m4a",
+      "bytes": 876014,
+      "sha256": "6504d19c3ed82cb66497c06a057a4168534a1064bca2287c32c974a3b7b5e6cc"
+    },
+    {
+      "id": "mc-e-27",
+      "n": 27,
+      "titulo": "O perfume e a ceia",
+      "duracaoS": 267,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/mc-e-27-82993bfe.m4a",
+      "bytes": 967462,
+      "sha256": "82993bfe77b5af19b654edfa0a9fd2f037022cff1fbb575121d94afb07290bc4"
+    },
+    {
+      "id": "mc-e-28",
+      "n": 28,
+      "titulo": "A noite no Getsêmani",
+      "duracaoS": 271,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/mc-e-28-2353d567.m4a",
+      "bytes": 955955,
+      "sha256": "2353d5679feae77b7a6bfe5b1714ba12fe4a525ddd9a03dfccf607ac569d8524"
+    },
+    {
+      "id": "mc-e-29",
+      "n": 29,
+      "titulo": "Pedro no pátio",
+      "duracaoS": 239,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/mc-e-29-20628285.m4a",
+      "bytes": 851953,
+      "sha256": "2062828548b1e9c014cc0373b39683eb353a4598a9ed72bf3685040100f2732c"
+    },
+    {
+      "id": "mc-e-30",
+      "n": 30,
+      "titulo": "Diante de Pilatos",
+      "duracaoS": 244,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/mc-e-30-fcf2c839.m4a",
+      "bytes": 886071,
+      "sha256": "fcf2c8391f90265573afe9a1b3f60e8ab7a34613a199bb527ba466037f2014a2"
+    },
+    {
+      "id": "mc-e-31",
+      "n": 31,
+      "titulo": "A cruz",
+      "duracaoS": 258,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/mc-e-31-269dbfb0.m4a",
+      "bytes": 937390,
+      "sha256": "269dbfb000417c9a2cb56c5abd92eee87312412d01501304b78e0907a375575b"
+    },
+    {
+      "id": "mc-e-32",
+      "n": 32,
+      "titulo": "Ele ressuscitou",
+      "duracaoS": 234,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/mc-e-32-1624073a.m4a",
+      "bytes": 845055,
+      "sha256": "1624073a604b705e3713f32687df054273eebfcbde143ce04fd3447c34a5125b"
+    },
+    {
+      "id": "tc-c-01",
+      "n": 1,
+      "titulo": "Terço Acompanhado: mistérios gozosos",
+      "duracaoS": 1698,
+      "tradicoes": [
+        "catolico"
+      ],
+      "arquivo": "agora/tc-c-01-ef1937ac.m4a",
+      "bytes": 7026465,
+      "sha256": "ef1937ac3645216b4454d89b72d0860cd6334764433887aae5302dff3c2a3999"
+    },
+    {
+      "id": "cu-e-01",
+      "n": 1,
+      "titulo": "Jesus entra na casa fechada",
+      "duracaoS": 611,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/cu-e-01-7e398777.m4a",
+      "bytes": 1982693,
+      "sha256": "7e398777e3e0fcbd325a9ec657d94e0e45d13591d158339aa2e3aaf2cea245f8"
+    },
+    {
+      "id": "cu-e-02",
+      "n": 2,
+      "titulo": "Um dia de cada vez",
+      "duracaoS": 570,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/cu-e-02-56967026.m4a",
+      "bytes": 1844783,
+      "sha256": "569670262767d823969a35d41885ed5b133b7b19ec4c52fc8d63650398455725"
+    },
+    {
+      "id": "cu-e-03",
+      "n": 3,
+      "titulo": "A visita na casa de duas irmãs",
+      "duracaoS": 574,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/cu-e-03-d2431315.m4a",
+      "bytes": 1839491,
+      "sha256": "d2431315de8674feeb57e5867082a73659367064733a6cc3b93587bf24717e08"
+    },
+    {
+      "id": "cu-e-04",
+      "n": 4,
+      "titulo": "Orar com verdade",
+      "duracaoS": 601,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/cu-e-04-1e511521.m4a",
+      "bytes": 1967989,
+      "sha256": "1e51152168d4e385b9fce9558e262a152c675a7c0e3fe8f51f40caa59250bda5"
+    },
+    {
+      "id": "cu-e-05",
+      "n": 5,
+      "titulo": "A roupa que Deus nos dá",
+      "duracaoS": 598,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/cu-e-05-afbbc4ab.m4a",
+      "bytes": 1964213,
+      "sha256": "afbbc4aba1224c00279a773d3ae350164912e0e727356ed21ee922c3328b2225"
+    },
+    {
+      "id": "cu-e-06",
+      "n": 6,
+      "titulo": "Uma conversa na cruz",
+      "duracaoS": 593,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/cu-e-06-1ab29cc0.m4a",
+      "bytes": 1906532,
+      "sha256": "1ab29cc05eeb0292878047656edc816a7197b98a8d3cd061961c70956325f742"
+    },
+    {
+      "id": "cu-e-07",
+      "n": 7,
+      "titulo": "Voltar para agradecer",
+      "duracaoS": 603,
+      "tradicoes": [
+        "evangelico"
+      ],
+      "arquivo": "agora/cu-e-07-8f113ed4.m4a",
+      "bytes": 1958884,
+      "sha256": "8f113ed4a8ed145582fd3c5844f870236d68102043c98a519c1224d4c20f79c2"
+    }
+  ]
+}
